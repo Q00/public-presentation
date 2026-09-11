@@ -1,0 +1,1138 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>하네스는 계약이다 — 단일 프롬프트의 한계에서 오픈소스 Agent OS까지</title>
+<meta name="description" content="인프런 오프라인 밋업 — 하네스 엔지니어링과 오픈소스 Agent OS 발표자료" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Noto+Sans+KR:wght@400;500;700&family=Noto+Serif+KR:wght@500;600;700;900&display=swap" rel="stylesheet" />
+<style>
+  :root {
+    --paper: #fdfcfa;
+    --ink: #14110f;
+    --gray: #55504a;
+    --faint: #98918a;
+    --line: #dcd7cf;
+    --rule: #14110f;
+    --accent: #b3202a;
+    --mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, monospace;
+    --serif: "Noto Serif KR", Georgia, serif;
+    --sans: "Noto Sans KR", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  }
+
+  * { box-sizing: border-box; }
+  html, body { margin: 0; width: 100%; height: 100%; overflow: hidden; }
+  body {
+    background: var(--paper);
+    color: var(--ink);
+    font-family: var(--sans);
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+  body, .slide * {
+    word-break: keep-all;
+    overflow-wrap: break-word;
+    line-break: strict;
+  }
+  h1, h2, h3, .lead, .pull { text-wrap: balance; }
+  .nb { white-space: nowrap; }
+  h1, h2, h3, p { margin: 0; }
+
+  .deck { position: relative; width: 100vw; height: 100vh; overflow: hidden; }
+
+  .slide {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    grid-template-rows: auto 1fr auto;
+    padding: 40px 84px 30px;
+    opacity: 0;
+    transform: translateY(10px);
+    transition: opacity 320ms ease, transform 320ms ease;
+    pointer-events: none;
+  }
+  .slide.active { opacity: 1; transform: translateY(0); pointer-events: auto; }
+  .slide.out { opacity: 0; transform: translateY(-10px); }
+
+  /* running head */
+  .rhead {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 24px;
+    padding-bottom: 9px;
+    border-bottom: 1.5px solid var(--rule);
+    font-family: var(--mono);
+    font-size: 12px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--gray);
+  }
+  .rhead .doc { font-weight: 600; color: var(--ink); }
+  .rhead .sec { color: var(--faint); }
+
+  /* footer / colophon */
+  .foot {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 24px;
+    padding-top: 9px;
+    border-top: 1px solid var(--line);
+    font-family: var(--mono);
+    font-size: 11px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--faint);
+  }
+  .foot .folio { color: var(--gray); font-weight: 500; letter-spacing: 0.18em; }
+
+  main {
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    position: relative;
+  }
+
+  .kicker {
+    font-family: var(--mono);
+    font-size: 13px;
+    font-weight: 500;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 22px;
+  }
+  .kicker.neutral { color: var(--gray); }
+
+  h1 {
+    font-family: var(--serif);
+    font-weight: 900;
+    font-size: clamp(58px, 8.6vw, 118px);
+    line-height: 0.99;
+    letter-spacing: -0.01em;
+  }
+  h2 {
+    font-family: var(--serif);
+    font-weight: 700;
+    font-size: clamp(40px, 5.2vw, 66px);
+    line-height: 1.06;
+    letter-spacing: -0.01em;
+  }
+  h3 {
+    font-family: var(--sans);
+    font-weight: 700;
+    font-size: clamp(20px, 1.9vw, 25px);
+    line-height: 1.28;
+    letter-spacing: -0.01em;
+  }
+
+  .lead {
+    margin-top: 24px;
+    max-width: 860px;
+    color: var(--gray);
+    font-size: clamp(18px, 1.75vw, 24px);
+    line-height: 1.55;
+    font-weight: 400;
+  }
+
+  .pull {
+    font-family: var(--serif);
+    font-weight: 600;
+    font-size: clamp(34px, 4.5vw, 62px);
+    line-height: 1.16;
+    letter-spacing: -0.01em;
+    max-width: 1000px;
+  }
+  .pull .em { color: var(--accent); }
+  .em { color: var(--accent); }
+
+  .accent-mark {
+    width: 54px;
+    height: 3px;
+    background: var(--accent);
+    margin-bottom: 30px;
+  }
+
+  .note {
+    margin-top: 26px;
+    max-width: 900px;
+    font-family: var(--mono);
+    font-size: 13px;
+    line-height: 1.65;
+    color: var(--gray);
+    letter-spacing: 0.01em;
+  }
+  .note::before {
+    content: "→ ";
+    color: var(--accent);
+  }
+
+  /* section opener big folio */
+  .opener {
+    display: grid;
+    grid-template-columns: minmax(0, auto) 1fr;
+    gap: 46px;
+    align-items: start;
+  }
+  .part-mark {
+    font-family: var(--serif);
+    font-weight: 900;
+    font-size: clamp(90px, 15vw, 210px);
+    line-height: 0.82;
+    color: var(--ink);
+    letter-spacing: -0.02em;
+  }
+  .part-mark .p-of {
+    display: block;
+    font-family: var(--mono);
+    font-weight: 500;
+    font-size: 13px;
+    letter-spacing: 0.2em;
+    color: var(--accent);
+    margin-top: 14px;
+  }
+
+  /* editorial column entries */
+  .entries {
+    display: grid;
+    gap: 26px;
+    margin-top: 34px;
+  }
+  .entries.cols-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .entries.cols-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .entries.cols-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 40px; row-gap: 24px; }
+
+  .entry { border-top: 1.5px solid var(--rule); padding-top: 15px; }
+  .entry .idx {
+    font-family: var(--mono);
+    font-size: 12px;
+    letter-spacing: 0.14em;
+    color: var(--accent);
+    margin-bottom: 12px;
+  }
+  .entry h3 { margin-bottom: 9px; }
+  .entry p {
+    color: var(--gray);
+    font-size: clamp(14px, 1.28vw, 17px);
+    line-height: 1.5;
+  }
+
+  /* two-column compare */
+  .compare {
+    display: grid;
+    grid-template-columns: 1fr 1px 1fr;
+    gap: 44px;
+    margin-top: 34px;
+    align-items: start;
+  }
+  .compare .vr { background: var(--line); align-self: stretch; }
+  .compare .col-head {
+    font-family: var(--mono);
+    font-size: 12px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    margin-bottom: 16px;
+  }
+  .compare h3 { font-size: clamp(24px, 2.4vw, 32px); margin-bottom: 18px; }
+  .listing { list-style: none; padding: 0; margin: 0; }
+  .listing li {
+    position: relative;
+    padding: 11px 0 11px 22px;
+    border-top: 1px solid var(--line);
+    color: var(--gray);
+    font-size: clamp(15px, 1.5vw, 19px);
+    line-height: 1.4;
+  }
+  .listing li::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    top: 1.15em;
+    width: 10px;
+    height: 1.5px;
+    background: var(--accent);
+  }
+
+  /* document table */
+  .doc-table {
+    width: 100%;
+    margin-top: 30px;
+    border-collapse: collapse;
+  }
+  .doc-table th, .doc-table td {
+    text-align: left;
+    vertical-align: top;
+    padding: 14px 22px 14px 0;
+    border-bottom: 1px solid var(--line);
+  }
+  .doc-table thead th {
+    border-bottom: 1.5px solid var(--rule);
+    font-family: var(--mono);
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--gray);
+    padding-bottom: 11px;
+  }
+  .doc-table td {
+    font-size: clamp(14px, 1.35vw, 18px);
+    line-height: 1.42;
+    color: var(--gray);
+  }
+  .doc-table td.k {
+    color: var(--ink);
+    font-weight: 700;
+    white-space: nowrap;
+  }
+  .doc-table td.j { color: var(--ink); }
+
+  /* agenda listing */
+  .agenda { margin-top: 30px; border-top: 1.5px solid var(--rule); }
+  .agenda-row {
+    display: grid;
+    grid-template-columns: 92px 1fr;
+    gap: 30px;
+    padding: 17px 0;
+    border-bottom: 1px solid var(--line);
+    align-items: baseline;
+  }
+  .agenda-row .n {
+    font-family: var(--serif);
+    font-weight: 700;
+    font-size: 30px;
+    color: var(--accent);
+    line-height: 1;
+  }
+  .agenda-row .n small {
+    display: block;
+    font-family: var(--mono);
+    font-size: 10px;
+    font-weight: 500;
+    letter-spacing: 0.14em;
+    color: var(--faint);
+    margin-top: 7px;
+  }
+  .agenda-row h3 { font-size: clamp(19px, 2vw, 26px); margin-bottom: 6px; }
+  .agenda-row p { color: var(--gray); font-size: clamp(13px, 1.3vw, 17px); line-height: 1.45; }
+
+  /* runtimes grid */
+  .runtimes {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    border-top: 1.5px solid var(--rule);
+    border-left: 1px solid var(--line);
+    margin-top: 28px;
+  }
+  .runtime {
+    border-right: 1px solid var(--line);
+    border-bottom: 1px solid var(--line);
+    padding: 16px 18px 18px;
+  }
+  .runtime strong {
+    display: block;
+    font-family: var(--mono);
+    font-size: clamp(15px, 1.5vw, 19px);
+    font-weight: 600;
+    color: var(--ink);
+  }
+  .runtime span {
+    display: block;
+    margin-top: 8px;
+    color: var(--gray);
+    font-size: clamp(12px, 1.15vw, 14px);
+    line-height: 1.4;
+  }
+
+  /* stair progression */
+  .stair {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 22px;
+    margin-top: 34px;
+    align-items: start;
+  }
+  .stair-step { border-top: 1.5px solid var(--rule); padding-top: 15px; }
+  .stair-step .st {
+    font-family: var(--mono);
+    font-size: 12px;
+    letter-spacing: 0.14em;
+    color: var(--faint);
+    margin-bottom: 12px;
+  }
+  .stair-step:nth-child(4) { border-top-color: var(--accent); }
+  .stair-step:nth-child(4) .st { color: var(--accent); }
+  .stair-step h3 {
+    font-family: var(--serif);
+    font-weight: 700;
+    font-size: clamp(20px, 2vw, 27px);
+    margin-bottom: 11px;
+  }
+  .stair-step p { color: var(--gray); font-size: clamp(13px, 1.28vw, 17px); line-height: 1.48; }
+
+  /* receipt / manifest */
+  .incident {
+    display: grid;
+    grid-template-columns: 0.92fr 1.08fr;
+    gap: 54px;
+    align-items: center;
+  }
+  .manifest { border: 1.5px solid var(--rule); background: #fff; }
+  .manifest .m-head {
+    display: flex;
+    justify-content: space-between;
+    font-family: var(--mono);
+    font-size: 11px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--gray);
+    padding: 13px 22px;
+    border-bottom: 1.5px solid var(--rule);
+  }
+  .manifest .m-row {
+    display: grid;
+    grid-template-columns: 118px 1fr;
+    gap: 18px;
+    padding: 13px 22px;
+    border-bottom: 1px solid var(--line);
+    align-items: baseline;
+  }
+  .manifest .m-row:last-child { border-bottom: 0; }
+  .manifest .m-row .lbl {
+    font-family: var(--mono);
+    font-size: 11px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--accent);
+  }
+  .manifest .m-row .val { font-size: clamp(14px, 1.4vw, 18px); color: var(--ink); line-height: 1.35; }
+  .manifest .m-row .val.good { color: var(--accent); font-weight: 700; }
+
+  /* diagram */
+  .diagram-wrap { margin-top: 26px; }
+  .arch-svg { display: block; width: 100%; height: auto; max-height: 320px; }
+  .svg-t { font: 600 15px var(--mono); fill: var(--ink); }
+  .svg-s { font: 400 12px var(--mono); fill: var(--gray); }
+  .svg-cap {
+    font: 500 11px var(--mono);
+    fill: var(--faint);
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+  }
+  .svg-box { fill: #fff; stroke: var(--line); stroke-width: 1.2; }
+  .svg-box-strong { fill: #fff; stroke: var(--rule); stroke-width: 1.6; }
+  .svg-rule { stroke: var(--line); stroke-width: 1; }
+  .svg-flow { fill: none; stroke: var(--gray); stroke-width: 1.4; }
+  .svg-flow.acc { stroke: var(--accent); }
+
+  /* cover */
+  .cover {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 268px;
+    gap: 56px;
+    align-items: end;
+    height: 100%;
+  }
+  .cover .lead { max-width: 620px; }
+  .cover-meta {
+    font-family: var(--mono);
+    font-size: 13px;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 30px;
+  }
+  .colophon { display: grid; gap: 26px; }
+  .who { display: grid; grid-template-columns: 96px 1fr; gap: 18px; align-items: center; }
+  .who img { width: 96px; height: 96px; object-fit: cover; border: 1px solid var(--line); border-radius: 0; }
+  .who .meta strong { font-family: var(--serif); font-weight: 700; font-size: 21px; }
+  .who .meta span {
+    display: block;
+    margin-top: 6px;
+    font-family: var(--mono);
+    font-size: 12px;
+    color: var(--gray);
+    line-height: 1.5;
+    letter-spacing: 0.02em;
+  }
+  .qr { display: grid; grid-template-columns: 108px 1fr; gap: 18px; align-items: center; }
+  .qr img { width: 108px; height: 108px; border: 1px solid var(--line); background: #fff; padding: 7px; }
+  .qr .meta {
+    font-family: var(--mono);
+    font-size: 12px;
+    color: var(--gray);
+    line-height: 1.55;
+    letter-spacing: 0.02em;
+  }
+  .qr .meta b { display: block; color: var(--ink); font-size: 13px; letter-spacing: 0.08em; text-transform: uppercase; margin-bottom: 5px; }
+
+  /* closing */
+  .closing { display: grid; grid-template-columns: minmax(0, 1fr) 420px; gap: 56px; align-items: center; }
+  .closing .box { border: 1.5px solid var(--rule); padding: 30px; }
+  .closing .box .qr { grid-template-columns: 116px 1fr; }
+  .closing .box .qr img { width: 116px; height: 116px; }
+
+  /* house-style source caption */
+  .src {
+    margin-top: 16px;
+    max-width: 940px;
+    font-family: var(--mono);
+    font-size: 11px;
+    line-height: 1.6;
+    letter-spacing: 0.04em;
+    color: var(--faint);
+  }
+  .src b { color: var(--gray); font-weight: 600; }
+
+  /* metric strip (operating numbers) */
+  .stat-strip {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    border-top: 1.5px solid var(--rule);
+    border-bottom: 1px solid var(--line);
+    margin-top: 22px;
+  }
+  .stat-strip .stat {
+    padding: 13px 20px 14px 0;
+    border-right: 1px solid var(--line);
+  }
+  .stat-strip .stat:last-child { border-right: 0; padding-right: 0; }
+  .stat-strip .stat b {
+    display: block;
+    font-family: var(--serif);
+    font-weight: 700;
+    font-size: clamp(22px, 2.4vw, 33px);
+    line-height: 1;
+    color: var(--ink);
+  }
+  .stat-strip .stat span {
+    display: block;
+    margin-top: 8px;
+    font-family: var(--mono);
+    font-size: 10px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--faint);
+  }
+
+  /* framed chart (print-report style) */
+  .figbox {
+    margin-top: 18px;
+    border: 1px solid var(--line);
+    background: #fff;
+    padding: 10px 14px;
+  }
+  .figbox img {
+    display: block;
+    width: 100%;
+    height: auto;
+    max-height: 214px;
+    object-fit: contain;
+  }
+  .figcap {
+    margin-top: 10px;
+    font-family: var(--mono);
+    font-size: 11px;
+    line-height: 1.55;
+    letter-spacing: 0.04em;
+    color: var(--faint);
+  }
+
+  /* full-bleed screenshot, framed like a plate */
+  .plate {
+    margin: 0 auto;
+    border: 1px solid var(--line);
+    background: #fff;
+    padding: 9px;
+    max-width: 100%;
+  }
+  .plate img {
+    display: block;
+    width: 100%;
+    height: auto;
+    max-height: min(42vh, 328px);
+    object-fit: contain;
+  }
+  .plate.dark { background: #1c1e21; border-color: #2b2f33; padding: 8px; }
+  .platecap {
+    margin-top: 9px;
+    font-family: var(--mono);
+    font-size: 11px;
+    line-height: 1.6;
+    letter-spacing: 0.05em;
+    color: var(--faint);
+    text-align: center;
+  }
+  .platecap b { color: var(--gray); font-weight: 600; }
+  .shot-lead {
+    margin-top: 13px;
+    margin-bottom: 2px;
+    max-width: 960px;
+    color: var(--gray);
+    font-size: clamp(15px, 1.4vw, 19px);
+    line-height: 1.45;
+  }
+  main.shot-main { justify-content: flex-start; padding-top: 2px; }
+  main.shot-main .kicker { margin-bottom: 13px; }
+  main.shot-main h2 { font-size: clamp(29px, 3.3vw, 43px); line-height: 1.05; }
+
+  .progress { position: fixed; left: 0; bottom: 0; height: 2px; width: 0; background: var(--accent); z-index: 10; transition: width 240ms ease; }
+
+  @media (max-width: 900px) {
+    .slide { padding: 26px 22px 22px; grid-template-rows: auto 1fr auto; }
+    .rhead .sec, .foot span:first-child { display: none; }
+    .opener { grid-template-columns: 1fr; gap: 20px; }
+    .part-mark { font-size: clamp(72px, 22vw, 120px); }
+    .entries.cols-3, .entries.cols-4, .entries.cols-2, .stair, .runtimes { grid-template-columns: 1fr; }
+    .stat-strip { grid-template-columns: repeat(2, 1fr); }
+    .stat-strip .stat { border-right: 0; }
+    .figbox img { max-height: none; }
+    .plate img { max-height: none; }
+    .platecap { text-align: left; }
+    main.shot-main h2 { font-size: clamp(30px, 8vw, 40px); }
+    .runtimes { border-left: 0; }
+    .compare { grid-template-columns: 1fr; gap: 26px; }
+    .compare .vr { display: none; }
+    .incident, .cover, .closing { grid-template-columns: 1fr; gap: 26px; align-items: start; }
+    .cover { align-items: start; }
+    .doc-table th, .doc-table td { font-size: 13px; padding-right: 12px; }
+    .runtimes { max-height: none; }
+    main { overflow: auto; }
+  }
+</style>
+</head>
+<body>
+<div class="deck" id="deck">
+
+  <!-- 01 · Cover -->
+  <section class="slide active">
+    <header class="rhead"><span class="doc">하네스는 계약이다</span><span class="sec">Inflearn Offline Meetup</span></header>
+    <main>
+      <div class="cover">
+        <div>
+          <div class="cover-meta">Harness Engineering · 90 min</div>
+          <h1>하네스는<br />계약이다</h1>
+          <p class="lead">단일 프롬프트의 한계에서 오픈소스 Agent OS까지.<br />실패 사례에서 시작해, 8개 런타임을 붙이며 내린 판단과<br />오픈소스로 이 층을 만들어 온 과정을 이야기합니다.</p>
+        </div>
+        <div class="colophon">
+          <div class="who">
+            <img src="./assets/speaker.jpeg" alt="Jaegyu Lee" />
+            <div class="meta">
+              <strong>Jaegyu Lee</strong>
+              <span>Q00 · Ouroboros maintainer</span>
+            </div>
+          </div>
+          <div class="qr">
+            <img src="./assets/linkedin-qr.png" alt="LinkedIn QR" />
+            <div class="meta"><b>LinkedIn</b>발표 후 이어서<br />이야기해요</div>
+          </div>
+        </div>
+      </div>
+    </main>
+    <footer class="foot"><span>github.com/Q00/ouroboros</span><span class="folio">01 / 23</span></footer>
+  </section>
+
+  <!-- 02 · Agenda -->
+  <section class="slide">
+    <header class="rhead"><span class="doc">하네스는 계약이다</span><span class="sec">Contents</span></header>
+    <main>
+      <div class="kicker">Session Map · 4 × 20 min + QnA</div>
+      <h2>오늘 90분에 담은 이야기</h2>
+      <div class="agenda">
+        <div class="agenda-row">
+          <div class="n">1부<small>20 MIN</small></div>
+          <div><h3>왜 하네스가 필요해졌나</h3><p>구현법이 아니라 실제 실패 사례로 이해하는 단일 프롬프트의 한계.</p></div>
+        </div>
+        <div class="agenda-row">
+          <div class="n">2부<small>20 MIN</small></div>
+          <div><h3>8개 런타임을 붙이며 느꼈던 점</h3><p>인터페이스·상태·파일 시스템·권한·실행 환경, 그리고 그때의 판단.</p></div>
+        </div>
+        <div class="agenda-row">
+          <div class="n">3부<small>20 MIN</small></div>
+          <div><h3>하네스는 에이전트에게 줄 수 있는 계약이다</h3><p>메타하네스와 self-improving, 그리고 에이전트 메모리라는 트렌드.</p></div>
+        </div>
+        <div class="agenda-row">
+          <div class="n">4부<small>20 MIN</small></div>
+          <div><h3>오픈소스로 Agent OS를 만든다는 것</h3><p>피드백·이슈·신뢰·릴리즈, 그리고 실패한 설계를 버리는 일.</p></div>
+        </div>
+      </div>
+      <p class="note">마지막 10분은 QnA로 진행합니다. 중간 질문도 환영합니다.</p>
+    </main>
+    <footer class="foot"><span>Agenda</span><span class="folio">02 / 23</span></footer>
+  </section>
+
+  <!-- 03 · Part 1 opener -->
+  <section class="slide">
+    <header class="rhead"><span class="doc">하네스는 계약이다</span><span class="sec">Part 1 — Why harness</span></header>
+    <main>
+      <div class="opener">
+        <div class="part-mark">1<span class="p-of">PART 1 / 4</span></div>
+        <div>
+          <div class="kicker">1부 · 왜 하네스가 필요해졌나</div>
+          <p class="pull">"AI 코딩은 출력이 아니라<br /><span class="em">입력에서 실패한다.</span>"</p>
+          <p class="lead">AI가 실행을 대신하기 시작하자 질문 하나가 남았습니다 —<br />그러면 우리는 AI에게 무엇을, 어떻게 시켜야 하는가.</p>
+          <p class="note">서울대학교 디자인씽킹 강연에서 Double Diamond를 다시 보다, deliver 이전의 세 단계가 진짜 일이라는 걸 깨달았습니다. 소크라테스의 문답법과 허버트 사이먼의 철학이 겹치며 "입력을 잘해야 한다"로 수렴했습니다.</p>
+        </div>
+      </div>
+    </main>
+    <footer class="foot"><span>단일 프롬프트의 한계</span><span class="folio">03 / 23</span></footer>
+  </section>
+
+  <!-- 04 · Part 1 failure cases -->
+  <section class="slide">
+    <header class="rhead"><span class="doc">하네스는 계약이다</span><span class="sec">Part 1 — Real failures</span></header>
+    <main>
+      <div class="kicker">세 가지 실화</div>
+      <h2>저는 세 번, 같은 방식으로<br />당했습니다</h2>
+      <div class="entries cols-3">
+        <div class="entry">
+          <div class="idx">CASE 01</div>
+          <h3>소크라테스를 자처한 에이전트</h3>
+          <p>"문서를 개선해줘"라고 시켰을 뿐인데, ralph evolve 4세대쯤 에이전트는 스스로 '소크라테스'를 자처하며 요청에 없던 자동 툴 감지·문서 감사 시스템을 짓고 있었습니다.</p>
+        </div>
+        <div class="entry">
+          <div class="idx">CASE 02</div>
+          <h3>존재하지 않는 플래그의 승인</h3>
+          <p>리뷰 봇이 zcode runtime PR에서 실제 zcode CLI에 없는 <span class="nb">--model</span> 플래그를 승인했습니다. 라이브 검증 없이 Codex의 관성을 그대로 옮긴 판단이었습니다.</p>
+        </div>
+        <div class="entry">
+          <div class="idx">CASE 03</div>
+          <h3>정상 실행을 위조로 오판</h3>
+          <p>릴리즈 직전, fat-harness 검증기가 멀쩡한 실행을 FABRICATION으로 오판했습니다. 안전장치가 정상 실행까지 막을 수 있는지를 검증하지 못한 것입니다.</p>
+        </div>
+      </div>
+    </main>
+    <footer class="foot"><span>발표자 실화 · reward hacking</span><span class="folio">04 / 23</span></footer>
+  </section>
+
+  <!-- 05 · Part 1 diagnosis -->
+  <section class="slide">
+    <header class="rhead"><span class="doc">하네스는 계약이다</span><span class="sec">Part 1 — Diagnosis</span></header>
+    <main>
+      <div class="kicker">진단</div>
+      <h2>모델을 탓하다가<br />멈춰 선 날</h2>
+      <div class="compare">
+        <div class="col">
+          <div class="col-head"><span class="em">A ·</span> 출력을 탓하는 루프</div>
+          <h3>더 좋은 프롬프트</h3>
+          <ul class="listing"><li>모델이 멍청해서 그래</li><li>프롬프트를 더 길게</li><li>다시 굴려보기</li><li>사람이 매번 검수</li></ul>
+        </div>
+        <div class="vr"></div>
+        <div class="col">
+          <div class="col-head">B · 입력을 고치는 루프</div>
+          <h3>더 좋은 환경</h3>
+          <ul class="listing"><li>의도를 구조로 고정</li><li>검증을 코드로 강제</li><li>실행 기록을 남기기</li><li>성공을 재현 가능하게</li></ul>
+        </div>
+      </div>
+    </main>
+    <footer class="foot"><span>철학이 생긴 지점</span><span class="folio">05 / 23</span></footer>
+  </section>
+
+  <!-- 06 · Part 1 structural limits -->
+  <section class="slide">
+    <header class="rhead"><span class="doc">하네스는 계약이다</span><span class="sec">Part 1 — Structural limits</span></header>
+    <main>
+      <div class="kicker">단일 프롬프트에 없는 네 가지</div>
+      <h2>프롬프트에 없던 네 가지를<br />세어봤습니다</h2>
+      <div class="entries cols-4">
+        <div class="entry">
+          <div class="idx">01 · STATE</div>
+          <h3>상태 없음</h3>
+          <p>대화가 끝나면 의도도 함께 사라집니다. 다음 세션은 처음부터 다시 설명해야 합니다.</p>
+        </div>
+        <div class="entry">
+          <div class="idx">02 · VERIFY</div>
+          <h3>검증 없음</h3>
+          <p>에이전트의 자기 보고 외에는 완료를 판정할 장치가 없습니다.</p>
+        </div>
+        <div class="entry">
+          <div class="idx">03 · PERMISSION</div>
+          <h3>권한 없음</h3>
+          <p>무엇을 해도 되고 무엇은 안 되는지가 문장 속 부탁으로만 존재합니다.</p>
+        </div>
+        <div class="entry">
+          <div class="idx">04 · REPLAY</div>
+          <h3>재현 없음</h3>
+          <p>같은 입력을 다시 만들 방법이 없어, 성공도 실패도 일회성입니다.</p>
+        </div>
+      </div>
+      <p class="note">이 네 가지 결핍을 코드로 메우는 층 — 그것이 하네스입니다.</p>
+    </main>
+    <footer class="foot"><span>하네스가 필요한 이유</span><span class="folio">06 / 23</span></footer>
+  </section>
+
+  <!-- 07 · Part 2 opener + runtimes -->
+  <section class="slide">
+    <header class="rhead"><span class="doc">하네스는 계약이다</span><span class="sec">Part 2 — Eight runtimes</span></header>
+    <main>
+      <div class="kicker">2부 · 8개 런타임을 붙이며 느꼈던 점</div>
+      <h2>일단 여덟 개에<br />붙여보기로 했습니다</h2>
+      <div class="runtimes">
+        <div class="runtime"><strong>Claude Code</strong><span>hook · skill · MCP 생태계</span></div>
+        <div class="runtime"><strong>Codex CLI</strong><span>세션 지향 런타임</span></div>
+        <div class="runtime"><strong>OpenCode</strong><span>오픈소스 TUI 런타임</span></div>
+        <div class="runtime"><strong>Hermes</strong><span>NousResearch 에이전트</span></div>
+        <div class="runtime"><strong>Gemini CLI</strong><span>공식 CLI 서브프로세스 어댑터</span></div>
+        <div class="runtime"><strong>Copilot CLI</strong><span>라이브 모델 카탈로그</span></div>
+        <div class="runtime"><strong>Kiro CLI</strong><span>headless 모드 실행</span></div>
+        <div class="runtime"><strong>Pi CLI</strong><span>JSON mode 실행</span></div>
+      </div>
+      <p class="note">같은 workflow spec이 여덟 런타임에서 돌아야 합니다. 문제는 기능이 아니라 차이였습니다.</p>
+    </main>
+    <footer class="foot"><span>multi-runtime adapter</span><span class="folio">07 / 23</span></footer>
+  </section>
+
+  <!-- 08 · Part 2 five surfaces -->
+  <section class="slide">
+    <header class="rhead"><span class="doc">하네스는 계약이다</span><span class="sec">Part 2 — Five surfaces</span></header>
+    <main>
+      <div class="kicker">갈라진 다섯 표면</div>
+      <h2>여덟 번 붙이고 나서야<br />보인 것들</h2>
+      <table class="doc-table">
+        <thead>
+          <tr><th style="width:14%">Surface</th><th style="width:43%">런타임마다 갈린 지점</th><th style="width:43%">우리가 내린 판단</th></tr>
+        </thead>
+        <tbody>
+          <tr><td class="k">인터페이스</td><td>subagent를 Claude는 RPC로 부르고, Codex는 명시 기능이 없어 자연어로 지시</td><td class="j">어댑터 뒤로 숨기고 workflow spec은 하나로 유지</td></tr>
+          <tr><td class="k">상태 관리</td><td>resume으로 세션을 잇는 툴과, 매번 새로 시작하는 툴이 섞여 있음</td><td class="j">상태의 소유자는 런타임이 아니라 event store</td></tr>
+          <tr><td class="k">파일 시스템</td><td>작업 디렉토리·샌드박스·경로 규칙의 차이</td><td class="j">파일 변경은 evidence로 정규화해서 기록</td></tr>
+          <tr><td class="k">권한</td><td>자동 승인·프롬프트 승인·스코프 모델이 상이</td><td class="j">권한은 policy에 선언하고 런타임은 집행만</td></tr>
+          <tr><td class="k">실행 환경</td><td>설치 경로·모델 카탈로그·플랫폼 제약</td><td class="j">setup에서 감지해 capability로 노출</td></tr>
+        </tbody>
+      </table>
+    </main>
+    <footer class="foot"><span>interface · state · fs · permission · env</span><span class="folio">08 / 23</span></footer>
+  </section>
+
+  <!-- 09 · Part 2 the judgment -->
+  <section class="slide">
+    <header class="rhead"><span class="doc">하네스는 계약이다</span><span class="sec">Part 2 — The judgment</span></header>
+    <main>
+      <div class="kicker">핵심 판단 · capability graph</div>
+      <h2>능력마다 이름을<br />붙여주기 시작했습니다</h2>
+      <p class="lead">Claude Code의 코드가 유출됐을 때, 모델에게 툴을 'capability'로 설명하는 방식에서 힌트를 얻었습니다. 여기에 DDD의 유비쿼터스 언어를 겹쳐, ouroboros 능력마다 통용 이름을 붙이고 런타임별로 번역했습니다.</p>
+      <table class="doc-table">
+        <thead>
+          <tr><th style="width:22%">Ouroboros capability</th><th style="width:26%">Claude Code</th><th style="width:26%">Codex</th><th style="width:26%">capability가 없을 때</th></tr>
+        </thead>
+        <tbody>
+          <tr><td class="k">askUser</td><td class="j">AskUserQuestion</td><td class="j">requestUserInput</td><td>질문을 자연어로 본문에 삽입</td></tr>
+          <tr><td class="k">subagent</td><td class="j">RPC call</td><td class="j">명시 기능 없음 · 자연어 지시</td><td>단일 세션에서 순차 처리</td></tr>
+        </tbody>
+      </table>
+      <p class="note">capability가 있으면 각 런타임의 네이티브 기능으로, 없으면 자연어로 설명하는 fallback. 통용 언어를 만들어 런타임 전체에 전파했습니다.</p>
+    </main>
+    <footer class="foot"><span>capability를 숨기지 않는다</span><span class="folio">09 / 23</span></footer>
+  </section>
+
+  <!-- 10 · Part 2 lesson -->
+  <section class="slide">
+    <header class="rhead"><span class="doc">하네스는 계약이다</span><span class="sec">Part 2 — Lesson</span></header>
+    <main>
+      <div class="accent-mark"></div>
+      <div class="kicker neutral">2부의 결론</div>
+      <p class="pull">런타임은 갈아 끼우는 부품이 되고,<br /><span class="em">계약만이 남는다.</span></p>
+      <p class="lead">여덟 런타임을 붙이고 나서야 알게 됐습니다.<br />하네스의 본체는 실행기가 아니라, 실행기들 사이에서 변하지 않는 약속이라는 것을요.</p>
+    </main>
+    <footer class="foot"><span>same spec, different engines</span><span class="folio">10 / 23</span></footer>
+  </section>
+
+  <!-- 11 · Part 3 opener -->
+  <section class="slide">
+    <header class="rhead"><span class="doc">하네스는 계약이다</span><span class="sec">Part 3 — Harness as contract</span></header>
+    <main>
+      <div class="opener">
+        <div class="part-mark">3<span class="p-of">PART 3 / 4</span></div>
+        <div>
+          <div class="kicker">3부 · 하네스는 에이전트에게 줄 수 있는 계약이다</div>
+          <p class="pull">에이전트에게 필요한 건<br />더 긴 지시가 아니라 <span class="em">계약과 환경</span>이다.</p>
+          <p class="lead">사람에게 좋은 온보딩이 문서 더미가 아니라 명확한 역할·권한·평가 기준이듯,<br />에이전트에게도 같은 것을 줄 수 있습니다.</p>
+        </div>
+      </div>
+    </main>
+    <footer class="foot"><span>contract over instruction</span><span class="folio">11 / 23</span></footer>
+  </section>
+
+  <!-- 12 · Part 3 the loop I drew -->
+  <section class="slide">
+    <header class="rhead"><span class="doc">하네스는 계약이다</span><span class="sec">Part 3 — The loop I drew</span></header>
+    <main class="shot-main">
+      <div class="kicker">모호함이 계약이 되고 · 결과가 다음 세대의 입력이 된다</div>
+      <h2>제가 화면에 띄워놓고<br />설명하던 그림</h2>
+      <p class="shot-lead">Interview에서 모호함이 0.2 이하로 떨어지면 Seed는 immutable로 고정됩니다. 각 단계를 서로 다른 하네스(Codex·Omx·CC·Hermes)가 맡아도 Seed Contract는 그대로고, 모든 기록은 event store로 내려가 다음 세대의 입력이 됩니다.</p>
+      <div class="plate">
+        <img src="./assets/agent-os-loop-photo.png" alt="Interview → Seed → AC Tree → Execute → Evaluate 루프를 그린 발표 화면" />
+      </div>
+      <p class="platecap"><b>Interview → Seed → AC Tree → Execute → Evaluate ↻ Wonder · Reflect</b> — 발표 화면 캡처</p>
+    </main>
+    <footer class="foot"><span>interview → seed → ac tree → execute → evaluate</span><span class="folio">12 / 23</span></footer>
+  </section>
+
+  <!-- 13 · Part 3 meta-harness stair -->
+  <section class="slide">
+    <header class="rhead"><span class="doc">하네스는 계약이다</span><span class="sec">Part 3 — Self-improving</span></header>
+    <main>
+      <div class="kicker">메타하네스에서 self-improving까지</div>
+      <h2>여기까지 어떻게<br />올라왔는지</h2>
+      <div class="stair">
+        <div class="stair-step"><div class="st">STEP 01</div><h3>Prompt</h3><p>사람이 매번 지시를 새로 씁니다. 성공은 우연에 가깝습니다.</p></div>
+        <div class="stair-step"><div class="st">STEP 02</div><h3>Harness</h3><p>실행 루프·검증·권한이 코드로 고정됩니다. 성공이 재현 가능해집니다.</p></div>
+        <div class="stair-step"><div class="st">STEP 03</div><h3>Meta-harness</h3><p>하네스가 하네스를 구성합니다. 에이전트가 자신의 스킬·설정·워크플로를 만듭니다.</p></div>
+        <div class="stair-step"><div class="st">STEP 04</div><h3>Self-improving</h3><p>실행 기록이 판정을 거쳐 다음 실행의 입력이 됩니다. 단, 자기개선에는 배포 규율이 붙습니다.</p></div>
+      </div>
+      <p class="note">봇은 열되 머지하지 않습니다 <span class="nb">(bot opens, never merges)</span>. human merge가 safety valve이고, 머지 가능한 diff는 PR·새 capability는 Issue로, rollback은 분·초 단위로 되돌릴 수 있게.</p>
+      <p class="src">배포 규율 출처: <b>ICML 2026 "Self-Improving Tool Agents"</b> 발표 구조</p>
+    </main>
+    <footer class="foot"><span>meta-harness → self-improving</span><span class="folio">13 / 23</span></footer>
+  </section>
+
+  <!-- 14 · Part 3 agent memory -->
+  <section class="slide">
+    <header class="rhead"><span class="doc">하네스는 계약이다</span><span class="sec">Part 3 — Agent memory</span></header>
+    <main>
+      <div class="kicker">다음 트렌드 · 에이전트 메모리</div>
+      <h2>봇에게 기억이<br />생기고 나서</h2>
+      <div class="entries cols-4">
+        <div class="entry">
+          <div class="idx">LAYER 01</div>
+          <h3>Working</h3>
+          <p>지금 이 턴의 컨텍스트 창. 프롬프트가 다루던 유일한 기억.</p>
+        </div>
+        <div class="entry">
+          <div class="idx">LAYER 02</div>
+          <h3>Episodic</h3>
+          <p>지난 실행들의 기록. event journal과 replay가 여기에 해당합니다.</p>
+        </div>
+        <div class="entry">
+          <div class="idx">LAYER 03</div>
+          <h3>Semantic</h3>
+          <p>반복에서 추출된 사실. 출처가 박힌 ledger 항목으로 남습니다.</p>
+        </div>
+        <div class="entry">
+          <div class="idx">LAYER 04</div>
+          <h3>Procedural</h3>
+          <p>일하는 방식 자체의 갱신. 스킬과 하네스 설정이 진화합니다.</p>
+        </div>
+      </div>
+      <p class="note">실전 사례 — <span class="em">ouroboros bot</span>: 메모리 프로필을 스스로 갱신하며 성장하고 회고하는 메인테이너 봇. PR 리뷰, 이슈 체크, 직접 PR 작성까지 합니다.</p>
+    </main>
+    <footer class="foot"><span>memory is a layer</span><span class="folio">14 / 23</span></footer>
+  </section>
+
+  <!-- 15 · Part 3 bot draws its own line -->
+  <section class="slide">
+    <header class="rhead"><span class="doc">하네스는 계약이다</span><span class="sec">Part 3 — The bot sets a boundary</span></header>
+    <main class="shot-main">
+      <div class="kicker">실전 · ouroboros bot</div>
+      <h2>봇이 스스로<br />선을 그었습니다</h2>
+      <p class="shot-lead">한 유저가 "나를 조사해봐"라고 하자, 봇은 시키지 않았는데도 조사 범위의 경계를 먼저 선언했습니다 — 공개 footprint만 보고, 실명·위치·연락처는 추적하지 않겠다고. 계약이 사람의 감시가 아니라 봇의 판단으로 지켜지는 순간이었습니다.</p>
+      <div class="plate dark">
+        <img src="./assets/discord-bot-osint.png" alt="ouroboros bot이 조사 범위의 경계를 스스로 선언하는 디스코드 대화" />
+      </div>
+      <p class="platecap"><b>ouroboros bot</b> — Discord, 2026-07-13</p>
+    </main>
+    <footer class="foot"><span>the bot declares its own scope</span><span class="folio">15 / 23</span></footer>
+  </section>
+
+  <!-- 16 · Part 4 opener -->
+  <section class="slide">
+    <header class="rhead"><span class="doc">하네스는 계약이다</span><span class="sec">Part 4 — Open source Agent OS</span></header>
+    <main>
+      <div class="opener">
+        <div class="part-mark">4<span class="p-of">PART 4 / 4</span></div>
+        <div>
+          <div class="kicker">4부 · 오픈소스로 Agent OS를 만든다는 것</div>
+          <p class="pull">유저가 원하는 걸 계약으로 만들고,<br /><span class="em">어떤 하네스가 올라가도 상관없게.</span></p>
+          <p class="lead">공동 메인테이너 나정환 님과의 대화에서 비전이 잡혔습니다 — OS가 시스템콜과 리소스를 추상화해 인터페이스만 맞으면 어떤 프로그램이든 띄우듯이.</p>
+          <p class="note">에이전트의 모든 행동을 로그로 남기고 검증할 수 있다면, 그것이 새로운 agent era의 OS입니다.</p>
+        </div>
+      </div>
+    </main>
+    <footer class="foot"><span>contract-based agent os</span><span class="folio">16 / 23</span></footer>
+  </section>
+
+  <!-- 17 · Part 4 the dead repo I saw -->
+  <section class="slide">
+    <header class="rhead"><span class="doc">하네스는 계약이다</span><span class="sec">Part 4 — A repo that stopped</span></header>
+    <main class="shot-main">
+      <div class="kicker">지표 이야기 · 반례 하나</div>
+      <h2>스타를 다 받고<br />멈춘 레포를 봤습니다</h2>
+      <p class="shot-lead">11.7k 스타, 1k 포크. 숫자만 보면 성공한 프로젝트입니다. 그런데 마지막 커밋이 7개월 전에 멈춰 있었습니다. 스타를 다 받고 멈춘 레포는, 결국 죽은 레포더군요.</p>
+      <div class="plate">
+        <img src="./assets/pal-repo.png" alt="11.7k 스타를 받고도 마지막 커밋이 7개월 전에 멈춘 GitHub 레포" />
+      </div>
+      <p class="platecap"><b>11.7k stars · 1k forks · 마지막 커밋 7개월 전</b> — GitHub, 2026-07 캡처</p>
+    </main>
+    <footer class="foot"><span>stars are not aliveness</span><span class="folio">17 / 23</span></footer>
+  </section>
+
+  <!-- 18 · Part 4 operating reality -->
+  <section class="slide">
+    <header class="rhead"><span class="doc">하네스는 계약이다</span><span class="sec">Part 4 — Operating reality</span></header>
+    <main>
+      <div class="kicker">운영의 실제 · 메인테이너 지표</div>
+      <h2>저는 스타 수를 믿지 않습니다</h2>
+      <div class="stat-strip">
+        <div class="stat"><b>2026-01-14</b><span>repo 생성</span></div>
+        <div class="stat"><b>4,890</b><span>stars</span></div>
+        <div class="stat"><b>482</b><span>forks</span></div>
+        <div class="stat"><b>109</b><span>version tags · 6개월</span></div>
+        <div class="stat"><b>v0.50.4</b><span>v0.1.0a1 → latest</span></div>
+      </div>
+      <p class="src"><b>GitHub API, 2026-07-15 조회.</b> 오픈소스의 진짜 지표는 스타 수가 아니라 — (1) 유저가 이슈를 얼마나 잘 올려주는가, (2) 실제 다운로드 수, (3) 버전별 다운로드로 유저가 업데이트를 따라오는지입니다.</p>
+      <div class="figbox"><img src="./assets/ouroboros-downloads.png" alt="ouroboros-ai 패키지 일일 다운로드 추이" /></div>
+      <p class="figcap">ouroboros-ai 패키지 일일 다운로드 · 1월 말 0에서 피크 약 3만/일 — pypistats, 2026-01-26 – 07-13</p>
+    </main>
+    <footer class="foot"><span>issues · downloads · release adoption</span><span class="folio">18 / 23</span></footer>
+  </section>
+
+  <!-- 19 · Part 4 killing designs -->
+  <section class="slide">
+    <header class="rhead"><span class="doc">하네스는 계약이다</span><span class="sec">Part 4 — Killing a design</span></header>
+    <main>
+      <div class="incident">
+        <div>
+          <div class="kicker">버리는 것도 설계다</div>
+          <h2>OS에 메모장은 있어도<br />한컴은 없다</h2>
+          <p class="lead">fat skill을 OS에 넣으려다 뺐습니다.<br />core에는 퍼스트레벨 프로그램만 남기고, 무거운 스킬은 plugin으로 분리했습니다.</p>
+        </div>
+        <div class="manifest">
+          <div class="m-head"><span>Deprecation Record</span><span>OUROBOROS</span></div>
+          <div class="m-row"><span class="lbl">signal</span><span class="val">fat skill이 core를 무겁게 함</span></div>
+          <div class="m-row"><span class="lbl">decision</span><span class="val">core는 first-level 프로그램만</span></div>
+          <div class="m-row"><span class="lbl">move</span><span class="val">fat skill → Q00/ouroboros-plugins</span></div>
+          <div class="m-row"><span class="lbl">frame</span><span class="val">fat-skill-thin-harness = vertical 축</span></div>
+          <div class="m-row"><span class="lbl">ouroboros</span><span class="val good">horizontal Contract-based Agent OS</span></div>
+        </div>
+      </div>
+    </main>
+    <footer class="foot"><span>vertical fat-skill vs horizontal contract-os</span><span class="folio">19 / 23</span></footer>
+  </section>
+
+  <!-- 20 · Part 4 working with the bot -->
+  <section class="slide">
+    <header class="rhead"><span class="doc">하네스는 계약이다</span><span class="sec">Part 4 — Working with the bot</span></header>
+    <main class="shot-main">
+      <div class="kicker">봇과 함께 일하는 메인테이너</div>
+      <h2>봇이 자기 실수를<br />먼저 고백했습니다</h2>
+      <p class="shot-lead">릴리즈 직전, 봇은 자기가 놓친 것들을 스스로 회고했습니다 — 존재하지 않는 <span class="nb">--model</span> 플래그를 승인한 일, 정상 실행을 위조로 오판한 일. 그리고 앞으로 어떻게 기준을 바꾸겠다고 먼저 적었습니다. 봇이 먼저 gate하고, 사람은 정리된 것만 봅니다.</p>
+      <div class="plate dark">
+        <img src="./assets/discord-release-retro.png" alt="봇이 릴리즈 게이트 실패를 스스로 회고하는 디스코드 대화" />
+      </div>
+      <p class="platecap"><b>봇의 공개 릴리즈 게이트 회고</b> — Discord, 2026-07-07</p>
+    </main>
+    <footer class="foot"><span>bot gates, human merges</span><span class="folio">20 / 23</span></footer>
+  </section>
+
+  <!-- 19 · Part 4 impact -->
+  <section class="slide">
+    <header class="rhead"><span class="doc">하네스는 계약이다</span><span class="sec">Part 4 — Why it matters</span></header>
+    <main>
+      <div class="kicker">임팩트는 빌더에게 왜 중요한가</div>
+      <p class="pull">임팩트는 스타 수가 아니라,<br /><span class="em">누군가의 워크플로가 바뀌는 순간</span>이다.</p>
+      <div class="entries cols-3">
+        <div class="entry"><div class="idx">01</div><h3>씬을 움직인다</h3><p>오픈소스는 AI 씬의 기본값을 바꾸는 가장 빠른 방법입니다. 좋은 계약은 복제됩니다.</p></div>
+        <div class="entry"><div class="idx">02</div><h3>이름이 곧 이력</h3><p>빌더 개인에게 공개된 설계 판단의 기록은 어떤 이력서보다 강한 증명이 됩니다.</p></div>
+        <div class="entry"><div class="idx">03</div><h3>혼자보다 멀리</h3><p>기여자와 사용자의 피드백 루프가 혼자서는 도달할 수 없는 완성도를 만듭니다.</p></div>
+      </div>
+    </main>
+    <footer class="foot"><span>impact for builders</span><span class="folio">21 / 23</span></footer>
+  </section>
+
+  <!-- 20 · QnA -->
+  <section class="slide">
+    <header class="rhead"><span class="doc">하네스는 계약이다</span><span class="sec">Discussion</span></header>
+    <main>
+      <div class="opener">
+        <div class="part-mark qmark">Q</div>
+        <div>
+          <div class="kicker">10 min · Ask me anything</div>
+          <h1>질문<br />있으신가요</h1>
+          <p class="lead">하네스, 런타임, 오픈소스 운영 —<br />무엇이든 질문해 주세요.</p>
+        </div>
+      </div>
+    </main>
+    <footer class="foot"><span>QnA</span><span class="folio">22 / 23</span></footer>
+  </section>
+
+  <!-- 21 · Closing / colophon -->
+  <section class="slide">
+    <header class="rhead"><span class="doc">하네스는 계약이다</span><span class="sec">Colophon · Takeaway</span></header>
+    <main>
+      <div class="closing">
+        <div>
+          <div class="accent-mark"></div>
+          <div class="kicker neutral">Takeaway</div>
+          <h2>프롬프트가 아니라<br />계약을 남기세요</h2>
+          <p class="lead">실패는 입력에서 시작되고,<br />계약은 실행을 재현 가능하게 만들며,<br />그 기록이 에이전트의 기억이 됩니다.</p>
+        </div>
+        <div class="box">
+          <div class="qr">
+            <img src="./assets/ouroboros-repo-qr.png" alt="Ouroboros repository QR" />
+            <div class="meta"><b>Ouroboros</b>github.com/Q00/ouroboros<br />오픈소스 Agent OS</div>
+          </div>
+          <p class="note">별 하나, 이슈 하나가 이 프로젝트를 움직입니다.</p>
+        </div>
+      </div>
+    </main>
+    <footer class="foot"><span>Thank you</span><span class="folio">23 / 23</span></footer>
+  </section>
+
+</div>
+<div class="progress" id="progress"></div>
+<script>
+  const slides = Array.from(document.querySelectorAll(".slide"));
+  const progress = document.getElementById("progress");
+  let index = 0;
+
+  function show(next) {
+    if (next < 0 || next >= slides.length || next === index) return;
+    slides[index].classList.remove("active");
+    slides[index].classList.add("out");
+    index = next;
+    slides[index].classList.remove("out");
+    slides[index].classList.add("active");
+    progress.style.width = `${((index + 1) / slides.length) * 100}%`;
+    history.replaceState(null, "", `#${index + 1}`);
+  }
+
+  function move(delta) { show(index + delta); }
+
+  window.addEventListener("keydown", (event) => {
+    if (["ArrowRight", "ArrowDown", " ", "PageDown"].includes(event.key)) {
+      event.preventDefault();
+      move(1);
+    }
+    if (["ArrowLeft", "ArrowUp", "PageUp"].includes(event.key)) {
+      event.preventDefault();
+      move(-1);
+    }
+    if (event.key === "Home") show(0);
+    if (event.key === "End") show(slides.length - 1);
+  });
+
+  let touchStart = null;
+  window.addEventListener("touchstart", (event) => {
+    touchStart = event.changedTouches[0].clientX;
+  }, { passive: true });
+  window.addEventListener("touchend", (event) => {
+    if (touchStart === null) return;
+    const dx = event.changedTouches[0].clientX - touchStart;
+    if (Math.abs(dx) > 48) move(dx < 0 ? 1 : -1);
+    touchStart = null;
+  }, { passive: true });
+
+  const hashIndex = Number(window.location.hash.replace("#", "")) - 1;
+  if (Number.isInteger(hashIndex) && hashIndex >= 0 && hashIndex < slides.length) {
+    slides[0].classList.remove("active");
+    index = hashIndex;
+    slides[index].classList.add("active");
+  }
+  progress.style.width = `${((index + 1) / slides.length) * 100}%`;
+</script>
+</body>
+</html>

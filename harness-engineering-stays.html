@@ -1,0 +1,500 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>하네스 엔지니어링은 사라지지 않습니다</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@300;400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#101318;
+  --panel:#171B22;
+  --panel-2:#1D2230;
+  --ink:#E9EDF3;
+  --dim:#9AA5B4;
+  --faint:#5C6675;
+  --hair:#2A3140;
+  --amber:#F2B24C;
+  --amber-soft:#2B2418;
+  --cyan:#6FC7D9;
+  --cyan-soft:#15252B;
+  --red:#E5766B;
+  --red-soft:#2C1B1A;
+  --green:#8FC98B;
+  --stage-w:1280px;
+  --stage-h:720px;
+  --sans:"IBM Plex Sans KR","IBM Plex Sans",-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",sans-serif;
+  --mono:"IBM Plex Mono",ui-monospace,"SF Mono",Menlo,Consolas,monospace;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;background:#0A0C0F;overflow:hidden}
+body{font-family:var(--sans);color:var(--ink);word-break:keep-all;-webkit-font-smoothing:antialiased}
+
+#stage{
+  position:absolute;left:50%;top:50%;
+  width:var(--stage-w);height:var(--stage-h);
+  transform-origin:center center;
+  background:var(--bg);
+  box-shadow:0 24px 90px rgba(0,0,0,.65);
+  overflow:hidden;
+  border:1px solid #1B2029;
+}
+
+/* 좌측 트레이스 레일 = 진행 표시 (append-only 로그 은유) */
+#rail{position:absolute;left:0;top:0;bottom:0;width:54px;background:#0D1015;border-right:1px solid var(--hair);z-index:5}
+#rail .ticks{position:absolute;left:0;right:0;top:22px;bottom:22px;display:flex;flex-direction:column;justify-content:space-between;align-items:center}
+#rail .tick{width:16px;height:3px;border-radius:1px;background:#232A37;transition:background .25s,transform .25s;flex:0 0 auto}
+#rail .tick.done{background:#3A4353}
+#rail .tick.on{background:var(--amber);transform:scaleX(1.6)}
+
+.slide{position:absolute;inset:0 0 0 54px;padding:44px 62px 38px 48px;display:none;flex-direction:column}
+.slide.on{display:flex;animation:feed .36s cubic-bezier(.2,.7,.2,1) both}
+@keyframes feed{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.slide.on{animation:none}#rail .tick{transition:none}}
+
+.head{display:flex;align-items:baseline;justify-content:space-between;font-family:var(--mono);font-size:10.5px;font-weight:500;letter-spacing:.2em;color:var(--faint);padding-bottom:10px;border-bottom:1px solid var(--hair);flex:0 0 auto}
+.head b{color:var(--amber);font-weight:600}
+.body{flex:1 1 auto;display:flex;flex-direction:column;justify-content:center;padding:18px 0 0;min-height:0}
+.body.top{justify-content:flex-start;padding-top:26px}
+.foot{flex:0 0 auto;padding-top:11px;border-top:1px solid var(--hair);font-size:13px;color:var(--dim);line-height:1.5}
+.foot b{color:var(--ink);font-weight:600}
+
+.eyebrow{font-family:var(--mono);font-size:10.5px;font-weight:600;letter-spacing:.22em;color:var(--amber);margin-bottom:12px}
+h1{font-size:50px;font-weight:700;letter-spacing:-.03em;line-height:1.18}
+h2{font-size:31px;font-weight:700;letter-spacing:-.025em;line-height:1.26;margin-bottom:8px}
+h2 .sub{display:block;font-size:15px;font-weight:400;letter-spacing:0;color:var(--dim);margin-top:8px}
+.lede{font-size:16.5px;color:var(--dim);line-height:1.66;max-width:920px}
+.stmt{font-size:27px;font-weight:600;letter-spacing:-.02em;line-height:1.46}
+.stmt em{font-style:normal;color:var(--amber);border-bottom:2px solid var(--amber)}
+.stmt .x{color:var(--red)}
+.kbd{font-family:var(--mono);font-size:.85em;background:var(--panel-2);border:1px solid var(--hair);border-radius:3px;padding:1px 6px;color:var(--cyan)}
+.mono{font-family:var(--mono)}
+
+/* 표지 */
+.cover{height:100%;display:flex;flex-direction:column;justify-content:center}
+.cover .tagline{margin-top:22px;font-size:17px;color:var(--dim);line-height:1.7;max-width:860px}
+.cover .meta{margin-top:46px;font-family:var(--mono);font-size:12px;color:var(--faint);letter-spacing:.08em;line-height:2}
+
+/* 카드 그리드 */
+.grid{display:grid;gap:16px;margin-top:22px}
+.g2{grid-template-columns:1fr 1fr}
+.g3{grid-template-columns:1fr 1fr 1fr}
+.card{background:var(--panel);border:1px solid var(--hair);border-radius:8px;padding:20px 22px}
+.card h3{font-size:16.5px;font-weight:600;margin-bottom:9px;letter-spacing:-.01em}
+.card h3 .n{font-family:var(--mono);font-size:11px;color:var(--amber);margin-right:8px;letter-spacing:.1em}
+.card p{font-size:13.5px;color:var(--dim);line-height:1.62}
+.card.hl{border-color:#413516;background:linear-gradient(180deg,#1B1A14,var(--panel))}
+.card.cy{border-color:#1E3B44}
+
+/* 터미널 블록 */
+.term{background:#0C0F14;border:1px solid var(--hair);border-radius:8px;padding:18px 22px;font-family:var(--mono);font-size:13px;line-height:1.85;color:#C7D0DB;overflow:hidden}
+.term .p{color:var(--faint)}
+.term .a{color:var(--amber)}
+.term .c{color:var(--cyan)}
+.term .g{color:var(--green)}
+.term .r{color:var(--red)}
+.term .cm{color:var(--faint);font-style:italic}
+.term .hd{color:var(--faint);letter-spacing:.14em;font-size:10.5px;margin-bottom:8px}
+
+/* 비교 표 */
+table.cmp{width:100%;border-collapse:collapse;margin-top:20px;font-size:14px}
+table.cmp th,table.cmp td{padding:12px 16px;text-align:left;border-bottom:1px solid var(--hair);line-height:1.5;vertical-align:top}
+table.cmp th{font-family:var(--mono);font-size:10.5px;letter-spacing:.16em;color:var(--faint);font-weight:500}
+table.cmp td:first-child{color:var(--dim);font-size:12.5px;font-family:var(--mono);white-space:nowrap}
+table.cmp td b{font-weight:600}
+table.cmp .a{color:var(--amber)}
+table.cmp .c{color:var(--cyan)}
+
+/* 다이어그램 공통 */
+svg text{font-family:var(--sans)}
+svg .mono{font-family:var(--mono)}
+
+/* 사다리 */
+.ladder{display:flex;flex-direction:column;gap:10px;margin-top:20px}
+.rung{display:flex;align-items:center;gap:18px;background:var(--panel);border:1px solid var(--hair);border-radius:8px;padding:14px 20px}
+.rung .lv{font-family:var(--mono);font-size:11px;color:var(--amber);width:34px;flex:0 0 auto;letter-spacing:.08em}
+.rung .nm{font-weight:600;font-size:15.5px;width:130px;flex:0 0 auto}
+.rung .ds{font-size:13.5px;color:var(--dim);line-height:1.5}
+.rung.top{border-color:#413516;background:linear-gradient(180deg,#1B1A14,var(--panel))}
+
+/* 리스트 */
+ul.pt{margin-top:18px;list-style:none;display:flex;flex-direction:column;gap:13px}
+ul.pt li{position:relative;padding-left:24px;font-size:15.5px;line-height:1.6;color:var(--ink)}
+ul.pt li::before{content:'▸';position:absolute;left:2px;color:var(--amber)}
+ul.pt li .d{color:var(--dim);font-size:13.5px;display:block;margin-top:3px}
+
+.pill{display:inline-block;font-family:var(--mono);font-size:10.5px;letter-spacing:.12em;border:1px solid var(--hair);border-radius:99px;padding:3px 11px;color:var(--dim);margin-right:6px}
+.pill.a{border-color:#4A3A14;color:var(--amber)}
+.pill.c{border-color:#1E3B44;color:var(--cyan)}
+
+/* 섹션 표지 */
+.section{height:100%;display:flex;flex-direction:column;justify-content:center}
+.section .no{font-family:var(--mono);font-size:13px;color:var(--amber);letter-spacing:.25em;margin-bottom:18px}
+.section h1{font-size:44px}
+.section .lede{margin-top:18px}
+</style>
+</head>
+<body>
+<div id="stage">
+<div id="rail"><div class="ticks"></div></div>
+
+<!-- 1. 표지 -->
+<section class="slide">
+  <div class="cover">
+    <div class="eyebrow">HARNESS ENGINEERING · 2026-08</div>
+    <h1>하네스 엔지니어링은<br>사라지지 않습니다</h1>
+    <p class="tagline">모델이 좋아질수록 프롬프트는 짧아집니다. 그런데 현장에서 하네스 코드는 오히려 늘고 있습니다.
+    세션끼리 대화하는 에이전트, 그리고 에이전트가 남긴 흔적을 검증하는 층. 오늘은 이 두 장면으로 그 이유를 설명합니다.</p>
+    <div class="meta">
+      SESSIONS TALKING TO SESSIONS · VERIFYING AGENT TRACES<br>
+      case study: ouroboros-marketer (1주 자율 운영) → agent-boilerplate
+    </div>
+  </div>
+</section>
+
+<!-- 2. 프레임 -->
+<section class="slide">
+  <div class="head"><span>FRAME</span><b>왜 이 질문인가</b></div>
+  <div class="body">
+    <p class="stmt">"모델이 다 알아서 하면 하네스는 <span class="x">필요 없어진다</span>"는 예측은<br>
+    하네스를 <em>프롬프트의 다른 이름</em>으로 오해할 때만 성립합니다.</p>
+    <div class="grid g2" style="margin-top:30px">
+      <div class="card">
+        <h3><span class="n">사라지는 것</span></h3>
+        <p>모델의 부족함을 메우던 부분 — 장황한 지시문, 출력 포맷 강제, 손으로 짠 사고 단계. 모델이 좋아지면 실제로 얇아집니다.</p>
+      </div>
+      <div class="card hl">
+        <h3><span class="n">사라지지 않는 것</span></h3>
+        <p>모델 바깥의 문제 — 세션 간 조율, 진행의 판정, 결과의 검증, 기억의 유지. 모델이 좋아져도 "믿어도 되는가"는 모델 밖에서 답해야 합니다.</p>
+      </div>
+    </div>
+  </div>
+  <div class="foot">하네스 = 에이전트를 <b>움직이게 하고</b>, 움직인 <b>흔적을 검증하는</b> 코드 층.</div>
+</section>
+
+<!-- 3. PART 1 표지 -->
+<section class="slide">
+  <div class="section">
+    <div class="no">PART 1</div>
+    <h1>세션과 세션끼리<br>소통할 수 있을까?</h1>
+    <p class="lede">Claude Code의 cross-session messaging을 실제 세션에서 찍은 화면으로 살펴보고, sub agent와 무엇이 다른지 구조로 비교합니다.</p>
+  </div>
+</section>
+
+<!-- 4. ListAgents 라이브 -->
+<section class="slide">
+  <div class="head"><span>PART 1 · CROSS-SESSION</span><b>ListAgents — 지금 이 머신의 세션들</b></div>
+  <div class="body top">
+    <h2>세션은 서로를 볼 수 있다 <span class="sub">이 발표를 만들던 세션에서 실제로 실행한 결과입니다. 같은 머신의 피어 세션 19개가 열거됩니다.</span></h2>
+    <div class="term" style="margin-top:14px">
+      <div class="hd">TOOL RESULT · ListAgents · 2026-08-14</div>
+      <span class="p">Peer sessions (19):</span><br>
+      &nbsp;&nbsp;<span class="c">ouroboros-8c</span> [4d48f6] · interactive · <span class="g">busy</span> · started 2h ago<br>
+      &nbsp;&nbsp;<span class="c">public-presentation-ca</span> [72993d] · interactive · idle · started 1d ago<br>
+      &nbsp;&nbsp;<span class="c">ouroboros-marketer-94</span> [8a9986] · interactive · idle · started 1h ago<br>
+      &nbsp;&nbsp;<span class="c">Ouroboros 코드 전문가 상담</span> [b8667e] · <span class="a">bg</span> · idle · started 2m ago<br>
+      &nbsp;&nbsp;<span class="c">목표 달성 진행 중</span> [9d7b2e] · <span class="a">Remote Control</span> · offline<br>
+      &nbsp;&nbsp;<span class="cm">… 14 more</span>
+    </div>
+    <ul class="pt" style="margin-top:16px">
+      <li>같은 머신의 로컬 세션, 백그라운드 서브에이전트, 클라우드 세션, Remote Control 세션이 한 목록에 나옵니다.
+        <span class="d">이름이 곧 주소입니다 — <span class="kbd">SendMessage({to: "ouroboros-8c", message: "…"})</span></span></li>
+    </ul>
+  </div>
+  <div class="foot">기록: 이 세션의 <b>ListAgents 툴 결과</b>에서 발췌 (2026-08-14, 지면상 일부 항목 생략).</div>
+</section>
+
+<!-- 5. 메시지 도착 방식 -->
+<section class="slide">
+  <div class="head"><span>PART 1 · CROSS-SESSION</span><b>메시지는 어떻게 도착하는가</b></div>
+  <div class="body top">
+    <h2>메시지는 진행 중인 턴에 주입된다 <span class="sub">받는 세션이 일하는 중이면 tool call 사이에 끼어 들어오고, 유휴 상태면 새 턴을 깨웁니다.</span></h2>
+    <div class="term" style="margin-top:14px">
+      <div class="hd">RECEIVING SESSION · MID-TURN 주입 · 이 발표 세션의 실제 기록 (사용자 메시지 사례 — 피어 메시지도 같은 경로로 도착)</div>
+      <span class="p">[tool result]</span> ls ouroboros-marketer/ops → 54.1KB saved to file<br>
+      <span class="a">[user message, mid-turn]</span> "부족한게 있다면 sqlite 나 뭐이런 새로운 기술을 도입할 것"<br>
+      <span class="cm"># 에이전트는 턴을 끊지 않고 진행 방향만 수정했다 → 메모리 층을 SQLite로 설계</span><br>
+      <span class="p">[next tool call]</span> Write memory/schema.sql …
+    </div>
+    <div class="grid g2" style="margin-top:16px">
+      <div class="card cy">
+        <h3>보내는 쪽</h3>
+        <p><span class="kbd">SendMessage</span>는 상대의 컨텍스트를 읽지 못합니다. 평문 텍스트를 넣을 수 있을 뿐, 상대의 컨텍스트는 상대의 소유로 남습니다.</p>
+      </div>
+      <div class="card cy">
+        <h3>받는 쪽</h3>
+        <p>진행 중인 턴에는 tool call 사이에 끼어 들어오고, 유휴 상태면 새 턴을 깨웁니다. 클라우드 세션은 받기만 하고 아직 답장을 보내지 못합니다 — 비대칭이 남아 있는 초기 단계입니다.</p>
+      </div>
+    </div>
+    <div class="card hl" style="margin-top:14px;padding:14px 22px">
+      <p style="font-size:14px"><b style="color:var(--amber)">하네스가 이미 들어와 있는 지점:</b> 피어의 메시지는 평문 텍스트일 뿐, 어떤 권한 승인도 대신할 수 없습니다. 설정 변경 요청은 수신 측이 거부하고, 수신 정책도 accept / hold(승인 대기) / refuse로 통제됩니다 — 세션 간 통신의 첫 설계부터 검증 층이 함께 옵니다.</p>
+    </div>
+  </div>
+  <div class="foot">전달 경로: 같은 머신은 <b>Unix socket 직통</b>, 다른 머신·클라우드 세션은 릴레이 경유 (v2.1.224+, macOS·Linux).</div>
+</section>
+
+<!-- 6. sub agent 구조 -->
+<section class="slide">
+  <div class="head"><span>PART 1 · SUB AGENT</span><b>비교 대상: sub agent는 어떻게 움직이나</b></div>
+  <div class="body top">
+    <h2>sub agent의 생애주기: 생성 → 보고 → 소멸 <span class="sub">Agent 툴로 생성. 핵심 설계 목표는 부모 컨텍스트의 보호입니다.</span></h2>
+    <svg viewBox="0 0 1100 300" style="width:100%;max-width:1100px;margin-top:18px">
+      <defs>
+        <marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#9AA5B4"/></marker>
+        <marker id="ara" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#F2B24C"/></marker>
+      </defs>
+      <rect x="30" y="90" width="270" height="120" rx="10" fill="#171B22" stroke="#413516"/>
+      <text x="165" y="135" text-anchor="middle" fill="#E9EDF3" font-size="17" font-weight="600">부모 세션</text>
+      <text x="165" y="162" text-anchor="middle" fill="#9AA5B4" font-size="12.5">대화 전체를 소유</text>
+      <text x="165" y="182" text-anchor="middle" fill="#9AA5B4" font-size="12.5">결론만 받아 보존</text>
+
+      <rect x="430" y="20" width="250" height="78" rx="10" fill="#171B22" stroke="#2A3140"/>
+      <text x="555" y="52" text-anchor="middle" fill="#E9EDF3" font-size="14.5" font-weight="600">fresh subagent</text>
+      <text x="555" y="74" text-anchor="middle" fill="#9AA5B4" font-size="12">빈 컨텍스트 + 프롬프트만</text>
+
+      <rect x="430" y="120" width="250" height="78" rx="10" fill="#171B22" stroke="#2A3140"/>
+      <text x="555" y="152" text-anchor="middle" fill="#E9EDF3" font-size="14.5" font-weight="600">fork</text>
+      <text x="555" y="174" text-anchor="middle" fill="#9AA5B4" font-size="12">부모의 대화 전체를 상속</text>
+
+      <rect x="430" y="220" width="250" height="60" rx="10" fill="#171B22" stroke="#2A3140"/>
+      <text x="555" y="245" text-anchor="middle" fill="#E9EDF3" font-size="14.5" font-weight="600">background 실행</text>
+      <text x="555" y="266" text-anchor="middle" fill="#9AA5B4" font-size="12">부모는 그동안 딴 일</text>
+
+      <line x1="300" y1="120" x2="425" y2="59" stroke="#9AA5B4" stroke-width="1.5" marker-end="url(#ar)"/>
+      <line x1="300" y1="150" x2="425" y2="159" stroke="#9AA5B4" stroke-width="1.5" marker-end="url(#ar)"/>
+      <line x1="300" y1="180" x2="425" y2="250" stroke="#9AA5B4" stroke-width="1.5" marker-end="url(#ar)"/>
+
+      <rect x="810" y="90" width="260" height="120" rx="10" fill="#1B1A14" stroke="#413516"/>
+      <text x="940" y="130" text-anchor="middle" fill="#F2B24C" font-size="14.5" font-weight="600" class="mono">task-notification</text>
+      <text x="940" y="157" text-anchor="middle" fill="#9AA5B4" font-size="12.5">최종 보고만 부모 턴에 도착</text>
+      <text x="940" y="177" text-anchor="middle" fill="#9AA5B4" font-size="12.5">중간 tool 출력은 부모 밖에 격리</text>
+
+      <line x1="680" y1="150" x2="805" y2="150" stroke="#F2B24C" stroke-width="1.5" marker-end="url(#ara)"/>
+    </svg>
+  </div>
+  <div class="foot">서브에이전트의 수만 개 토큰짜리 탐색이 부모에게는 <b>보고서 한 장</b>으로 압축됩니다.</div>
+</section>
+
+<!-- 7. 비교표 -->
+<section class="slide">
+  <div class="head"><span>PART 1 · 비교</span><b>cross-session messaging vs sub agent</b></div>
+  <div class="body top">
+    <h2>두 축의 비교: 위임과 조율</h2>
+    <table class="cmp">
+      <tr><th></th><th class="a" style="color:var(--amber)">SUB AGENT</th><th style="color:var(--cyan)">CROSS-SESSION</th></tr>
+      <tr><td>관계</td><td><b>부모–자식.</b> 부모가 생성하고 결과를 회수</td><td><b>피어–피어.</b> 서로를 만들지 않았고 소유하지 않는다</td></tr>
+      <tr><td>수명</td><td>과업이 끝나면 소멸. 수명을 부모가 관리</td><td>수명이 서로 독립적. 상대의 종료 시점을 알 수 없다</td></tr>
+      <tr><td>컨텍스트</td><td>부모 보호가 목적 — 탐색 비용을 자식이 대신 지불</td><td>각 세션이 자기 컨텍스트를 소유. 메시지만 오간다</td></tr>
+      <tr><td>결과 전달</td><td>최종 보고가 부모에게 <b>반드시</b> 돌아온다</td><td>답장은 상대의 선택. 안 올 수도 있다</td></tr>
+      <tr><td>권한</td><td>부모 세션의 permission mode를 상속 (정의에서 오버라이드 가능)</td><td>세션마다 자기 권한/승인 체계. 수신도 accept/hold/refuse로 통제</td></tr>
+      <tr><td>적합한 일</td><td>분해 가능한 탐색·검증·병렬 작업</td><td>서로 다른 프로젝트·머신에 걸친 조율, 진행 중 작업 전달</td></tr>
+    </table>
+  </div>
+  <div class="foot">정리: <b>위임</b>은 sub agent, <b>조율</b>은 cross-session messaging. (출처: code.claude.com/docs의 sub-agents, cross-session-messaging 문서)</div>
+</section>
+
+<!-- 8. 함의 -->
+<section class="slide">
+  <div class="head"><span>PART 1 · 함의</span><b>세션이 피어가 되며 생기는 문제</b></div>
+  <div class="body">
+    <p class="stmt">세션이 피어가 되는 순간,<br>단일 세션에는 없던 <em>분산 시스템의 문제</em>가 생깁니다.</p>
+    <div class="grid g3" style="margin-top:28px">
+      <div class="card">
+        <h3><span class="n">01</span>메시지는 유실될 수 있다</h3>
+        <p>답장이 계약이 아닌 세계에서는, 받은 쪽이 실제로 움직였는지를 파일·API 같은 공유 상태로 확인해야 합니다.</p>
+      </div>
+      <div class="card">
+        <h3><span class="n">02</span>보고는 사실이 아니다</h3>
+        <p>서브에이전트든 피어 세션이든, "했다"는 말과 실제로 된 것 사이의 간극은 받는 쪽이 검증해야 합니다.</p>
+      </div>
+      <div class="card">
+        <h3><span class="n">03</span>기억이 흩어진다</h3>
+        <p>세션 수만큼 컨텍스트가 생깁니다. 세션들이 공유하는 진실은 파일·DB 같은 공유 저장소에 있어야 합니다.</p>
+      </div>
+    </div>
+  </div>
+  <div class="foot">이 세 문제의 공통 해법이 Part 2의 주제 — <b>흔적을 남기고, 흔적을 검증하는 층</b>입니다.</div>
+</section>
+
+<!-- 9. PART 2 표지 -->
+<section class="slide">
+  <div class="section">
+    <div class="no">PART 2</div>
+    <h1>하네스 엔지니어링,<br>요즘은 어떻게 받아들여야 할까</h1>
+    <p class="lede">에이전트가 남기는 흔적(trace)을 검증하는 기술로서의 하네스. 일주일간 자율 운영된 마케팅 에이전트 워크스페이스에서 추출한 실전 기법으로 봅니다.</p>
+  </div>
+</section>
+
+<!-- 10. 흔적이란 -->
+<section class="slide">
+  <div class="head"><span>PART 2 · TRACES</span><b>에이전트의 흔적</b></div>
+  <div class="body top">
+    <h2>에이전트는 생각보다 많은 것을 남긴다 <span class="sub">흔적은 이미 충분히 쌓입니다. 부족한 것은 그 흔적을 읽고 판정하는 층입니다.</span></h2>
+    <div class="grid g2" style="margin-top:18px">
+      <div class="card">
+        <h3><span class="n">런타임이 남기는 것</span></h3>
+        <p>· 세션 transcript (모든 tool call과 결과, JSONL)<br>
+           · hook 이벤트 — 툴 실행 전후·세션 시작·정지 시점마다 코드를 끼울 수 있는 지점<br>
+           · 서브에이전트별 별도 transcript</p>
+      </div>
+      <div class="card">
+        <h3><span class="n">워크스페이스에 남기게 하는 것</span></h3>
+        <p>· BACKLOG.md — 무엇을 하기로 했고 무엇이 끝났는가<br>
+           · LOG.md — 라운드마다 무엇을 했고 근거는 무엇인가<br>
+           · receipt 파일 — 되돌릴 수 없는 외부 행동의 증빙 (누가·언제·URL·해시)</p>
+      </div>
+    </div>
+    <p class="stmt" style="margin-top:26px;font-size:22px">하네스 엔지니어링의 현재형: <em>흔적을 강제로 남기게 하고, 남긴 흔적으로 판정한다.</em></p>
+  </div>
+  <div class="foot">case study: <b>ouroboros-marketer</b> — 1주간 자율 운영, 기법 28종 추출 (2026-08-14).</div>
+</section>
+
+<!-- 11. stop gate -->
+<section class="slide">
+  <div class="head"><span>PART 2 · 기법 ①</span><b>진행은 자기보고가 아니라 파일 해시다</b></div>
+  <div class="body top">
+    <h2>Stop gate: 에이전트는 스스로 "다 했다"고 판정할 수 없다</h2>
+    <div class="term" style="margin-top:14px">
+      <div class="hd">.claude/hooks/stop_gate.py · Stop hook</div>
+      <span class="cm"># 세션 종료 시도 → hook이 가로챈다</span><br>
+      <span class="p">open_items</span> = BACKLOG.md의 <span class="a">"- [ ]"</span> 라인들&nbsp;&nbsp;<span class="cm"># 남아 있으면 종료 후보 아님</span><br>
+      <span class="p">progressed</span> = sha256(BACKLOG.md, LOG.md) != <span class="c">세션 시작 스냅샷</span><br>
+      <span class="r">if not progressed:</span> <span class="g">라운드 주입</span> — 발굴·품질·<span class="a">자기반박 리뷰</span>·경쟁분석·회고 5종 로테이션<br>
+      <span class="cm"># "할 게 없다"는 상태가 구조적으로 존재하지 않는다</span>
+    </div>
+    <ul class="pt" style="margin-top:16px">
+      <li>진행의 정의가 코드에 있습니다: <b>파일이 실제로 바뀌었는가.</b>
+        <span class="d">말로 하는 "진전 있었음"은 해시가 같으면 스톨로 판정됩니다. 실운영에선 여기에 "세션당 실제 완료 N건 이상"을 곱해 백로그 비우기 꼼수까지 막았습니다.</span></li>
+      <li>막힌 종료는 스탠드업으로 정의됩니다.
+        <span class="d">답은 둘 중 하나 — (a) 이번 라운드의 산출물 경로, (b) 정직한 블로커 + 시도한 것. "(대기)"는 최악의 실패로 정의.</span></li>
+    </ul>
+  </div>
+  <div class="foot">에이전트를 <b>움직이게 하는</b> 하네스: 종료 판정권을 모델에서 코드로 옮긴다.</div>
+</section>
+
+<!-- 12. 검증 기법 -->
+<section class="slide">
+  <div class="head"><span>PART 2 · 기법 ②</span><b>흔적 검증의 세 가지 규율</b></div>
+  <div class="body top">
+    <h2>전부 실제 사고에서 나온 규칙들입니다</h2>
+    <div class="grid g3" style="margin-top:18px">
+      <div class="card">
+        <h3><span class="n">사고 1</span>실행 전에 "완료" 기록</h3>
+        <p>"제출 완료"라고 쓰고 나서 제출하다 사고가 났습니다.<br><br><b style="color:var(--amber)">규칙: verify → then record.</b> 행동 결과는 실행·검증 뒤에만 적는다. 순서를 뒤집는 문구는 린터가 잡는다.</p>
+      </div>
+      <div class="card">
+        <h3><span class="n">사고 2</span>로컬 상태를 믿음</h3>
+        <p>frontmatter·로컬 파일·기억·렌더 화면이 전부 오판의 근원이었습니다.<br><br><b style="color:var(--amber)">규칙: 라이브 API 원문만이 권위다.</b> 게시 상태는 API로 원문을 다시 받아 대조하기 전엔 적지 않는다.</p>
+      </div>
+      <div class="card">
+        <h3><span class="n">사고 3</span>0건 검색을 믿음</h3>
+        <p>규칙이 죽어 있어도 검색은 조용히 0건을 돌려줍니다.<br><br><b style="color:var(--amber)">규칙: 대조군 selftest.</b> 모든 린트 규칙은 반드시 잡혀야 할 hit_sample과 통과해야 할 ok_sample을 지참하고, 스캔 전에 자기검사부터 통과한다.</p>
+      </div>
+    </div>
+    <p class="lede" style="margin-top:20px">공통 구조: <b style="color:var(--ink)">신호를 믿기 전에, 그 신호를 만드는 코드부터 검증한다.</b> 200 응답을 믿으려면 존재하지 않는 대상도 200을 주는지 먼저 확인합니다.</p>
+  </div>
+  <div class="foot">검증기의 검증: 주요 check-*.sh에는 일부러 망가뜨린 픽스처로 <b>검증기가 실패하는지</b> 확인하는 test-*.sh를 짝지었습니다 (33개 중 21개).</div>
+</section>
+
+<!-- 13. 자기검증 금지 -->
+<section class="slide">
+  <div class="head"><span>PART 2 · 기법 ③</span><b>본인이 쓴 글은 본인이 검증하지 않는다</b></div>
+  <div class="body">
+    <h2>검증의 독립성 <span class="sub">서브에이전트 편에서 배운 것과 같은 원리가 여기서도 적용됩니다.</span></h2>
+    <ul class="pt" style="margin-top:20px">
+      <li><b>발행 파이프라인:</b> 초안 완성 → <b>별도 서브에이전트</b>가 슬롭 제거·스타일 검수를 순차 수행 → 사실 린터 통과 → 그제야 발행.
+        <span class="d">세 단계를 다 돈 기록이 없는 글은 발행 금지. 검수자에게는 산출물과 판정 기준만 주고, 작성자의 추론은 주지 않습니다.</span></li>
+      <li><b>서브에이전트의 보고도 검증 대상:</b> "새로운 발견"이라던 보고를 1차 소스와 대조해 기존 사안으로 판명한 사례가 실제로 있었습니다.
+        <span class="d">보고는 단서로 취급하고, 사실 승격은 대조 후에.</span></li>
+      <li><b>막히면 에스컬레이션 전에 fan-out:</b> 블로커를 서브에이전트 여러 개로 공격하고, 그래도 안 풀리면 그때 시도 내역과 함께 정직하게 보고.
+        <span class="d">이 발표 자료 자체도 같은 파이프라인을 통과했습니다 — 사실 검증 서브에이전트 + 별도 검수 에이전트.</span></li>
+    </ul>
+  </div>
+  <div class="foot">생성과 검증의 분리 — 사람 조직의 코드리뷰가 에이전트 하네스에 그대로 이식된 형태입니다.</div>
+</section>
+
+<!-- 14. 메모리 사다리 -->
+<section class="slide">
+  <div class="head"><span>PART 2 · 기법 ④</span><b>메모리 증류의 사다리</b></div>
+  <div class="body top">
+    <h2>"메모리는 읽어야 발동한다" — 그래서 그걸로는 부족하다 <span class="sub">일주일 운영에서 LOG.md는 732KB까지 자랐고, "로그를 훑어라"는 지시는 컨텍스트에 안 들어가게 됐습니다.</span></h2>
+    <div class="ladder">
+      <div class="rung"><span class="lv">L0</span><span class="nm">signal</span><span class="ds">원문 그대로, append-only. 쓸 때 요약하지 않는다 — 요약하는 순간 증거가 사라진다. (SQLite: 검색·회상 비용이 로그 크기와 무관해진다)</span></div>
+      <div class="rung"><span class="lv">L1</span><span class="nm">episode</span><span class="ds">라운드 단위 요약 + 산출물 경로 + outcome. 다음 세션의 브리핑 재료.</span></div>
+      <div class="rung"><span class="lv">L2</span><span class="nm">rule</span><span class="ds">한 문장 교훈 + <b>그 규칙을 낳은 사고의 출처(provenance)</b>. 위반 이력 없는 추측 규칙은 금지 — 근거 없는 규칙들은 실운영에서 오너 글을 오탐하다 축소·폐기됐다.</span></div>
+      <div class="rung top"><span class="lv">L3</span><span class="nm">check</span><span class="ds">규칙을 ops/check-*.sh 게이트로 컴파일. 산문은 잊으면 그만이지만, preflight에 등록된 exit code는 매 라운드 발동한다.</span></div>
+    </div>
+    <p class="stmt" style="margin-top:22px;font-size:23px">가장 강한 기억은 산문이 아니라 <em>테스트</em>다.</p>
+  </div>
+  <div class="foot">증류는 별도의 의식적 단계: <span class="kbd">mem.py distill</span>이 규칙 후보(사고)와 컴파일 후보(산문 규칙)를 제안하고, 승격은 판단으로.</div>
+</section>
+
+<!-- 15. boilerplate -->
+<section class="slide">
+  <div class="head"><span>PART 2 · 산출물</span><b>agent-boilerplate</b></div>
+  <div class="body top">
+    <h2>오늘 추출한 기법을 스캐폴드로 <span class="sub">이 발표 자료가 이 보일러플레이트의 첫 번째 실전 테스트입니다 — BACKLOG 티켓으로 시작해 stop gate 아래에서 만들어졌습니다.</span></h2>
+    <div class="term" style="margin-top:14px">
+      <div class="hd">~/Project/agent-boilerplate</div>
+      <span class="c">CLAUDE.md</span>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="cm"># 정체성 + 드라이브 (ToS 우회류 규칙은 의도적으로 미이식 — @human 게이트로 대체)</span><br>
+      <span class="c">PLAYBOOK.md</span>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="cm"># 라운드 절차 · 검증 프로토콜 · 발행 파이프라인</span><br>
+      <span class="c">BACKLOG.md / LOG.md / HANDOFF.md</span>&nbsp;&nbsp;<span class="cm"># SSOT · 라운드 기록 · 세션 경계 스냅샷</span><br>
+      <span class="a">.claude/hooks/</span>&nbsp;&nbsp;<span class="cm"># session_start(브리핑 주입) + stop_gate(해시 진행판정, 라운드 5종 주입)</span><br>
+      <span class="a">memory/</span>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="cm"># SQLite 사다리: signal → episode → rule → check (mem.py)</span><br>
+      <span class="a">ops/</span>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="cm"># preflight(싼 것부터, 조기종료 없음) + 대조군 selftest 린터</span><br>
+      <span class="c">docs/TECHNIQUES.md</span>&nbsp;&nbsp;<span class="cm"># 기법 28종 카탈로그, 각각 사고 출처 포함</span>
+    </div>
+    <ul class="pt" style="margin-top:14px">
+      <li>원본의 약점도 수리했습니다: 무한 성장 산문 로그 → SQLite, 레포 밖의 보이지 않는 메모리 → 레포 안의 diff 가능한 DB, 파일 변경량=진행 → outcome 컬럼.</li>
+    </ul>
+  </div>
+  <div class="foot"><span class="pill a">drive</span><span class="pill a">verify</span><span class="pill c">memory</span> 세 층이 한 폴더에 — 복사해서 placeholder만 채우면 작동합니다.</div>
+</section>
+
+<!-- 16. 결론 -->
+<section class="slide">
+  <div class="head"><span>CLOSE</span><b>결론</b></div>
+  <div class="body">
+    <p class="stmt" style="font-size:30px">모델은 계속 좋아질 겁니다.<br><br>
+    그럴수록 남는 질문은 하나입니다 —<br>
+    <em>"이 에이전트가 한 일을, 무엇으로 믿을 것인가."</em></p>
+    <ul class="pt" style="margin-top:30px">
+      <li>세션이 피어가 되면서 조율·검증·공유 기억은 <b>모델 밖의 문제</b>가 됐습니다.</li>
+      <li>그 답은 흔적입니다: 흔적을 강제로 남기게 하는 하네스, 흔적으로 판정하는 하네스.</li>
+      <li>프롬프트 엔지니어링은 얇아져도, 이 층은 시스템이 커질수록 두꺼워집니다. <b>하네스 엔지니어링은 사라지지 않습니다.</b></li>
+    </ul>
+  </div>
+  <div class="foot">자료·코드: <b>~/Project/agent-boilerplate</b> · case study: ouroboros-marketer · 2026-08-14</div>
+</section>
+
+</div>
+<script>
+const slides=[...document.querySelectorAll('.slide')];
+const ticks=document.querySelector('#rail .ticks');
+slides.forEach(()=>{const t=document.createElement('div');t.className='tick';ticks.appendChild(t)});
+const tick=[...ticks.children];
+let cur=0;
+function show(i){
+  cur=Math.max(0,Math.min(slides.length-1,i));
+  slides.forEach((s,j)=>s.classList.toggle('on',j===cur));
+  tick.forEach((t,j)=>{t.classList.toggle('on',j===cur);t.classList.toggle('done',j<cur)});
+  location.hash=cur+1;
+}
+addEventListener('keydown',e=>{
+  if(['ArrowRight','PageDown',' '].includes(e.key)){e.preventDefault();show(cur+1)}
+  if(['ArrowLeft','PageUp'].includes(e.key)){e.preventDefault();show(cur-1)}
+  if(e.key==='Home')show(0);
+  if(e.key==='End')show(slides.length-1);
+});
+addEventListener('click',e=>{if(!e.target.closest('a'))show(cur+1)});
+function fit(){
+  const s=Math.min(innerWidth/1280,innerHeight/720)*.97;
+  document.getElementById('stage').style.transform=`translate(-50%,-50%) scale(${s})`;
+}
+addEventListener('resize',fit);fit();
+show((parseInt(location.hash.slice(1))||1)-1);
+</script>
+</body>
+</html>

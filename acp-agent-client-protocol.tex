@@ -1,0 +1,220 @@
+% ======================================================================
+%  ACP란 무엇인가 — Agent Client Protocol 5페이지 시각화 요약 (+ OpenClaw acpx)
+%  빌드: xelatex -interaction=nonstopmode acp-agent-client-protocol.tex (2회)
+% ======================================================================
+\documentclass[11pt,aspectratio=169]{beamer}
+
+% ---------- 폰트 ----------
+\usepackage{fontspec}
+\usepackage{xeCJK}
+\setmainfont{Pretendard}
+\setsansfont{Pretendard}
+\setmonofont{IBM Plex Mono}
+\setCJKmainfont{Pretendard}
+\setCJKsansfont{Pretendard}
+\setCJKmonofont{Apple SD Gothic Neo}
+\xeCJKsetup{CJKspace=true, CJKecglue={\hskip 0.06em plus 0.03em}, CJKglue={\penalty10000\hskip0pt plus 0.08\baselineskip}}
+\xeCJKDeclareCharClass{Default}{"00B7, "2013, "2014, "201C, "201D}
+
+\newfontfamily\HeadLat{Pretendard Black}
+\newCJKfontfamily\HeadKor{Pretendard Black}
+\newfontfamily\PullLat{Pretendard ExtraBold}
+\newCJKfontfamily\PullKor{Pretendard ExtraBold}
+\newcommand{\HeadFont}{\HeadLat\HeadKor}
+\newcommand{\PullFont}{\PullLat\PullKor}
+
+% ---------- 팔레트 (화이트 + 네이비 + 코랄) ----------
+\definecolor{cPaper}{HTML}{FFFFFF}
+\definecolor{cInk}{HTML}{121212}
+\definecolor{cGray}{HTML}{474747}
+\definecolor{cFaint}{HTML}{9C9C9C}
+\definecolor{cLine}{HTML}{E5E5E5}
+\definecolor{cAcc}{HTML}{E0492E}
+\definecolor{cGreen}{HTML}{14237A}
+\definecolor{cMint}{HTML}{C2D1F7}
+
+% ---------- beamer 기본 ----------
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta}
+\setbeamertemplate{navigation symbols}{}
+\setbeamertemplate{footline}{}
+\setbeamertemplate{frametitle}{}
+\setbeamertemplate{itemize items}{\textcolor{cAcc}{--}}
+\setbeamercolor{background canvas}{bg=cPaper}
+\setbeamercolor{normal text}{fg=cInk}
+\setbeamersize{text margin left=10.5mm, text margin right=10.5mm}
+\linespread{1.0}
+
+% ---------- 타이포 매크로 ----------
+\newenvironment{eslide}[2]{%
+  \begin{frame}[t,environment=eslide]%
+  \fontsize{6.5}{8.5}\selectfont
+  \vspace*{2.5mm}
+  \minipage[c][200pt][c]{\textwidth}
+  \fontsize{6.5}{8.5}\selectfont
+}{%
+  \endminipage
+  \end{frame}%
+}
+\newenvironment{gslide}{%
+  \setbeamercolor{background canvas}{bg=cGreen}%
+  \begin{frame}[c,environment=gslide]%
+}{%
+  \end{frame}%
+}
+
+\newcommand{\kick}[1]{{\bfseries\fontsize{7}{9}\selectfont\color{cAcc}#1}}
+\newcommand{\hTwo}[1]{{\HeadFont\fontsize{15.5}{19.5}\selectfont\color{cInk}\raggedright#1\par}}
+\newcommand{\lead}[1]{{\fontsize{7.4}{11.2}\selectfont\color{cGray}\raggedright#1\par}}
+\newcommand{\notep}[1]{{\fontsize{6.2}{8.8}\selectfont\color{cGray}\raggedright{\color{cAcc}$\rightarrow$\ }#1\par}}
+\newcommand{\li}[1]{{\fontsize{6.6}{10.4}\selectfont\color{cGray}\raggedright\hangindent=4.2mm\hangafter=1{\color{cAcc}\rule[0.28em]{2.6mm}{0.5pt}}\hspace{1.6mm}#1\par}}
+
+\setlength{\fboxsep}{2.2mm}
+\setlength{\fboxrule}{0.3pt}
+
+\begin{document}
+
+% ======================================================================
+% 01 · 표지 겸 정의 — LSP to MCP to ACP 타임라인
+% ======================================================================
+\begin{gslide}
+\begin{minipage}{0.92\textwidth}
+  {\PullFont\fontsize{9}{11}\selectfont\color{cMint}핵심 요약\ ·\ 시각화 중심}\par\vspace{4mm}
+  {\HeadFont\fontsize{32}{38}\selectfont\color{white}ACP란 무엇인가\par}
+  \vspace{3.6mm}
+  {\fontsize{9}{14}\selectfont\color{cMint}Agent\ Client\ Protocol\ ·\ 에디터와 코딩 에이전트를 잇는 개방형 표준,\\그리고\ OpenClaw의\ acpx\par}
+  \vspace{7mm}
+  {\centering
+  \begin{tikzpicture}[x=1mm,y=1mm]
+    \draw[cMint, line width=0.6pt] (0,0) -- (116,0);
+    \fill[cMint] (0,0) circle (1mm);
+    \node[anchor=north, align=center] at (0,-3) {{\fontsize{6}{7.6}\selectfont\color{cMint}2016}\\{\fontsize{6}{7.6}\selectfont\color{cMint}LSP}};
+    \fill[cMint] (58,0) circle (1mm);
+    \node[anchor=north, align=center] at (58,-3) {{\fontsize{6}{7.6}\selectfont\color{cMint}2024.11}\\{\fontsize{6}{7.6}\selectfont\color{cMint}MCP}};
+    \draw[cAcc, line width=1pt, fill=cAcc] (116,0) circle (1.5mm);
+    \node[anchor=north, align=center] at (116,-3) {{\bfseries\fontsize{6.4}{8}\selectfont\color{white}2025.08}\\{\bfseries\fontsize{6.4}{8}\selectfont\color{white}ACP}};
+  \end{tikzpicture}\par}
+  \vspace{6mm}
+  {\fontsize{7.6}{11.6}\selectfont\color{white}\raggedright
+  LSP가 에디터\,$\leftrightarrow$\,언어서버를,\ MCP가 에이전트\,$\leftrightarrow$\,툴을 표준화했다면,\\
+  ACP는 에디터\,$\leftrightarrow$\,에이전트를 표준화합니다.\ Zed\ Industries가\ 2025년\ 8월\ 공개한\ JSON-RPC\ 2.0\ 오픈소스\ 표준입니다.\par}
+  \vspace{4mm}
+  {\fontsize{6.6}{10}\selectfont\color{cMint}agentclientprotocol.com\ ·\ Apache\ License\ 2.0}
+\end{minipage}
+\end{gslide}
+
+% ======================================================================
+% 02 · 핵심 개념 — 3층 구조 + 세션 라이프사이클
+% ======================================================================
+\begin{eslide}{How ACP works}{editor as client, agent as subprocess}
+\kick{CORE CONCEPT}\par\vspace{2mm}
+\hTwo{에디터가 에이전트를 서브프로세스로 띄우고\ JSON-RPC로 대화합니다}
+\vspace{3.4mm}
+{\centering
+\begin{tikzpicture}[x=1mm,y=1mm]
+  \tikzset{sbox/.style={draw=cInk, line width=0.4pt, fill=white, align=left, inner sep=2mm}}
+  \node[sbox] (ed) at (0,0) {{\bfseries\fontsize{6.6}{8.4}\selectfont CLIENT\ (에디터)}\\{\fontsize{5.4}{7.4}\selectfont\color{cGray}Zed\ ·\ JetBrains\ ·\ Google}\\{\fontsize{5.4}{7.4}\selectfont\color{cGray}채팅\ UI\ ·\ diff\ ·\ 권한\ 프롬프트}};
+  \node[sbox, draw=cAcc, line width=0.6pt] (agent) at (58,0) {{\bfseries\fontsize{6.6}{8.4}\selectfont\color{cAcc}AGENT\ (서브프로세스)}\\{\fontsize{5.4}{7.4}\selectfont\color{cGray}Claude\ Code\ ·\ Gemini\ CLI\ ·\ Codex}\\{\fontsize{5.4}{7.4}\selectfont\color{cGray}추론 루프\ ·\ 툴 실행\ ·\ 파일 편집}};
+  \node[sbox] (mcp) at (116,0) {{\bfseries\fontsize{6.6}{8.4}\selectfont TOOLS\ /\ DATA}\\{\fontsize{5.4}{7.4}\selectfont\color{cGray}MCP\ 서버}\\{\fontsize{5.4}{7.4}\selectfont\color{cGray}파일\ ·\ 검색\ ·\ 외부\ API}};
+  \draw[-{Latex[length=1.6mm]}, cGray, line width=0.5pt] ([yshift=1.6mm]ed.east) -- node[above, midway]{{\fontsize{4.6}{6}\selectfont\color{cGray}session/prompt}} ([yshift=1.6mm]agent.west);
+  \draw[-{Latex[length=1.6mm]}, cAcc, line width=0.5pt] ([yshift=-1.6mm]agent.west) -- node[below, midway]{{\fontsize{4.6}{6}\selectfont\color{cAcc}session/update\ (스트리밍)}} ([yshift=-1.6mm]ed.east);
+  \draw[-{Latex[length=1.6mm]}, cGray, line width=0.5pt] (agent.east) -- node[above, midway]{{\fontsize{4.6}{6}\selectfont\color{cGray}MCP\ call}} (mcp.west);
+  \node at (29,10.5) {{\fontsize{5}{6.6}\selectfont\color{cFaint}JSON-RPC\ 2.0\ over\ stdio}};
+\end{tikzpicture}\par}
+\vspace{5mm}
+{\centering
+\begin{tikzpicture}[x=1mm,y=1mm]
+  \tikzset{stp/.style={draw=cInk, fill=white, circle, minimum size=6mm, inner sep=0pt, line width=0.4pt}}
+  \node[stp] (s1) at (0,0) {{\bfseries\fontsize{5.6}{7}\selectfont 1}};
+  \node[stp] (s2) at (40,0) {{\bfseries\fontsize{5.6}{7}\selectfont 2}};
+  \node[stp] (s3) at (80,0) {{\bfseries\fontsize{5.6}{7}\selectfont 3}};
+  \node[stp, draw=cAcc, line width=0.6pt] (s4) at (120,0) {{\bfseries\fontsize{5.6}{7}\selectfont\color{cAcc}4}};
+  \draw[-{Latex[length=1.4mm]}, cLine, line width=0.6pt] (s1) -- (s2);
+  \draw[-{Latex[length=1.4mm]}, cLine, line width=0.6pt] (s2) -- (s3);
+  \draw[-{Latex[length=1.4mm]}, cLine, line width=0.6pt] (s3) -- (s4);
+  \node[anchor=north, align=center] at (0,-4.5) {{\fontsize{5}{6.6}\selectfont\color{cGray}initialize}};
+  \node[anchor=north, align=center] at (40,-4.5) {{\fontsize{5}{6.6}\selectfont\color{cGray}session/new}};
+  \node[anchor=north, align=center] at (80,-4.5) {{\fontsize{5}{6.6}\selectfont\color{cGray}session/prompt}};
+  \node[anchor=north, align=center] at (120,-4.5) {{\fontsize{5}{6.6}\selectfont\color{cAcc}session/update}\\{\fontsize{5}{6.6}\selectfont\color{cAcc}(스트림\ ·\ 툴콜\ ·\ 권한)}};
+\end{tikzpicture}\par}
+\vspace{4mm}
+\notep{ACP는\ MCP\ 스펙을 최대한 재사용합니다.}
+\end{eslide}
+
+% ======================================================================
+% 03 · ACP vs MCP — 두 개의 층
+% ======================================================================
+\begin{eslide}{ACP vs MCP}{two layers, one stack}
+\kick{TWO PROTOCOLS,\ TWO LAYERS}\par\vspace{1.6mm}
+\hTwo{에디터 층은\ ACP가,\ 툴 층은\ MCP가 맡습니다}
+\vspace{2.6mm}
+{\centering
+\begin{tikzpicture}[x=1mm,y=1mm]
+  \tikzset{lbox/.style={draw=cInk, line width=0.5pt, fill=white, align=center, inner sep=1.5mm, minimum width=52mm}}
+  \node[lbox] (ed) at (0,14) {{\bfseries\fontsize{6.4}{8}\selectfont EDITOR}\\{\fontsize{4.8}{6.4}\selectfont\color{cGray}Zed\ ·\ JetBrains\ ·\ Google}};
+  \node[lbox, draw=cAcc, line width=0.7pt] (ag) at (0,0) {{\bfseries\fontsize{6.4}{8}\selectfont\color{cAcc}AGENT}\\{\fontsize{4.8}{6.4}\selectfont\color{cGray}Claude\ Code\ ·\ Codex\ ·\ Gemini\ CLI}};
+  \node[lbox] (tl) at (0,-14) {{\bfseries\fontsize{6.4}{8}\selectfont TOOLS\ /\ DATA}\\{\fontsize{4.8}{6.4}\selectfont\color{cGray}파일\ ·\ 검색\ ·\ 외부\ API}};
+  \draw[{Latex[length=1.5mm]}-{Latex[length=1.5mm]}, cGray, line width=0.5pt] (ed.south) -- (ag.north);
+  \draw[{Latex[length=1.5mm]}-{Latex[length=1.5mm]}, cGray, line width=0.5pt] (ag.south) -- (tl.north);
+  \node[anchor=west, align=left] at (30,7) {{\bfseries\fontsize{6}{7.6}\selectfont\color{cInk}ACP}\\{\fontsize{4.6}{6.2}\selectfont\color{cGray}에이전트가 어디서}\\{\fontsize{4.6}{6.2}\selectfont\color{cGray}실행되는가}};
+  \node[anchor=west, align=left] at (30,-7) {{\bfseries\fontsize{6}{7.6}\selectfont\color{cInk}MCP}\\{\fontsize{4.6}{6.2}\selectfont\color{cGray}에이전트가 무엇에}\\{\fontsize{4.6}{6.2}\selectfont\color{cGray}접근하는가}};
+\end{tikzpicture}\par}
+\vspace{3mm}
+\li{두\ 표준은 함께 동작합니다.\ 한\ ACP\ 세션이 시작되면 에디터가 자신이 아는\ MCP\ 서버 엔드포인트를 에이전트에 넘겨줍니다.}
+\vspace{1.2mm}
+\notep{결과\ ·\ Claude\ Code,\ Gemini\ CLI,\ Codex,\ Goose\ 사이를 에디터 교체 없이 오갈 수 있습니다.}
+\end{eslide}
+
+% ======================================================================
+% 04 · acpx — 터미널 대신 하나의 CLI 허브
+% ======================================================================
+\begin{eslide}{acpx}{headless CLI client for ACP, by openclaw}
+\kick{OPENCLAW\ /\ ACPX\ ·\ HEADLESS\ CLI}\par\vspace{1.6mm}
+\hTwo{acpx\ ·\ PTY\ 스크래핑 대신,\ 구조화된\ ACP\ 호출 하나로}
+\vspace{2.4mm}
+{\centering
+\begin{tikzpicture}[x=1mm,y=1mm]
+  \tikzset{chip/.style={draw=cLine, line width=0.4pt, fill=white, rounded corners=0.6pt, align=center, inner sep=1.1mm}}
+  \node[draw=cAcc, line width=0.8pt, fill=white, align=center, inner sep=2mm, rounded corners=1pt] (hub) at (0,0) {{\bfseries\fontsize{7}{9}\selectfont\color{cAcc}acpx}\\{\fontsize{4.2}{5.6}\selectfont\color{cGray}headless\ CLI}};
+  \foreach \ang/\lbl in {24/{Codex},18/{Claude},12/{Gemini\ CLI},6/{Pi},0/{OpenClaw},-6/{Cursor},-12/{Copilot},-18/{Droid},-24/{OpenCode\ 외}} {
+    \node[chip] (c) at (\ang:40) {{\fontsize{4.8}{6.2}\selectfont\lbl}};
+    \draw[cLine, line width=0.4pt] (hub) -- (c);
+  }
+\end{tikzpicture}\par}
+\vspace{3mm}
+\li{하나의\ CLI\ 인터페이스로\ codex,\ claude,\ gemini,\ pi,\ openclaw\ 등\ ACP\ 호환 에이전트를 영속 세션(persistent\ session)·단발 실행·권한·기계 판독 가능한 출력으로 다룹니다.}
+\li{\ttfamily\fontsize{5.6}{7.6}\selectfont npm\ install\ -g\ acpx\ \normalfont\rmfamily{\fontsize{6.6}{10.4}\selectfont\color{cGray}로 설치.\ MIT\ 라이선스,\ 아직\ pre-1.0(alpha)\ 단계입니다.}}
+\vspace{1.2mm}
+\notep{“Agents talking to agents, minus the terminal séance.”\ —\ acpx\ README}
+\end{eslide}
+
+% ======================================================================
+% 05 · OpenClaw × ACP — 두 방향
+% ======================================================================
+\begin{eslide}{OpenClaw x ACP}{two directions: acpx backend vs openclaw acp bridge}
+\kick{OPENCLAW\ ·\ TWO DIRECTIONS OF ACP}\par\vspace{1.6mm}
+\hTwo{OpenClaw는\ ACP를 양쪽에서 씁니다}
+\vspace{2.8mm}
+{\centering
+\begin{tikzpicture}[x=1mm,y=1mm]
+  \tikzset{fbox/.style={draw=cInk, line width=0.4pt, fill=white, align=left, inner sep=1.5mm}}
+  \tikzset{tag/.style={draw=none, fill=cAcc, text=white, align=center, inner sep=1mm, rounded corners=0.6pt}}
+  % Row A — outbound: OpenClaw runs external harnesses via acpx
+  \node[tag] (tagA) at (-58,12) {{\bfseries\fontsize{4.4}{5.6}\selectfont①\ 하네스\ 실행}};
+  \node[fbox] (ocA) at (-20,12) {{\bfseries\fontsize{6}{7.6}\selectfont OPENCLAW\ (메인 루프)}\\{\fontsize{4.6}{6.2}\selectfont\color{cGray}\ttfamily /acp\ spawn}};
+  \node[fbox, draw=cAcc, line width=0.6pt] (harA) at (46,12) {{\bfseries\fontsize{6}{7.6}\selectfont\color{cAcc}EXTERNAL\ HARNESS}\\{\fontsize{4.6}{6.2}\selectfont\color{cGray}Codex\ ·\ Claude\ ·\ Gemini\ CLI}\\{\fontsize{4.2}{5.6}\selectfont\color{cGray}supervised\ child\ process}};
+  \draw[-{Latex[length=1.5mm]}, cGray, line width=0.5pt] (ocA.east) -- node[above, midway]{{\fontsize{4.2}{5.6}\selectfont\color{cGray}acpx\ backend}} (harA.west);
+  % Row B — inbound: an editor talks ACP to OpenClaw
+  \node[tag] (tagB) at (-58,-12) {{\bfseries\fontsize{4.4}{5.6}\selectfont②\ 브리지\ 연결}};
+  \node[fbox] (edB) at (-20,-12) {{\bfseries\fontsize{6}{7.6}\selectfont IDE\ /\ 에디터}\\{\fontsize{4.6}{6.2}\selectfont\color{cGray}Zed\ 등}};
+  \node[fbox] (gwB) at (46,-12) {{\bfseries\fontsize{6}{7.6}\selectfont OPENCLAW\ GATEWAY}\\{\fontsize{4.6}{6.2}\selectfont\color{cGray}\ttfamily openclaw\ acp}\\{\fontsize{4.2}{5.6}\selectfont\color{cGray}WebSocket\ 세션 라우팅}};
+  \draw[-{Latex[length=1.5mm]}, cGray, line width=0.5pt] (edB.east) -- node[above, midway]{{\fontsize{4.2}{5.6}\selectfont\color{cGray}ACP\ ·\ stdio}} (gwB.west);
+\end{tikzpicture}\par}
+\vspace{3.4mm}
+\li{①\ OpenClaw가\ acpx\ 백엔드로\ Codex\,·\,Claude\,·\,Gemini\ 같은 외부 하네스를 감독된 자식 프로세스로 실행합니다.\ 하네스가 멈춰도 메인 루프는 막히지 않습니다.}
+\li{②\ 반대로\ Zed\ 같은 에디터가\ ACP\ 클라이언트가 되어\ \ttfamily openclaw\ acp\normalfont\ 브리지에 붙으면,\ OpenClaw가 이번엔\ ACP\ 서버가 되어 대화를\ Gateway\ 세션으로 넘깁니다.}
+\vspace{1mm}
+\notep{같은 프로토콜,\ 반대 방향\ ·\ ①은\ acpx로 내보내고,\ ②는\ openclaw\ acp로 받아들입니다.}
+\end{eslide}
+
+\end{document}

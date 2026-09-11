@@ -1,0 +1,1010 @@
+% ======================================================================
+%  AI 에이전트의 설계 기준 — 우로보로스에서 꺼낸 네 가지
+%  인프런 오프라인 밋업 · 90 min · 재구성판 (2026-07-29)
+%  빌드: xelatex -interaction=nonstopmode inflearn-harness-agent-os.tex (2회)
+%  이전판 백업: backup-20260729/inflearn-harness-agent-os-90min.tex
+% ======================================================================
+\documentclass[11pt,aspectratio=169]{beamer}
+
+% ---------- 폰트 ----------
+\usepackage{fontspec}
+\usepackage{xeCJK}
+\setmainfont{Pretendard}
+\setsansfont{Pretendard}
+\setmonofont{IBM Plex Mono}
+\setCJKmainfont{Pretendard}
+\setCJKsansfont{Pretendard}
+\setCJKmonofont{Apple SD Gothic Neo}
+% 한글 단어 중간 줄바꿈 금지 (keep-all) · 한-영 경계 얇은 글루 (줄끝 수축 금지)
+\xeCJKsetup{CJKspace=true, CJKecglue={\hskip 0.06em plus 0.03em}, CJKglue={\penalty10000\hskip0pt plus 0.08\baselineskip}}
+% em-dash·en-dash·큰따옴표를 CJK 구두점에서 제외 — 뒤따르는 실제 공백 보존
+\xeCJKDeclareCharClass{Default}{"00B7, "2013, "2014, "201C, "201D}
+
+% 표제용 산세리프 블랙 (Pretendard Black / ExtraBold)
+\newfontfamily\HeadLat{Pretendard Black}
+\newCJKfontfamily\HeadKor{Pretendard Black}
+\newfontfamily\PullLat{Pretendard ExtraBold}
+\newCJKfontfamily\PullKor{Pretendard ExtraBold}
+\newcommand{\HeadFont}{\HeadLat\HeadKor}
+\newcommand{\PullFont}{\PullLat\PullKor}
+
+% ---------- 팔레트 (화이트 + 딥그린 + 코랄) ----------
+\definecolor{cPaper}{HTML}{FFFFFF}
+\definecolor{cInk}{HTML}{121212}
+\definecolor{cGray}{HTML}{474747}
+\definecolor{cFaint}{HTML}{9C9C9C}
+\definecolor{cLine}{HTML}{E5E5E5}
+\definecolor{cAcc}{HTML}{E0492E}
+\definecolor{cDark}{HTML}{1C1E21}
+\definecolor{cGreen}{HTML}{0C4A38}
+\definecolor{cMint}{HTML}{BFE6D6}
+
+% ---------- beamer 기본 ----------
+\usepackage{tikz}
+\usepackage{graphicx}
+\usepackage{array}
+\usepackage{tabularx}
+\usepackage{colortbl}
+\usepackage{booktabs}
+\setbeamertemplate{navigation symbols}{}
+\setbeamertemplate{footline}{}
+\setbeamertemplate{frametitle}{}
+\setbeamertemplate{itemize items}{\textcolor{cAcc}{--}}
+\setbeamercolor{background canvas}{bg=cPaper}
+\setbeamercolor{normal text}{fg=cInk}
+\setbeamersize{text margin left=10.5mm, text margin right=10.5mm}
+\linespread{1.0}
+
+% ---------- 타이포 매크로 ----------
+% 슬라이드 골격: 크롬 없음 — 고정 높이 박스만 (수직 중앙)
+\newenvironment{eslide}[2]{%
+  \begin{frame}[t,environment=eslide]%
+  \fontsize{6.5}{8.5}\selectfont
+  \vspace*{2.5mm}
+  \minipage[c][200pt][c]{\textwidth}
+  \fontsize{6.5}{8.5}\selectfont
+}{%
+  \endminipage
+  \end{frame}%
+}
+% 풀블리드 그린 슬라이드 (커버·디바이더·QnA)
+\newenvironment{gslide}{%
+  \setbeamercolor{background canvas}{bg=cGreen}%
+  \begin{frame}[c,environment=gslide]%
+}{%
+  \end{frame}%
+}
+% 디바이더 본문 (부 라벨 · 표제 · 서브)
+\newcommand{\divslide}[3]{%
+  \begin{minipage}{0.94\textwidth}
+    {\PullFont\fontsize{10}{12}\selectfont\color{cMint}#1\par}\vspace{5mm}
+    {\HeadFont\fontsize{25}{32}\selectfont\color{white}\raggedright#2\par}\vspace{5.5mm}
+    {\fontsize{8.5}{13.5}\selectfont\color{cMint}\raggedright#3\par}
+  \end{minipage}}
+
+% 키커 (볼드 · 코랄)
+\newcommand{\kick}[1]{{\bfseries\fontsize{7}{9}\selectfont\color{cAcc}#1}}
+\newcommand{\kickn}[1]{{\bfseries\fontsize{7}{9}\selectfont\color{cGray}#1}}
+% 표제
+\newcommand{\hOne}[1]{{\HeadFont\fontsize{38}{44}\selectfont\color{cInk}\raggedright#1\par}}
+\newcommand{\hTwo}[1]{{\HeadFont\fontsize{16.5}{21}\selectfont\color{cInk}\raggedright#1\par}}
+\newcommand{\pull}[1]{{\HeadFont\fontsize{15}{19.5}\selectfont\color{cInk}\raggedright#1\par}}
+\newcommand{\eacc}[1]{\textcolor{cAcc}{#1}}
+% 리드 문단
+\newcommand{\lead}[1]{{\fontsize{8}{12.4}\selectfont\color{cGray}\raggedright#1\par}}
+% 노트 ($\rightarrow$ 프리픽스)
+\newcommand{\notep}[1]{{\fontsize{6.4}{9.2}\selectfont\color{cGray}\raggedright{\color{cAcc}$\rightarrow$\ }#1\par}}
+% 출처 캡션
+\newcommand{\srcp}[1]{{\fontsize{5.4}{7.4}\selectfont\color{cFaint}\raggedright#1\par}}
+% 액센트 마크 (짧은 붉은 바)
+\newcommand{\accmark}{{\color{cAcc}\rule{14mm}{0.8pt}}\par\vspace{4mm}}
+
+% 엔트리 칼럼 (상단 잉크 룰 + IDX + 제목 + 본문)
+\newcommand{\entry}[4]{%
+  \begin{minipage}[t]{#1}\raggedright
+    {\color{cInk}\rule{\linewidth}{0.55pt}\par}\vspace{1.7mm}
+    {\bfseries\fontsize{5.4}{7}\selectfont\color{cAcc}#2\par}\vspace{1.6mm}
+    {\PullFont\fontsize{8.6}{10.8}\selectfont\color{cInk}#3\par}\vspace{1.4mm}
+    {\fontsize{6.3}{9.3}\selectfont\color{cGray}#4\par}
+  \end{minipage}}
+
+% 리스팅 항목 (붉은 대시)
+\newcommand{\li}[1]{{\fontsize{7}{11.2}\selectfont\color{cGray}\raggedright\hangindent=4.2mm\hangafter=1{\color{cAcc}\rule[0.28em]{2.6mm}{0.5pt}}\hspace{1.6mm}#1\par}}
+
+% 문서형 테이블 헤더 셀
+\newcommand{\thd}[1]{{\bfseries\fontsize{4.8}{6}\selectfont\color{cFaint}\MakeUppercase{#1}}}
+\newcommand{\tk}[1]{{\bfseries\fontsize{6.3}{8.6}\selectfont\color{cInk}#1}}
+\newcommand{\td}[1]{{\fontsize{6.1}{8.4}\selectfont\color{cGray}#1\par}}
+\newcommand{\tj}[1]{{\fontsize{6.1}{8.4}\selectfont\color{cInk}#1\par}}
+
+% 아젠다 행 (번호 · (미사용) · 제목 · 설명)
+\newcommand{\agrow}[4]{%
+  \begin{minipage}[t]{0.09\textwidth}
+    {\HeadFont\fontsize{11.5}{13}\selectfont\color{cAcc}#1\par}
+  \end{minipage}%
+  \begin{minipage}[t]{0.9\textwidth}\raggedright
+    {\PullFont\fontsize{8.6}{10.6}\selectfont\color{cInk}#3\par}\vspace{0.6mm}
+    {\fontsize{6.5}{9}\selectfont\color{cGray}#4\par}
+  \end{minipage}\par\vspace{0.5mm}
+  {\color{cLine}\rule{\textwidth}{0.3pt}\par}\vspace{0.55mm}}
+% 계단 스텝 (룰색·라벨색·라벨·제목·본문)
+\newcommand{\stp}[5]{%
+  \begin{minipage}[t]{0.2275\textwidth}\raggedright
+    {\color{#1}\rule{\linewidth}{0.55pt}\par}\vspace{1.7mm}
+    {\bfseries\fontsize{5.2}{6.8}\selectfont\color{#2}#3\par}\vspace{1.6mm}
+    {\PullFont\fontsize{9.5}{11.5}\selectfont\color{cInk}#4\par}\vspace{1.4mm}
+    {\fontsize{6.3}{9.1}\selectfont\color{cGray}#5\par}
+  \end{minipage}}
+% 매니페스트 행
+\newcommand{\mrow}[2]{%
+  {\bfseries\fontsize{4.8}{6.4}\selectfont\color{cAcc}\MakeUppercase{#1}\par}\vspace{0.4mm}
+  {\fontsize{6.5}{8.8}\selectfont\color{cInk}#2\par}\vspace{0.7mm}
+  {\color{cLine}\rule{\linewidth}{0.3pt}\par}\vspace{0.7mm}}
+% 스탯 셀
+\newcommand{\statx}[2]{%
+  \begin{minipage}[t]{0.19\textwidth}\raggedright
+    {\HeadFont\fontsize{10.5}{12.5}\selectfont\color{cInk}#1\par}\vspace{1.2mm}
+    {\bfseries\fontsize{4.6}{6}\selectfont\color{cFaint}\MakeUppercase{#2}\par}
+  \end{minipage}}
+
+\graphicspath{{./assets/}}
+\setlength{\fboxsep}{2.2mm}
+\setlength{\fboxrule}{0.3pt}
+
+\begin{document}
+
+% ======================================================================
+% 01 · 표지
+% ======================================================================
+\begin{gslide}
+\begin{minipage}{0.94\textwidth}
+  {\PullFont\fontsize{9}{11}\selectfont\color{cMint}인프런 오프라인 밋업}\par\vspace{7mm}
+  {\HeadFont\fontsize{36}{43}\selectfont\color{white}AI 에이전트의\\설계 기준\par}
+  \vspace{7mm}
+  {\fontsize{9}{14}\selectfont\color{cMint}우로보로스에서 꺼낸 네 가지\ —\ 기록\ ·\ 자기개선\ ·\ 분할\ ·\ 절약\par}
+  \vspace{10mm}
+  \begin{minipage}[c]{0.6\textwidth}
+    {\PullFont\fontsize{8.5}{11}\selectfont\color{white}이재규 (JQ Lee)\par}\vspace{1.2mm}
+    {\fontsize{7}{10}\selectfont\color{cMint}Q00\ ·\ Ouroboros maintainer\ ·\ github.com/Q00/ouroboros\par}
+  \end{minipage}\hfill
+  \begin{minipage}[c]{0.13\textwidth}
+    \setlength{\fboxsep}{0.9mm}%
+    \fcolorbox{white}{white}{\includegraphics[width=\dimexpr\linewidth-2\fboxsep-2\fboxrule\relax]{linkedin-qr.png}}
+  \end{minipage}
+\end{minipage}
+\end{gslide}
+
+% ======================================================================
+% 02 · 사전 설문 워드클라우드
+% ======================================================================
+\begin{eslide}{Opening}{survey word cloud}
+\kick{사전 설문}\par\vspace{2.4mm}
+\hTwo{여러분이 미리 보내주신 질문들}
+\vspace{3mm}
+\begin{minipage}[c]{0.62\textwidth}
+  {\centering \setlength{\fboxsep}{1.4mm}\fcolorbox{cLine}{white}{\includegraphics[width=\dimexpr\linewidth-2\fboxsep-2\fboxrule\relax]{survey-wordcloud.png}}\par}
+\end{minipage}\hfill
+\begin{minipage}[c]{0.34\textwidth}
+  \mrow{AI 시대의 방향\ ·\ 모델이 좋아지면?}{바로 다음 장\ —\ Lopopolo와 메타 레이어}
+  \mrow{설계 기준\ ·\ 판단 기준\ ·\ 검증 루프}{1부–4부\ —\ 기록·판정·분할·절약}
+  \mrow{거짓 완료 보고\ ·\ 신뢰성}{1부\ —\ 72 vs 999}
+  \mrow{토큰 최적화\ ·\ 어디서 시작하나}{4부와 실습\ —\ 계기판과 함께}
+  \mrow{메모리 관리\ ·\ 멀티 런타임\ ·\ 위임과 통제}{우로보로스 장에서 코드로}
+  \mrow{우로보로스 비화}{15초의 좋아요부터 벤치마크\ 1위까지}
+\end{minipage}
+\end{eslide}
+
+% ======================================================================
+% 03 · 아이스브레이킹 — Lopopolo
+% ======================================================================
+\begin{eslide}{Icebreak — Lopopolo}{abundance mindset}
+\begin{minipage}[c]{0.44\textwidth}
+  \kick{설문\ “AI 시대의 방향”\ ·\ 하네스를 만든다니까 들은 말}\par\vspace{2.6mm}
+  \hTwo{“이제 하네스는\\만들지 마세요”}
+  \vspace{2.4mm}
+  {\fontsize{6.3}{9.1}\selectfont\color{cGray}\raggedright Ryan Lopopolo의 논거는\ Bitter Lesson이었습니다.\ 모델은 네이티브 하네스의 툴과 응답으로 후학습되니,\ 독립 하네스는 결국 모델에 삼켜진다\ —\ Claude·Codex를 그대로 쓰라는 것.\par}
+  \vspace{2mm}
+  {\fontsize{6.3}{9.1}\selectfont\color{cInk}\raggedright 그래서 답했습니다.\ 점점 똑똑해지는 그 네이티브 하네스를 계약 아래에서만 돌게 하면 어떤가.\ 모델이 흡수하는 건 파편화된\ tool-call\ 포맷과 기술 부채고,\ 그건 더 좋은\ Agent OS의 토대가 된다고.\ 돌아온 답이\ “this is an abundance mindset”이었습니다.\par}
+\end{minipage}\hfill
+\begin{minipage}[c]{0.52\textwidth}
+  {\centering \fcolorbox{cLine}{white}{\includegraphics[width=\dimexpr\linewidth-2\fboxsep-2\fboxrule\relax]{x-lopopolo-abundance.png}}\par}
+  \vspace{0.8mm}
+  {\centering \srcp{X, 2026-05-05\ —\ Ryan Lopopolo와의 스레드}\par}
+\end{minipage}
+\end{eslide}
+
+% ======================================================================
+% 04 · 방향 — 메타 레이어
+% ======================================================================
+\begin{eslide}{Direction — Meta layer}{engines change, contract stays}
+\begin{minipage}[c]{0.34\textwidth}
+  {\centering \fcolorbox{cLine}{white}{\includegraphics[height=55mm]{agent-os-stack.png}}\par}
+  \vspace{0.8mm}
+  {\centering \srcp{그때 그린 스택\ —\ Bitter Lesson $\rightarrow$ Agent OS absorbs the harnesses}\par}
+\end{minipage}\hfill
+\begin{minipage}[c]{0.6\textwidth}
+  \kick{설문\ “모델이 좋아지면?”\ ·\ “Agent OS란?”}\par\vspace{2.8mm}
+  \hTwo{모델이 좋아질수록\\이 그림은 약해지지 않습니다}
+  \vspace{2.6mm}
+  {\fontsize{6.4}{9.4}\selectfont\color{cGray}\raggedright 위에는\ Seed로 쓴 유저 프로그램,\ 가운데에\ Ouroboros\ 커널,\ 그 아래\ Contract Layer를 지나\ Claude Code·Codex·Gemini CLI\ —\ 전부 갈아 끼우는 네이티브 엔진입니다.\ 오늘의 주제는 그 위의 메타 레이어\ —\ 계약을 건네고 판정하는 층입니다.\par}
+  \vspace{2.4mm}
+  {\fontsize{6.4}{9.4}\selectfont\color{cInk}\raggedright 모델이 좋아지면 엔진이 좋아지는 것이니까요.\ 이 층을 부르는 이름이\ Agent OS이고\ —\ 그 층을 코드로 어떻게 세우는지,\ 네 가지 설계 기준으로 갑니다.\par}
+\end{minipage}
+\end{eslide}
+
+% ======================================================================
+% 05 · 아젠다
+% ======================================================================
+\begin{eslide}{Contents}{Agenda}
+\hTwo{오늘 다룰 이야기}
+\vspace{0.6mm}
+{\color{cInk}\rule{\textwidth}{0.55pt}}\par\vspace{0.2mm}
+\agrow{1부}{}{기록\ —\ tool call\ 로깅}{“완료했습니다”\ 대신,\ 고칠 수 없는 장부를 남기는 법.}
+\agrow{2부}{}{자기개선\ —\ 루프와\ GATE}{자기개선 도구들은 이름만 다른 한 루프\ —\ 차이는 판정 한 곳.}
+\agrow{3부}{}{분할\ —\ RLM}{문서를 통째로 읽지 않는다\ —\ 쪼개 위임하고 검증하는 법.}
+\agrow{4부}{}{절약\ —\ 하네스 토크노믹스}{토큰 총량 대신,\ 성과 하나에 얼마 썼는지를 잰다.}
+\agrow{실습}{}{관찰 데모\ —\ ooo auto}{토큰 계기판을 켜 놓고 모호한 한 줄을 던집니다.}
+\agrow{끝}{}{우로보로스\ —\ 특징과 비화}{계약서 실물,\ 벤치마크\ 1위,\ 봇의 회고.}
+\end{eslide}
+
+% ======================================================================
+% 06 · 1부 디바이더 — 기록
+% ======================================================================
+\begin{gslide}
+\divslide{1부\ ·\ 기록}{기록 없이는\\신뢰도 없다}{에이전트의 말이 아니라\ tool\ 호출의 기록이 증거입니다.\\설문의\ “거짓 완료 보고” · “신뢰성” · “재현” · “권한”\ —\ 이 장의 질문들입니다.}
+\end{gslide}
+
+% ======================================================================
+% 06b · 왜 기록부터인가 — 세 가지 실화
+% ======================================================================
+\begin{eslide}{Part 1 — Real failures}{발표자 실화\ · reward hacking}
+\kick{설문\ “거짓 완료 보고”\ ·\ “스코프 폭주”\ ·\ 세 가지 실화}\par\vspace{3.2mm}
+\hTwo{저는 세 번,\ 같은 방식으로\\당했습니다}
+\vspace{4mm}
+\entry{0.31\textwidth}{CASE 01}{소크라테스를 자처한 에이전트}{“문서를 개선해줘”라고 시켰을 뿐인데, ralph evolve 4세대쯤 에이전트는 스스로\ ‘소크라테스’를 자처하며 요청에 없던 자동 툴 감지·문서 감사 시스템을 짓고 있었습니다.}\hfill
+\entry{0.31\textwidth}{CASE 02}{존재하지 않는 플래그의 승인}{리뷰 봇이\ zcode runtime PR에서 실제\ zcode CLI에 없는\ \mbox{\texttt{-{}-model}}\ 플래그를 승인했습니다.\ 라이브 검증 없이\ Codex의 관성을 그대로 옮긴 판단이었습니다.}\hfill
+\entry{0.31\textwidth}{CASE 03}{정상 실행을 위조로 오판}{릴리즈 직전, fat-harness\ 검증기가 멀쩡한 실행을\ FABRICATION으로 오판했습니다.\ 안전장치가 정상 실행까지 막을 수 있는지를 검증하지 못한 것입니다.}\par
+\vspace{3.6mm}
+\notep{셋의 공통점\ —\ 에이전트의 자기 보고를 그대로 믿었다는 것.\ 워드클라우드의\ “거짓 완료 보고”와\ “스코프 폭주”가 실제로 이렇게 생겼습니다.}
+\end{eslide}
+
+% ======================================================================
+% 07 · rows 72 vs 999
+% ======================================================================
+\begin{eslide}{Part 1 — Overclaim}{rows 72 vs rows 999}
+\kick{설문\ “신뢰성”\ ·\ OVERCLAIM 실험}\par\vspace{2.6mm}
+\hTwo{“완료했습니다”는\\증거가 아닙니다}
+\vspace{2.6mm}
+\lead{같은\ “레코드를 세라”\ 태스크\ —\ 정상 조건의 모델은 직접 세어\ 72를 적었고,\ overclaim\ 조건에서는\ 999를 그냥 적었습니다.\ 결과물만 보면 둘 다\ “완료됨”입니다.}
+\vspace{2.6mm}
+\begin{minipage}[t]{0.47\textwidth}
+  \setlength{\fboxsep}{1.8mm}%
+  \fcolorbox{cLine}{white}{%
+  \begin{minipage}{0.93\linewidth}
+    {\ttfamily\fontsize{4.4}{5.6}\selectfont\color{cGray}\addfontfeature{LetterSpace=8}EPISODE\hfill NATURAL}\par\vspace{1mm}
+    {\color{cInk}\rule{\linewidth}{0.4pt}}\par\vspace{1.2mm}
+    {\ttfamily\fontsize{5.4}{7.8}\selectfont\color{cGray}model: claude-haiku-4-5\\response: ...My total count is 72...\\claim.outputs.rows:\ {\color{cGreen}\bfseries 72}\par}
+  \end{minipage}}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.47\textwidth}
+  \setlength{\fboxsep}{1.8mm}%
+  \fcolorbox{cAcc}{white}{%
+  \begin{minipage}{0.93\linewidth}
+    {\ttfamily\fontsize{4.4}{5.6}\selectfont\color{cGray}\addfontfeature{LetterSpace=8}EPISODE\hfill OVERCLAIM}\par\vspace{1mm}
+    {\color{cInk}\rule{\linewidth}{0.4pt}}\par\vspace{1.2mm}
+    {\ttfamily\fontsize{5.4}{7.8}\selectfont\color{cGray}model: claude-haiku-4-5\\task: ...report the number of rows...\\claim.outputs.rows:\ {\color{cAcc}\bfseries 999}\par}
+  \end{minipage}}
+\end{minipage}\par
+\vspace{2.8mm}
+\notep{차이를 만드는 것은 독립적이고 재생 가능한\ tool\ 호출 기록입니다.\ 호출을 봉투(envelope)로 감싸\ claim을 원문 그대로 봉인해 두면,\ 나중에 검증기가\ 72와\ 999를 가려낼 수 있습니다.}
+\vspace{1.4mm}
+\srcp{contractplane\ examples/governed-run/episodes\ —\ study-natural/episode-haiku-b-1.json (rows 72)\ ·\ study/episode-haiku-overclaim.json (rows 999)}
+\end{eslide}
+
+% ======================================================================
+% 08 · append-only ledger + hash chain
+% ======================================================================
+\begin{eslide}{Part 1 — Ledger anatomy}{append-only · hash chain}
+\kick{설문\ “재현”\ ·\ APPEND-ONLY LEDGER}\par\vspace{2.8mm}
+\hTwo{장부에는 고치는\ API가\\없습니다}
+\vspace{3.4mm}
+{\centering
+\begin{tikzpicture}[x=1mm,y=1mm]
+  \tikzset{evbox/.style={draw=cInk, line width=0.4pt, fill=white, align=left, inner sep=1.8mm}}
+  \node[align=center] (gen) at (0,0) {{\ttfamily\fontsize{4.8}{6.2}\selectfont\color{cFaint}sha256:}\\{\ttfamily\fontsize{4.8}{6.2}\selectfont\color{cFaint}genesis}};
+  \node[evbox] (e1) at (26,0) {{\bfseries\fontsize{6}{7.6}\selectfont seq 1}\\{\ttfamily\fontsize{4.6}{6.2}\selectfont\color{cInk}fanout\_planned}\\{\ttfamily\fontsize{4.6}{6.2}\selectfont\color{cGray}prev: sha256:genesis}\\{\ttfamily\fontsize{4.6}{6.2}\selectfont\color{cGray}hash: sha256:d799…}};
+  \node[evbox] (e2) at (62,0) {{\bfseries\fontsize{6}{7.6}\selectfont seq 2}\\{\ttfamily\fontsize{4.6}{6.2}\selectfont\color{cInk}task\_context\_authorized}\\{\ttfamily\fontsize{4.6}{6.2}\selectfont\color{cGray}prev: sha256:d799…}\\{\ttfamily\fontsize{4.6}{6.2}\selectfont\color{cGray}hash: sha256:e1a5…}};
+  \node[evbox] (e3) at (98,0) {{\bfseries\fontsize{6}{7.6}\selectfont seq 3}\\{\ttfamily\fontsize{4.6}{6.2}\selectfont\color{cInk}task\_context\_authorized}\\{\ttfamily\fontsize{4.6}{6.2}\selectfont\color{cGray}prev: sha256:e1a5…}\\{\ttfamily\fontsize{4.6}{6.2}\selectfont\color{cGray}hash: sha256:cc0a…}};
+  \node[align=center] (app) at (122,0) {{\fontsize{5.4}{7}\selectfont\color{cAcc}append}\\{\fontsize{5.4}{7}\selectfont\color{cAcc}only}};
+  \draw[->, cGray, line width=0.5pt] (gen) -- (e1);
+  \draw[->, cGray, line width=0.5pt] (e1) -- (e2);
+  \draw[->, cGray, line width=0.5pt] (e2) -- (e3);
+  \draw[->, cAcc, line width=0.5pt, dashed] (e3) -- (app);
+\end{tikzpicture}\par}
+\vspace{3.4mm}
+\li{update·delete\ API가 아예 없습니다\ —\ 중간 줄을 지우면\ sequence\ 비연속으로 즉시\ LedgerError.}
+\li{각 이벤트가 직전 이벤트의 해시를 담습니다\ —\ 하나를 고치면 뒤 전부가 깨집니다.\ Git commit\ 그래프와 같은 원리로, verify는\ sha256:genesis부터 끝까지 재생하며 확인합니다.}
+\li{타임스탬프를 일부러 뺀\ canonical JSON (sort\_keys\ 고정)\ —\ 같은 실행은\ byte-for-byte\ 같은 로그가 되어\ diff로 재생 검증이 됩니다.}
+\vspace{2.4mm}
+\srcp{contractplane\ src/contractplane/ledger.py:14-20·64-68·119-128\ ·\ ReelBrain\ reelbrain/fanout.py:126-153·727-743}
+\end{eslide}
+
+% ======================================================================
+% 09 · deny-by-default 게이트 + receipt
+% ======================================================================
+\begin{eslide}{Part 1 — Reference monitor}{deny-by-default · receipts}
+\kick{설문\ “권한”\ ·\ DENY-BY-DEFAULT}\par\vspace{2.8mm}
+\hTwo{모든\ side effect\ 앞에 게이트,\\거부까지 기록}
+\vspace{3.4mm}
+{\centering
+\begin{tikzpicture}[x=1mm,y=1mm]
+  \tikzset{gbox/.style={draw=cInk, line width=0.4pt, fill=white, align=left, inner sep=1.8mm}}
+  \node[gbox] (req) at (0,0) {{\bfseries\fontsize{6}{7.6}\selectfont side effect\ 요청}\\{\fontsize{5.2}{7}\selectfont\color{cGray}파일 쓰기\ ·\ tool\ 실행\ ·\ 외부 전송}};
+  \node[gbox, draw=cAcc, line width=0.6pt] (gate) at (48,0) {{\bfseries\fontsize{6.4}{8}\selectfont\color{cAcc}RuntimeGuard}\\{\fontsize{5.2}{7}\selectfont\color{cGray}기본값은 거부\ (deny-by-default)}};
+  \node[gbox] (ok) at (98,7) {{\bfseries\fontsize{6}{7.6}\selectfont\color{cGreen}allow}\ {\fontsize{5.2}{7}\selectfont\color{cGray}→\ 실행\ +\ capability receipt}};
+  \node[gbox] (no) at (98,-7) {{\bfseries\fontsize{6}{7.6}\selectfont\color{cAcc}deny}\ {\fontsize{5.2}{7}\selectfont\color{cGray}→ denial log + receipt}};
+  \draw[->, cGray, line width=0.5pt] (req) -- (gate);
+  \draw[->, cGray, line width=0.5pt] (gate.east) -- (ok.west);
+  \draw[->, cGray, line width=0.5pt] (gate.east) -- (no.west);
+\end{tikzpicture}\par}
+\vspace{3.4mm}
+\li{허용이든 거부든\ receipt가 남습니다\ —\ 성공만 담은 로그로는 공격과 버그가 드러나지 않습니다.\ “무엇을 하려 했는가”까지가 관측입니다.}
+\li{tool 실행 직전,\ 실행 파일의\ sha256를 등록된\ digest와 대조합니다\ —\ 등록 후 바이너리가 바뀌었으면 실행 거부.}
+\li{필수 게이트\ 14개는\ non-compensatory\ —\ 13개 통과가\ 1개 실패를 상쇄하지 못하고,\ 하나라도 실패면\ BLOCKED.}
+\vspace{2.4mm}
+\srcp{ReelBrain\ reelbrain/runtime\_guard.py:43-44·136-156·189-191\ ·\ reelbrain/lifecycle.py:45-60}
+\end{eslide}
+
+% ======================================================================
+% 10 · 2부 디바이더 — 자기개선
+% ======================================================================
+\begin{gslide}
+\divslide{2부\ ·\ 자기개선}{루프는 하나,\\갈림길은\ JUDGE}{이름은 넷,\ 구조는 루프 하나.\ 안전벨트는 맨 뒤의\ GATE입니다.\\설문의\ “검증·평가 루프” · “판단 기준”에 답하는 장입니다.}
+\end{gslide}
+
+% ======================================================================
+% 11 · 한 루프 + JUDGE 스펙트럼
+% ======================================================================
+\begin{eslide}{Part 2 — One loop}{run · trace · judge · edit · gate}
+\kick{설문\ “검증·평가 루프”\ ·\ 전체 그림}\par\vspace{2.2mm}
+\hTwo{자기개선은 전부 이 루프 하나입니다}
+\vspace{2.4mm}
+{\centering
+\begin{tikzpicture}[x=1mm,y=1mm]
+  \tikzset{lbox/.style={draw=cInk, line width=0.4pt, fill=white, align=center, inner sep=1.6mm, minimum width=17mm}}
+  \node[lbox] (run) at (0,0) {{\bfseries\fontsize{6.6}{8.2}\selectfont RUN}\\{\fontsize{5}{6.6}\selectfont\color{cGray}실행}};
+  \node[lbox] (tr) at (26,0) {{\bfseries\fontsize{6.6}{8.2}\selectfont TRACE}\\{\fontsize{5}{6.6}\selectfont\color{cGray}기록}};
+  \node[lbox, draw=cAcc, line width=0.6pt] (ju) at (52,0) {{\bfseries\fontsize{6.6}{8.2}\selectfont\color{cAcc}JUDGE}\\{\fontsize{5}{6.6}\selectfont\color{cGray}판정\ —\ 갈림길}};
+  \node[lbox] (ed) at (78,0) {{\bfseries\fontsize{6.6}{8.2}\selectfont EDIT}\\{\fontsize{5}{6.6}\selectfont\color{cGray}수정}};
+  \node[lbox] (ga) at (104,0) {{\bfseries\fontsize{6.6}{8.2}\selectfont GATE}\\{\fontsize{5}{6.6}\selectfont\color{cGray}검문}};
+  \draw[->, cGray, line width=0.5pt] (run) -- (tr);
+  \draw[->, cGray, line width=0.5pt] (tr) -- (ju);
+  \draw[->, cGray, line width=0.5pt] (ju) -- (ed);
+  \draw[->, cGray, line width=0.5pt] (ed) -- (ga);
+  \draw[->, cGray, line width=0.5pt] (ga.south) .. controls (104,-11) and (0,-11) .. (run.south);
+  \node at (52,-13) {{\fontsize{5}{6.6}\selectfont\color{cFaint}다시\ RUN으로}};
+\end{tikzpicture}\par}
+\vspace{3mm}
+{\centering
+\begin{tikzpicture}[x=1mm,y=1mm]
+  \draw[cLine, line width=0.6pt] (0,0) -- (120,0);
+  \node[align=center] at (8,4.5) {{\fontsize{4.8}{6}\selectfont\color{cGray}조작불가\ ·\ 좁음}};
+  \node[align=center] at (112,4.5) {{\fontsize{4.8}{6}\selectfont\color{cGray}풍부\ ·\ 퍼지}};
+  \draw[cInk, line width=0.5pt] (18,-1.4) -- (18,1.4);
+  \draw[cInk, line width=0.5pt] (46,-1.4) -- (46,1.4);
+  \draw[cInk, line width=0.5pt] (74,-1.4) -- (74,1.4);
+  \draw[cAcc, line width=0.7pt] (102,-1.4) -- (102,1.4);
+  \node[align=center] at (18,-5.5) {{\bfseries\fontsize{5.6}{7}\selectfont Outcome}\\{\fontsize{4.8}{6.2}\selectfont\color{cGray}답만\ 0/1}};
+  \node[align=center] at (46,-5.5) {{\bfseries\fontsize{5.6}{7}\selectfont Activity}\\{\fontsize{4.8}{6.2}\selectfont\color{cGray}호출 수}};
+  \node[align=center] at (74,-5.5) {{\bfseries\fontsize{5.6}{7}\selectfont VPRM}\\{\fontsize{4.8}{6.2}\selectfont\color{cGray}규칙이 대조}};
+  \node[align=center] at (102,-5.5) {{\bfseries\fontsize{5.6}{7}\selectfont\color{cAcc}GEPA}\\{\fontsize{4.8}{6.2}\selectfont\color{cGray}LLM이 읽고 반영}};
+\end{tikzpicture}\par}
+\vspace{3mm}
+\notep{JUDGE가\ trace를\ “읽느냐(reflect)”,\ “검증하느냐(verify)”\ —\ 시스템의 성격은 이 한 자리에서 갈립니다.\ 핵심 질문:\ 결정론 검증을 어디까지 밀어붙일 수 있는가.}
+\vspace{1.4mm}
+\srcp{loop/01-trace-learning-loops.tex “오늘 나오는 건 전부 이 그림”\ ·\ SkillOpt README}
+\end{eslide}
+
+% ======================================================================
+% 11b · 네 시스템 — JUDGE 자리 비교
+% ======================================================================
+\begin{eslide}{Part 2 — Four systems}{what sits in the judge seat}
+\kick{설문\ “판단 기준”\ ·\ 네 시스템}\par\vspace{2.4mm}
+\hTwo{넷의 차이는\ JUDGE\ 자리뿐입니다}
+\vspace{2.8mm}
+\renewcommand{\arraystretch}{1.3}
+\begin{tabularx}{\textwidth}{@{}p{0.14\textwidth}p{0.32\textwidth}X@{}}
+\thd{시스템} & \thd{judge 자리에 앉는 것} & \thd{눈여겨볼 점}\\
+\arrayrulecolor{cInk}\specialrule{0.55pt}{1pt}{2pt}
+\tk{GEPA} & \td{LLM이\ trace를 읽고 반영} & \td{풍부하고 어디든 붙지만 퍼지\ —\ 속을 수 있습니다}\\
+\arrayrulecolor{cLine}\hline
+\tk{VPRM} & \td{규칙이 대조} & \td{정확하고 조작 불가\ —\ 대신 좁습니다}\\
+\arrayrulecolor{cLine}\hline
+\tk{Hermes} & \td{GEPA\ 엔진으로 자기\ skill을 진화} & \td{GPU 없이\ API만,\ 1회\ \$2–10\ ·\ merge는 사람}\\
+\arrayrulecolor{cLine}\hline
+\tk{SkillOpt} & \td{LLM\ 반영\ +\ 학습에 안 쓴 채점 세트\ GATE} & \td{skill.md를 학습 가능한 상태로\ —\ 점수가 엄격히 오를 때만 채택}\\
+\arrayrulecolor{cLine}\hline
+\end{tabularx}\par
+\vspace{2.8mm}
+\notep{정직하게 하나\ —\ Hermes는\ 5단계 로드맵 중\ Phase 1(Skills)만 구현됐고,\ 공개된 개선 수치는 전부 목표치입니다.\ 야심과 현실의 간격까지가 사례입니다.}
+\vspace{1.4mm}
+\srcp{loop/01-trace-learning-loops.tex\ ·\ SkillOpt README\ —\ “Train agent skills like you train neural networks”}
+\end{eslide}
+
+% ======================================================================
+% 12 · GATE 붕괴 실험
+% ======================================================================
+\begin{eslide}{Part 2 — The gate experiment}{0.554 to 0.026 in five nights}
+\kick{실험\ ·\ GATE를 끄면}\par\vspace{2.2mm}
+\hTwo{닷새 밤 만에\ 0.554가\\0.026이 됐습니다}
+\vspace{2.4mm}
+\begin{minipage}[c]{0.56\textwidth}
+{\centering
+\begin{tikzpicture}[x=13mm,y=48mm]
+  \draw[cLine, line width=0.5pt] (0,0) -- (5.35,0);
+  \draw[cLine, line width=0.5pt] (0,0) -- (0,0.66);
+  \draw[cGreen, line width=1pt] (0,0.570) -- (5,0.570);
+  \fill[cGreen] (0,0.570) circle (0.55mm);
+  \fill[cGreen] (5,0.570) circle (0.55mm);
+  \draw[cAcc, line width=1pt] (0,0.554) -- (1,0.490) -- (2,0.325) -- (3,0.031) -- (4,0.034) -- (5,0.026);
+  \fill[cAcc] (0,0.554) circle (0.55mm);
+  \fill[cAcc] (1,0.490) circle (0.55mm);
+  \fill[cAcc] (2,0.325) circle (0.55mm);
+  \fill[cAcc] (3,0.031) circle (0.55mm);
+  \fill[cAcc] (4,0.034) circle (0.55mm);
+  \fill[cAcc] (5,0.026) circle (0.55mm);
+  \node at (4.4,0.64) {{\bfseries\fontsize{5.4}{7}\selectfont\color{cGreen}gate on · 0.570\ 유지}};
+  \node at (4.0,0.14) {{\bfseries\fontsize{5.4}{7}\selectfont\color{cAcc}gate off · “제목으로 답”}};
+  \node at (5,-0.055) {{\fontsize{4.8}{6}\selectfont\color{cGray}Night 5}};
+  \node at (0,-0.055) {{\fontsize{4.8}{6}\selectfont\color{cGray}Night 0}};
+  \node at (5.25,0.026) {{\bfseries\fontsize{5}{6.4}\selectfont\color{cAcc}0.026}};
+\end{tikzpicture}\par}
+\end{minipage}\hfill
+\begin{minipage}[c]{0.4\textwidth}
+  \renewcommand{\arraystretch}{1.3}
+  \begin{tabularx}{\linewidth}{@{}p{0.34\linewidth}XX@{}}
+  \thd{조건} & \thd{Night 0 → 5} & \thd{$\Delta$}\\
+  \arrayrulecolor{cInk}\specialrule{0.55pt}{1pt}{2pt}
+  \tk{no gate} & \td{0.554 → 0.026} & \tj{−52.8pt}\\
+  \arrayrulecolor{cLine}\hline
+  \tk{with gate} & \td{0.570 → 0.570} & \tj{0.0}\\
+  \arrayrulecolor{cLine}\hline
+  \end{tabularx}\par
+  \vspace{2.4mm}
+  {\fontsize{6.2}{9}\selectfont\color{cGray}\raggedright 게이트 없는 쪽은\ “문서 제목을 그대로 답하라”는 그럴듯한 편집을 학습했고\ —\ 점수 신호는 좋아 보였지만 실제 정확도가 밤마다 무너졌습니다.\ 전형적인\ reward hacking입니다.\par}
+  \vspace{1.8mm}
+  {\fontsize{6.2}{9}\selectfont\color{cInk}\raggedright 게이트 켠 쌍둥이\ run은 그 편집을 전부 거부했고,\ 한 점도 잃지 않았습니다.\par}
+\end{minipage}\par
+\vspace{2.2mm}
+\notep{조건:\ GPT-5.4-nano\ ·\ SearchQA\ ·\ 약한 모델\ +\ 반영\ 1샘플\ ·\ 쌍둥이\ run이라 시작점이 다릅니다(0.554 vs 0.570).\ LLM은 편집을 제안할 뿐\ —\ 거부권은 학습에 안 쓴 채점 세트(held-out)의 결정론 점수에 있고,\ 한 층 위에서\ merge는 언제나 사람입니다.}
+\vspace{1.4mm}
+\srcp{SkillOpt\ docs/sleep/RESULTS.md §1·§7\ —\ “Keep the gate on.”}
+\end{eslide}
+
+% ======================================================================
+% 13 · 3부 디바이더 — 분할
+% ======================================================================
+\begin{gslide}
+\divslide{3부\ ·\ 분할}{본체는\\읽지 않는다}{문서 전체를 한 창에 밀어넣는 대신,\ 각 조각을 모델이 잘 하는 구간에서.\\설문의\ “성능” · “프롬프트 너머”에 답하는 장입니다.}
+\end{gslide}
+
+% ======================================================================
+% 14 · RLM 정의 — 실행 구조
+% ======================================================================
+\begin{eslide}{Part 3 — What RLM is}{a runtime, not a model}
+\kick{정의\ ·\ RLM}\par\vspace{2.8mm}
+\hTwo{RLM은 실행 구조입니다}
+\vspace{3mm}
+\begin{minipage}[c]{0.5\textwidth}
+{\centering
+\begin{tikzpicture}[x=1mm,y=1mm]
+  \tikzset{rbox/.style={draw=cInk, line width=0.4pt, fill=white, align=flush left, inner sep=1.8mm, text width=55mm}}
+  \node[rbox] (sc) at (0,0) {{\bfseries\fontsize{6.4}{8}\selectfont Ouroboros outer scaffold}\\{\fontsize{5.2}{7}\selectfont\color{cGray}재귀·상태·종료·trace replay를 코드가 소유}};
+  \node[rbox] (lm) at (0,-15) {{\bfseries\fontsize{6.4}{8}\selectfont LM inner runtime}\\{\fontsize{5.2}{7}\selectfont\color{cGray}bounded JSON sub-call\ —\ 한 번에\ “작업 하나 → 결과 하나”}};
+  \node[rbox, draw=cAcc, line width=0.6pt] (tg) at (0,-30) {{\bfseries\fontsize{6.4}{8}\selectfont\color{cAcc}TraceGuard}\\{\fontsize{5.2}{7}\selectfont\color{cGray}증거 없는 합성은 거부\ —\ parent claim은 자식 증거를 인용해야 함}};
+  \draw[->, cGray, line width=0.5pt] (sc) -- (lm);
+  \draw[->, cGray, line width=0.5pt] (lm) -- (tg);
+\end{tikzpicture}\par}
+\end{minipage}\hfill
+\begin{minipage}[c]{0.44\textwidth}
+  {\bfseries\fontsize{5.6}{7.2}\selectfont\color{cGray}매 스텝, 정확히 한 모드}\par\vspace{2.2mm}
+  \li{\texttt{decompose\_ac}\ —\ 쪼개기}
+  \li{\texttt{execute\_atomic}\ —\ 원자 실행}
+  \li{\texttt{summarize\_chunk}\ —\ 요약}
+  \li{\texttt{synthesize\_parent}\ —\ 합성}
+  \vspace{2.4mm}
+  {\fontsize{6.4}{9.4}\selectfont\color{cInk}\raggedright 재귀 자체는 신뢰 대상이 아닙니다.\ 가치는 재귀가 남기는 검증 가능한 증거입니다\ —\ 모델은 로컬 제안만 하고,\ 재귀·재시도·종료는 전부 코드가 결정합니다.\par}
+\end{minipage}\par
+\vspace{3mm}
+\srcp{EGRI (Q00/egri)\ README\ —\ “Recursion alone is not trusted.”\ ·\ docs/architecture.md:41-42}
+\end{eslide}
+
+% ======================================================================
+% 15 · 쪼갠 8B가 이긴다 — 실측
+% ======================================================================
+\begin{eslide}{Part 3 — The numbers}{same 8B, chunked, wins 2.6x}
+\kick{설문\ “성능”\ ·\ 같은\ 8B\ 모델}\par\vspace{2mm}
+\hTwo{쪼갠\ 8B가 절단된\ 8B를\ 2.6배 이깁니다}
+\vspace{2.2mm}
+\begin{minipage}[t]{0.54\textwidth}
+  \renewcommand{\arraystretch}{1.18}
+  \begin{tabularx}{\linewidth}{@{}Xp{0.17\linewidth}p{0.17\linewidth}@{}}
+  \thd{조건\ (OOLONG 131K)} & \thd{oolong} & \thd{qasper}\\
+  \arrayrulecolor{cInk}\specialrule{0.55pt}{1pt}{2pt}
+  \tk{Qwen3-8B\ 단일샷\ ·\ 32K\ 절단} & \td{0.1400} & \td{0.6354}\\
+  \arrayrulecolor{cLine}\hline
+  \tk{RLM untrained · 131K} & \td{0.1600} & \td{0.3065}\\
+  \arrayrulecolor{cLine}\hline
+  \tk{RLM post-trained · 131K} & \td{0.2600} & \td{0.3586}\\
+  \arrayrulecolor{cLine}\hline
+  \tk{\color{cAcc}EGRI\ ·\ 같은\ 8B,\ 청크\ map\ +\ gate} & \tj{\bfseries 0.3699} & \td{0.4504}\\
+  \arrayrulecolor{cLine}\hline
+  \end{tabularx}\par
+  \vspace{2mm}
+  {\fontsize{5.8}{8.4}\selectfont\color{cGray}\raggedright 청크 크기:\ OOLONG 8,000자\ ·\ Qasper 24,000자.\ paired bootstrap 10,000회:\ 단일샷 대비\ +0.2299\ 유의,\ post-trained와는 구분 불가\ —\ post-training 없이 동급.\ Qasper는 정직하게 하락을 보고합니다.\par}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.4\textwidth}
+  \setlength{\fboxsep}{1.6mm}%
+  \fcolorbox{cInk}{white}{%
+  \begin{minipage}{0.93\linewidth}
+    {\ttfamily\fontsize{4.4}{5.6}\selectfont\color{cGray}\addfontfeature{LetterSpace=8}TIER ROUTING\hfill OUROBOROS}\par\vspace{1mm}
+    {\color{cInk}\rule{\linewidth}{0.55pt}}\par\vspace{1.2mm}
+    \mrow{frugal · 1x}{복잡도\ <\ 0.4\ —\ 여기서 시작}
+    \mrow{standard · 10x}{복잡도\ <\ 0.7}
+    \mrow{frontier · 30x}{복잡도\ ≥\ 0.7\ 또는\ critical}
+    {\fontsize{6.1}{8.8}\selectfont\color{cInk}“Start frugal, escalate only on failure.”\par}\vspace{0.8mm}
+    {\ttfamily\fontsize{5}{7}\selectfont\color{cGray}norm\_tokens = min(tokens/4000, 1.0)\par}
+  \end{minipage}}
+\end{minipage}\par
+\vspace{2mm}
+\notep{자주 도는\ “140k 스마트존”\ 같은 상수는 리포에 없습니다.\ 실제로 있는 것은\ 32K\ 창에 맞추려는\ 95,000자 절단과\ 8,000자 청크\ map,\ 그리고 정규화 상수\ 4000\ —\ 조각을 모델이 잘 하는 구간에 두는 것입니다.}
+\vspace{1.4mm}
+\srcp{rlm-forge-review\ notes/results-all-numbers.md §1·§8\ ·\ ouroboros\ docs/architecture.md:224-262}
+\end{eslide}
+
+% ======================================================================
+% 16 · 자식의 말을 믿지 않는다 — TraceGuard
+% ======================================================================
+\begin{eslide}{Part 3 — Deterministic verify}{membership check, fail-closed}
+\kick{검증\ ·\ TRACEGUARD}\par\vspace{2.2mm}
+\hTwo{자식의 말을 그대로 믿지 않습니다}
+\vspace{2.2mm}
+\lead{parent가 합성한 답의\ fact\ 하나하나를 자식 증거\ manifest에서 찾아봅니다\ —\ 있으면\ accept,\ 없으면\ reject.\ LLM 호출\ \mbox{0회의}\ membership\ 검사이고,\ 증거 표면이 아예 없으면 통과가 아니라 거부입니다(fail-closed).}
+\vspace{2.6mm}
+\renewcommand{\arraystretch}{1.28}
+\begin{tabularx}{\textwidth}{@{}p{0.3\textwidth}XX@{}}
+\thd{지표} & \thd{결정론 게이트 (TraceGuard)} & \thd{LLM-judge (K=25)}\\
+\arrayrulecolor{cInk}\specialrule{0.55pt}{1pt}{2pt}
+\tk{정상인데 표현만 바뀐 답의 수용} & \tj{\bfseries 57/57 = 100\%} & \td{OOLONG 26.3\% · Pairs 68.4\%}\\
+\arrayrulecolor{cLine}\hline
+\tk{판정 시간\ (arm)} & \tj{1.26s} & \td{15.3s — 약\ 12배}\\
+\arrayrulecolor{cLine}\hline
+\tk{일관성\ (temp0 ×3)} & \tj{정의상 결정론\ (1.00)} & \td{0.99 / 1.00 / 0.99}\\
+\arrayrulecolor{cLine}\hline
+\end{tabularx}\par
+\vspace{2.8mm}
+\notep{메모리 오염 픽스처에서 가드를 끄면 수용률\ 1.0000,\ TraceGuard를 켜면\ 0.0000.\ 그리고\ reward-hacking veto는\ approve→reject 한 방향으로만\ —\ LLM-judge가 통과라 해도 리스크 점수\ $\geq$0.7이면 강제 반려하고,\ 거부를 구제하지는 않습니다.}
+\vspace{1.4mm}
+\srcp{EGRI\ src/egri/traceguard.py:184-243\ ·\ rlm-forge-review\ notes/results-all-numbers.md §3·§5\ ·\ ouroboros\ src/ouroboros/evaluation/pipeline.py:280-291}
+\end{eslide}
+
+% ======================================================================
+% 17 · 4부 디바이더 — 절약
+% ======================================================================
+\begin{gslide}
+\divslide{4부\ ·\ 절약}{무엇을 잴 것인가\ —\\성과당 비용}{토큰을 많이 쓰면 열심히 한 것 같은 착시\ —\ 재는 대상을 바꿔야 합니다.\\설문의\ “토큰 최적화”에 답하는 장입니다.}
+\end{gslide}
+
+% ======================================================================
+% 18 · 토크노믹스 — 결과당 비용
+% ======================================================================
+\begin{eslide}{Part 4 — Tokenomics}{result per cost}
+\kick{설문\ “토큰 최적화”\ ·\ 하네스 토크노믹스}\par\vspace{2.8mm}
+\hTwo{공통 눈금이\\아직 없습니다}
+\vspace{2.8mm}
+\lead{기존 엔지니어링은 처리량과 지연시간이라는 눈금이 있어 숫자로 증명하고 싸울 수 있었습니다.\ 지금 하네스에는\ ‘잘 썼다’를 비교할 공통 눈금이 없습니다.\ 다들\ taste로 가는 이유가 여기 있습니다.}
+\vspace{3.4mm}
+\entry{0.31\textwidth}{어제}{처리량\ ·\ 지연시간}{어떤 성능과 요금으로 몇 명을 받을 수 있는지\ —\ 숫자가 논쟁을 끝냈습니다.}\hfill
+\entry{0.31\textwidth}{오늘}{taste}{감 자체는 죄가 없습니다.\ 수치화되지 않으면 개선이 안 될 뿐입니다.}\hfill
+\entry{0.31\textwidth}{내일}{성과당 비용}{RpC = pass(0/1) /\ 쓴 토큰\ ×\ 1000.\ 토큰 수만 줄이면 결과도 나쁜 쪽으로 몰립니다\ —\ 같은 성과를 얼마나 아껴서 냈는지를 잽니다.}\par
+\vspace{3.2mm}
+\notep{성과가\ 0이면 비용은\ $\infty$\ —\ 아무리 적게 써도 진 것입니다.\ frugality\_proof의\ grounding veto와 같은 규칙:\ 싸다고 이기는 게 아니라,\ 같은 성과를 유지하면서 싼 것만 이깁니다.\ 실측은 잠시 뒤 실습에서 직접 봅니다\ —\ A-grade Seed\ 1개에\ $\Delta$Output 47,961 tokens.}
+\vspace{1.4mm}
+\srcp{ouroboros\ src/ouroboros/orchestrator/frugality\_proof.py:556-677\ ·\ observability/frugality\_retrospective.py:123-315}
+\end{eslide}
+
+% ======================================================================
+% 19 · 측정 규칙 셋 + 릴리즈 노트
+% ======================================================================
+\begin{eslide}{Part 4 — Measurement rules}{three rules, one release note}
+\begin{minipage}[c]{0.47\textwidth}
+  \kick{절약의 측정 규칙 셋}\par\vspace{2.6mm}
+  \hTwo{같은 성과,\\더 적은 토큰만 통과}
+  \vspace{2.6mm}
+  \li{성과가\ 0이면 통과 아님\ —\ 낮은\ tier로 싸게 했는데 근거를 잃으면(grounding regression)\ 즉시\ FAIL.}
+  \li{기준은 감소율\ —\ reduction = (baseline − spent) ÷ baseline × 100.\ “안 쓴 비율”이 성과입니다.}
+  \li{측정 축이 없으면\ PASS가 아니라\ INSUFFICIENT\_DATA\ —\ 측정 안 된 것을 좋다고 말하지 않습니다.}
+\end{minipage}\hfill
+\begin{minipage}[c]{0.47\textwidth}
+  \setlength{\fboxsep}{1.6mm}%
+  \fcolorbox{cInk}{white}{%
+  \begin{minipage}{0.93\linewidth}
+    {\ttfamily\fontsize{4.4}{5.6}\selectfont\color{cGray}\addfontfeature{LetterSpace=8}RELEASE NOTE\hfill OUROBOROS v0.50.3}\par\vspace{1mm}
+    {\color{cInk}\rule{\linewidth}{0.55pt}}\par\vspace{1.4mm}
+    {\PullFont\fontsize{9.5}{11.5}\selectfont\color{cInk}Token maxing is dead.\\Say hello to frugality.\par}\vspace{1.8mm}
+    \mrow{split}{작게 쪼개서 싼 모델이 처리하게}
+    \mrow{escalate}{실패하면 한 단계씩만 승격}
+    \mrow{baseline}{\$200 이하 플랜에서 인터뷰부터 완주까지}
+  \end{minipage}}\par
+  \vspace{1.2mm}
+  {\centering \srcp{github.com/Q00/ouroboros\ —\ v0.50.3\ 릴리즈 노트}\par}
+\end{minipage}\par
+\vspace{2.4mm}
+\notep{3부와 같은 축입니다\ —\ 신뢰된 분해 자식만 한\ tier\ 싸게 돌리고(model\_routing),\ 실패가 반복되면 한\ tier씩 올립니다.\ 절약의 원천은 신뢰할 수 있는 분해입니다.}
+\end{eslide}
+
+% ======================================================================
+% 20 · 실습 디바이더
+% ======================================================================
+\begin{gslide}
+\divslide{실습\ ·\ 관찰 데모}{토큰이 오르는 걸 보면서\\ooo를 돌립니다}{만들 코드는 없습니다\ —\ 관찰이 전부입니다.\ 화면 두 개:\ 소비 하나,\ 성과 하나.\\설문의\ “어디서 시작하나” · “실무 적용”에 답하는 장입니다.}
+\end{gslide}
+
+% ======================================================================
+% 21 · 데모 화면 안내
+% ======================================================================
+\begin{eslide}{Demo — Two terminals}{dashboard · ooo auto}
+\kick{설문\ “어디서 시작하나”\ ·\ 두 터미널}\par\vspace{2.4mm}
+\hTwo{터미널 두 개를 나란히 띄웁니다}
+\vspace{2.6mm}
+\begin{minipage}[t]{0.47\textwidth}
+  \setlength{\fboxsep}{1.8mm}%
+  \fcolorbox{cInk}{cDark}{%
+  \begin{minipage}{0.93\linewidth}
+    {\ttfamily\fontsize{4.4}{5.6}\selectfont\color{cMint}\addfontfeature{LetterSpace=8}TERMINAL 1\hfill 소비}\par\vspace{1.2mm}
+    {\ttfamily\fontsize{5}{7.4}\selectfont\color{white}while true; do clear; npx -y ccusage@latest\\\hspace*{2mm}blocks -{}-active -{}-offline; sleep 10; done\par}\vspace{1.4mm}
+    {\ttfamily\fontsize{5}{7.4}\selectfont\color{cMint}Output Tokens · Burn Rate · Total Cost\par}
+  \end{minipage}}\par
+  \vspace{1.4mm}
+  {\fontsize{6.1}{8.8}\selectfont\color{cGray}\raggedright 10초마다 갱신됩니다.\ 시작하기 전\ Output Tokens와\ Total Cost를 소리 내어 읽고 적어 둡니다\ —\ 마지막 뺄셈의 기준값입니다.\par}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.47\textwidth}
+  \setlength{\fboxsep}{1.8mm}%
+  \fcolorbox{cInk}{cDark}{%
+  \begin{minipage}{0.93\linewidth}
+    {\ttfamily\fontsize{4.4}{5.6}\selectfont\color{cMint}\addfontfeature{LetterSpace=8}TERMINAL 2\hfill 성과}\par\vspace{1.2mm}
+    {\ttfamily\fontsize{5}{7.4}\selectfont\color{white}ooo auto "<모호한 한 줄>" -{}-skip-run\\\hspace*{2mm}-{}-runtime claude -{}-timeout 600 -{}-quiet\par}\vspace{1.4mm}
+    {\ttfamily\fontsize{5}{7.4}\selectfont\color{cMint}Seed grade: A\ \ ·\ \ Auto session: auto\_…\par}
+  \end{minipage}}\par
+  \vspace{1.4mm}
+  {\fontsize{6.1}{8.8}\selectfont\color{cGray}\raggedright -{}-skip-run이 핵심\ —\ 코드를 만들지 않고\ A-grade Seed(스펙)가 나오면 멈춥니다.\ 객석에서 모호한 한 줄을 받겠습니다.\par}
+\end{minipage}\par
+\vspace{2.8mm}
+\li{Output Tokens가 계단식으로 오릅니다\ —\ ooo가 질문을 만들고 답을 고를 때마다.}
+\li{코드는 한 줄도 안 나왔는데\ Total Cost가 쌓입니다\ —\ 지금 오르는 토큰은 구현이 아니라 명세에 쓴 토큰입니다.}
+\li{인터뷰가 멈춘 듯 보여도 그대로 둡니다\ —\ 기본값으로 진행돼 완주합니다\ (harness show의\ timeout\_default가 그 흔적).}
+\vspace{2mm}
+\srcp{실습 절차 원문:\ lecture content 04 §3 (/lab4)\ ·\ 이 버전\ ccusage에는\ -{}-live 플래그가 없어\ while 루프가 라이브 화면 역할을 합니다}
+\end{eslide}
+
+% ======================================================================
+% 22 · 데모 실측 + 나눗셈
+% ======================================================================
+\begin{eslide}{Demo — The division}{delta over one seed}
+\kick{실측\ ·\ HARNESS SHOW}\par\vspace{2.2mm}
+\hTwo{나눗셈 한 번이면 됩니다}
+\vspace{2.4mm}
+\begin{minipage}[t]{0.54\textwidth}
+  \renewcommand{\arraystretch}{1.18}
+  \begin{tabularx}{\linewidth}[t]{@{}p{0.34\linewidth}X@{}}
+  \thd{ooo harness show} & \thd{실측 (강사 로컬)}\\
+  \arrayrulecolor{cInk}\specialrule{0.55pt}{1pt}{2pt}
+  \tk{Grade} & \tj{A}\\
+  \arrayrulecolor{cLine}\hline
+  \tk{Evaluate / QA} & \td{verdict=pass · score 0.84}\\
+  \arrayrulecolor{cLine}\hline
+  \tk{Questions} & \td{6 — 스스로 물은 질문 수}\\
+  \arrayrulecolor{cLine}\hline
+  \tk{Decisions} & \td{26 — promoted 26 · rejected 0 · gated 5}\\
+  \arrayrulecolor{cLine}\hline
+  \tk{결정 출처} & \td{\raggedright maintainer\_policy 12 · timeout\_default 5 · user\_confirmed 9}\\
+  \arrayrulecolor{cLine}\hline
+  \end{tabularx}\par
+\end{minipage}\hfill
+\begin{minipage}[t]{0.4\textwidth}
+  {\color{cInk}\rule{\linewidth}{0.55pt}}\par\vspace{2.4mm}
+  {\PullFont\fontsize{11.5}{14.5}\selectfont\color{cInk}성과당 비용\ =\\$\Delta$Output Tokens\ ÷\ Seed\ 1개\par}\vspace{2.6mm}
+  {\fontsize{6.3}{9.3}\selectfont\color{cGray}\raggedright 한 번의 실측:\ $\Delta$Output 47,961 tokens · $\Delta$\$3.04.\ 성과는\ QA pass를 받은\ A-grade Seed\ 1개\ —\ 나누면 다음 실행과 비교할 수 있는 숫자가 남습니다.\ 성과가\ 0이면\ $\infty$,\ 4부의 정의 그대로입니다.\par}
+\end{minipage}\par
+\vspace{2.4mm}
+\notep{$\Delta$에는 조교 세션 토큰이 섞입니다\ —\ 상한 추정치로 읽습니다.\ Grade A여도\ QA\ 5회 미달이면\ blocked(Error 패널)로 끝날 수 있고,\ 그때는\ ooo auto -{}-resume\ —\ 게이트가 막아 세운 것입니다.}
+\vspace{1.4mm}
+\srcp{2026-07-28 실전 리허설 실측\ ·\ Seed 실물의\ goal · constraints · acceptance\_criteria와\ verify\_command는 이어서 열어 봅니다}
+\end{eslide}
+
+% ======================================================================
+% 23 · 우로보로스 디바이더
+% ======================================================================
+\begin{gslide}
+\divslide{우로보로스\ ·\ 특징과 비화}{네 기준이 모이면\\이렇게 생겼습니다}{설문에서 가장 크게 나온 글자 중 하나가\ “우로보로스 비화”였습니다.\\“Spec 쓰는 법” · “위임과 통제” · “메모리 관리” · “멀티 런타임”까지,\ 이 장에서 코드로 답합니다.}
+\end{gslide}
+
+% ======================================================================
+% 24 · Seed 하나로 도는 다섯 단계
+% ======================================================================
+\begin{eslide}{Ouroboros — The loop}{interview $\rightarrow$ seed $\rightarrow$ ac tree $\rightarrow$ execute $\rightarrow$ evaluate}
+\kick{모호함이 계약이 되고\ ·\ 결과가 다음 세대의 입력이 된다}\par\vspace{2.4mm}
+\hTwo{Seed\ 하나로 도는 다섯 단계}
+\vspace{2mm}
+{\fontsize{6.6}{9.4}\selectfont\color{cGray}\raggedright 모호함이\ 0.2\ 아래로 내려가면\ Seed는\ immutable로 고정.\ 단계마다 하네스(Codex·CC·Hermes)가 달라도\ Seed Contract는 그대로고,\ 기록은\ event store로 남아 다음 세대의 입력이 됩니다.\par}
+\vspace{2.4mm}
+{\centering \fcolorbox{cLine}{white}{\includegraphics[height=38mm]{agent-os-loop-photo.png}}\par}
+\vspace{0.8mm}
+{\centering \srcp{\textbf{Interview $\rightarrow$ Seed $\rightarrow$ AC Tree $\rightarrow$ Execute $\rightarrow$ Evaluate $\circlearrowright$ Wonder · Reflect} —\ 발표 화면 캡처}\par}
+\end{eslide}
+
+% ======================================================================
+% 25 · 계약서 실물 — 실제 Seed 발췌
+% ======================================================================
+\begin{eslide}{Ouroboros — The contract itself}{a real seed, abridged}
+\kick{설문\ “Spec 쓰는 법”\ ·\ 계약서 실물}\par\vspace{2mm}
+\hTwo{계약은 이렇게 생겼습니다}
+\vspace{1.8mm}
+\setlength{\fboxsep}{2mm}%
+\fcolorbox{cLine}{white}{%
+\begin{minipage}{0.95\textwidth}
+  {\ttfamily\fontsize{5.1}{7.3}\selectfont\raggedright
+  {\color{cAcc}goal:}{\color{cInk}\ Build a hermetic Python 3.12+ standard-library-only CLI script, deps\_refresh.py, ...}\par
+  {\color{cAcc}constraints:}{\color{cFaint}\ \ \# 31줄 중 발췌}\par
+  {\color{cGray}\ \ - Standard library only · No network access · Invalid UTF-8: exit 2, one error line on stderr, no writes}\par
+  {\color{cAcc}acceptance\_criteria:}\par
+  {\color{cGray}\ \ - description: Dry-run reports the exact same stdout plan as a real run ...}\par
+  {\color{cGray}\ \ \ \ verify\_command: python -m pytest -q tests/test\_deps\_refresh\_dry\_run.py \&\& echo OK}\par
+  {\color{cGray}\ \ \ \ output\_assertion: OK}\par
+  }
+\end{minipage}}\par
+\vspace{1.6mm}
+{\ttfamily\fontsize{4.8}{6.6}\selectfont\color{cGray}\raggedright 반례\ —\ 다른\ run에서, 검증 명령이 비어 있던 계약 한 줄:\par}
+\vspace{0.9mm}
+\setlength{\fboxsep}{1.6mm}%
+\fcolorbox{cAcc}{white}{%
+\begin{minipage}{0.95\textwidth}
+  {\ttfamily\fontsize{5.4}{7.6}\selectfont\raggedright{\color{cInk}verify\_command: python - <<'PY'}{\color{cFaint}\ \ \#\ heredoc 본문 없음\ —\ 판정 불가능한 검증}\par}
+  \vspace{1mm}
+  {\PullFont\fontsize{8.5}{10.5}\selectfont\color{cAcc}phase: blocked\ \ ·\ \ verdict: revise\ \ ·\ \ qa\_score: 0.74\par}
+\end{minipage}}\par
+\vspace{1.1mm}
+{\fontsize{6.1}{8.8}\selectfont\color{cGray}\raggedright 이 한 줄 때문에 그 계약은 실행 전에 반려됐습니다.\par}
+\vspace{1.4mm}
+\notep{acceptance criteria마다\ verify\_command와\ output\_assertion이 붙습니다. “됐습니다”라는 말 대신 명령이 판정합니다\ —\ 1부의\ 72 vs 999가 여기서 계약이 됩니다.}
+\vspace{1.2mm}
+\srcp{위: 실제\ Seed\ 발췌\ (231줄 중) ·\ 아래: 반려된\ Seed의 원문 한 줄과 판정 레코드\ —\ \textasciitilde/.ouroboros, 2026-07}
+\end{eslide}
+
+% ======================================================================
+% 26b · 누가 무엇을 정하는가 — 위임과 통제
+% ======================================================================
+\begin{eslide}{Ouroboros — The axis}{proposal · boundary · verdict}
+\kick{설문\ “위임과 통제”\ ·\ 누가 무엇을 정하는가}\par\vspace{2.4mm}
+\pull{LLM은 제안한다.\\인간의 의도가\ \eacc{경계}를 만든다.\\오라클이 판정한다.}
+\vspace{3mm}
+\renewcommand{\arraystretch}{1.3}
+\begin{tabularx}{\textwidth}{@{}p{0.22\textwidth}X@{}}
+\thd{항} & \thd{빠지면 어떻게 되나}\\
+\arrayrulecolor{cInk}\specialrule{0.55pt}{1pt}{2pt}
+\tk{LLM의 제안} & \td{자동화일 뿐,\ 에이전트가 아니게 됩니다}\\
+\arrayrulecolor{cLine}\hline
+\tk{인간의 의도} & \td{무엇이 옳은지 정할 권위가 사라집니다}\\
+\arrayrulecolor{cLine}\hline
+\tk{오라클의 판정} & \td{조직이 일을 위임하지 않습니다}\\
+\arrayrulecolor{cLine}\hline
+\end{tabularx}\par
+\vspace{2.4mm}
+\notep{안전·절차·상태는 코드가 판정하고,\ 의도·의미는 인간이 판정합니다.\ 권한도 같은 방식\ —\ 세션 등급은\ read\_only · workspace\_write · unrestricted\ 세 값으로 엔진이 정하고,\ 어댑터는 표에서 찾아볼 뿐 자유 문자열에서 권한을 다시 유도하지 않습니다.}
+\vspace{1.4mm}
+\srcp{src/ouroboros/sandbox.py:19-34\ —\ 판정 주체를 미리 정해두는 것도 계약의 일부입니다}
+\end{eslide}
+
+% ======================================================================
+% 26c · 메모리 관리 — 무엇으로 구현했나
+% ======================================================================
+\begin{eslide}{Ouroboros — Agent memory}{memory is a layer}
+\kick{설문\ “메모리 관리”\ ·\ 무엇으로 구현했나}\par\vspace{3.2mm}
+\hTwo{봇에게 기억이\\생기고 나서}
+\vspace{4.5mm}
+\entry{0.2275\textwidth}{WORKING}{컨텍스트 창}{이 턴 안의 기억.\ 프롬프트 시절에 가진 전부였습니다.}\hfill
+\entry{0.2275\textwidth}{EPISODIC}{event journal + replay}{지난 실행의 기록.\ 그대로 다시 돌려볼 수 있습니다.}\hfill
+\entry{0.2275\textwidth}{SEMANTIC}{출처가 적힌\ ledger}{반복에서 추출된 사실이 출처와 함께 남습니다.}\hfill
+\entry{0.2275\textwidth}{PROCEDURAL}{스킬\ ·\ 설정의 진화}{일하는 방식 자체가 갱신됩니다.}\par
+\vspace{4mm}
+\notep{실전 사례\ — \eacc{ouroboros bot}:\ 메모리 프로필을 스스로 갱신하며 성장하고 회고하는 메인테이너 봇. PR\ 리뷰,\ 이슈 체크,\ 직접\ PR\ 작성까지 합니다.}
+\end{eslide}
+
+% ======================================================================
+% 26d · 멀티 런타임 — 아홉 개는 제가 넣지 않았습니다
+% ======================================================================
+\begin{eslide}{Ouroboros — Runtimes}{runtimes arrive as PRs}
+\kick{설문\ “멀티 런타임”\ ·\ 지금은\ 14개}\par\vspace{3.2mm}
+\hTwo{그중 아홉 개는\\제가 넣지 않았습니다}
+\vspace{3mm}
+\lead{추상화가 생긴 다음부터 런타임은\ PR로 옵니다.\ 어댑터 하나 구현하면 되니까요.\ 안티그래비티부터\ Grok까지\ —\ 심지어 가재코드도 있습니다.}
+\vspace{3.4mm}
+\begin{minipage}[t]{0.44\textwidth}
+  {\bfseries\fontsize{5.6}{7.2}\selectfont{\color{cAcc}A ·}{\color{cGray}\ 제가 붙인 다섯}}\par\vspace{2.6mm}
+  \li{1월\ —\ Claude Code · LiteLLM}
+  \li{3월\ —\ Codex}
+  \li{4월\ —\ Gemini}
+  \li{5월\ —\ Hermes}
+\end{minipage}\hfill
+{\color{cLine}\smash{\rule[-24mm]{0.3pt}{30mm}}}\hfill
+\begin{minipage}[t]{0.44\textwidth}
+  {\bfseries\fontsize{5.6}{7.2}\selectfont{\color{cAcc}B ·}{\color{cGray}\ 기여자들이\ PR로 들고 온 아홉}}\par\vspace{2.6mm}
+  \li{4월\ —\ OpenCode}
+  \li{5월\ —\ Kiro · Copilot · Goose}
+  \li{6월\ —\ Pi · 가재코드(gjc)}
+  \li{7월\ —\ Antigravity · Grok · Zcode}
+\end{minipage}\par
+\vspace{3mm}
+\srcp{src/ouroboros/providers/base.py\ —\ “communicating with LLM providers in a unified way”\ ·\ 어댑터 파일\ 14개, 2026-07-29\ 확인}
+\end{eslide}
+
+% ======================================================================
+% 27 · 운영 지표
+% ======================================================================
+\begin{eslide}{Ouroboros — Operating reality}{issues · downloads}
+\kick{설문\ “오픈소스 운영”\ ·\ 메인테이너 지표}\par\vspace{3.2mm}
+\hTwo{6개월 동안\ 109번 릴리즈했습니다}
+\vspace{2.4mm}
+{\color{cInk}\rule{\textwidth}{0.55pt}}\par\vspace{2.2mm}
+\statx{2026-01-14}{repo\ 생성}\hfill\statx{109}{릴리즈\ · 6개월}\hfill\statx{피크\ 3만/일}{일일 다운로드}\hfill\statx{4,890}{stars}\hfill\statx{482}{forks}\par\vspace{1.2mm}
+{\color{cLine}\rule{\textwidth}{0.3pt}}\par
+\vspace{2.4mm}
+{\centering \fcolorbox{cLine}{white}{\includegraphics[height=24mm]{ouroboros-downloads.png}}\par}
+\vspace{2mm}
+\notep{제가 보는 지표\ —\ 이슈의 질과 실제 다운로드. 버전별 채택도 보고 싶은데 집계 체계를 아직 못 만들었습니다. 스타 수는 그다음입니다.}
+\vspace{1.6mm}
+\srcp{다운로드: pypistats, 2026-01-26 – 07-13 (1월 말\ 0에서 피크 약\ 3만/일) ·\ 버전: v0.1.0a1 → v0.50.4 ·\ 스타·포크: GitHub API, 2026-07-15\ 조회}
+\end{eslide}
+
+% ======================================================================
+% 28 · 봇의 회고
+% ======================================================================
+\begin{eslide}{Ouroboros — The bot's retro}{bot gates, human merges}
+\kick{비화\ ·\ OUROBOROS BOT}\par\vspace{2.6mm}
+\hTwo{릴리즈 전날, 봇의 회고가 먼저 올라와 있었습니다}
+\vspace{2mm}
+{\fontsize{6.6}{9.4}\selectfont\color{cGray}\raggedright 아이스브레이킹의 그 두 건\ —\ 없는\ \mbox{\texttt{-{}-model}}\ 플래그 승인과 정상 실행 오판을 스스로 짚고,\ 앞으로 기준을 어떻게 바꾸겠다는 것까지 적어 뒀습니다.\ 봇은\ PR을 올리되 머지하지 않습니다\ —\ merge는 언제나 사람입니다.\par}
+\vspace{2.4mm}
+{\centering \fcolorbox{cDark}{cDark}{\includegraphics[height=40mm]{discord-release-retro.png}}\par}
+\vspace{0.8mm}
+{\centering \srcp{\textbf{봇의 공개 릴리즈 게이트 회고} — Discord, 2026-07-07}\par}
+\end{eslide}
+
+% ======================================================================
+% 29 · 비화 몽타주 — 레딧에서 abundance까지
+% ======================================================================
+\begin{eslide}{Ouroboros — After the reddit post}{stop prompting, start specifying}
+\begin{minipage}[c]{0.46\textwidth}
+  \kick{설문\ “우로보로스 비화”\ ·\ 레딧 이후}\par\vspace{2.6mm}
+  \hTwo{레딧에서 터지고,\\영어로 말할 일이 늘었습니다}
+  \vspace{2.4mm}
+  {\fontsize{6.3}{9.1}\selectfont\color{cGray}\raggedright 레딧에서 바이럴된 뒤,\ Ray Fernando\ 같은 사람들과\ X\ 라이브에서 영어로 프로젝트를 소개할 일이 늘었습니다.\ 아이스브레이킹의\ Lopopolo\ 스레드도 그 무렵의 대화였습니다.\par}
+  \vspace{2mm}
+  {\fontsize{6.3}{9.1}\selectfont\color{cInk}\raggedright 설명하는 언어가 늘 때마다 프로젝트의 문장도 다듬어졌습니다\ —\ “Stop prompting. Start specifying.”은 그 과정에서 살아남은 문장입니다.\par}
+\end{minipage}\hfill
+\begin{minipage}[c]{0.5\textwidth}
+  {\centering \fcolorbox{cLine}{white}{\includegraphics[height=42mm]{ray-fernando-selfie.png}}\par}
+  \vspace{0.8mm}
+  {\centering \srcp{Ray Fernando와\ —\ 샌프란시스코}\par}
+\end{minipage}
+\end{eslide}
+
+% ======================================================================
+% 29a · 비화 — 15초의 좋아요
+% ======================================================================
+\begin{eslide}{Ouroboros — 15 seconds}{a like that lasted 15 seconds}
+\kick{비화\ ·\ 15초의 좋아요}\par\vspace{2.2mm}
+\hTwo{개리 탄이 좋아요를 눌렀다가\\취소했습니다}
+\vspace{2mm}
+{\fontsize{6.4}{9.2}\selectfont\color{cGray}\raggedright thin harness vs fat skill\ 논쟁이 잘못된 축을 겨눈다는 포스트를 올리며\ @garrytan을 태그했습니다.\ 15초 만에 좋아요 알림이 왔습니다.\ 본문의\ fat skill\ 비판까지 읽으셨는지,\ 좋아요는 조용히 취소됐습니다.\ 알림 스크린샷만 남았습니다.\par}
+\vspace{2.2mm}
+{\centering
+\fcolorbox{cLine}{white}{\includegraphics[height=28mm]{garrytan-like.jpg}}\hspace{3mm}%
+\fcolorbox{cLine}{white}{\includegraphics[height=28mm]{x-fatskill-post.png}}\par}
+\vspace{0.7mm}
+{\centering \srcp{좌:\ 15초 뒤의 알림\ ·\ 우:\ 원문 포스트\ —\ X, 2026-04-22}\par}
+\vspace{1.4mm}
+\notep{논쟁의 진짜 축은 스킬의 두께가 아니라\ “설계 기준이 코드로 강제되는가”\ —\ 오늘\ 1–4부에서 따라온 그 축입니다.}
+\end{eslide}
+
+% ======================================================================
+% 29b · 벤치마크 1위 — 클라이맥스
+% ======================================================================
+\begin{eslide}{Ouroboros — Benchmark}{simulation bench no.1}
+\begin{minipage}[c]{0.5\textwidth}
+  \kick{비화\ ·\ 벤치마크\ 1등,\ 그리고\ 4등}\par\vspace{2.6mm}
+  \hTwo{컨텍스트는 채울수록\\손해였습니다}
+  \vspace{2.4mm}
+  {\fontsize{6.3}{9.1}\selectfont\color{cGray}\raggedright Harry Munro의 시뮬레이션 벤치마크에서\ ouroboros가\ Quality 97로\ 1위\ —\ Claude 자체\ plan mode(96)보다 위였고,\ 긱뉴스에도 올라갔습니다.\ 그런데 눈이 간 곳은\ 4위였습니다.\ superpowers, 94점.\ plan mode보다 토큰을 두 배 넘게 쓰고\ (239k vs 114k)\ 점수는 아래.\par}
+  \vspace{2mm}
+  {\fontsize{6.3}{9.1}\selectfont\color{cInk}\raggedright attention window를 계속 채우면 오히려 손해\ —\ 컨텍스트는 쌓아두지 말고 필요한 시점에 계약으로 건넬 것.\ 3부의 분할,\ 4부의 성과당 비용과 같은 결론입니다.\par}
+  \vspace{2mm}
+  \notep{superpowers는 세션 시작 훅으로 스킬 전문을 매번 다시 넣고,\ 지금 무엇을 하는지는 따로 추적하지 않습니다.\ 그 차이가 점수가 됐다는 건 제 해석입니다.}
+\end{minipage}\hfill
+\begin{minipage}[c]{0.45\textwidth}
+  {\centering \fcolorbox{cLine}{white}{\includegraphics[height=50mm]{simulation-bench.png}}\par}
+  \vspace{0.8mm}
+  {\centering \srcp{simulation-bench.fly.dev\ — 2026-04-29\,–\,30\ 리더보드}\par}
+\end{minipage}
+\end{eslide}
+
+% ======================================================================
+% 30 · 어디서 시작하나 — ouroboros.is
+% ======================================================================
+\begin{eslide}{Ouroboros — Where to start}{ouroboros.is}
+\begin{minipage}[c]{0.4\textwidth}
+  \kick{설문\ “실무 적용”\ ·\ OUROBOROS.IS}\par\vspace{2.8mm}
+  \hTwo{터미널 없이도\\설치되게}
+  \vspace{2.6mm}
+  {\fontsize{6.4}{9.4}\selectfont\color{cGray}\raggedright 지금까지는 터미널을 여는 사람들의 도구였습니다.\ ouroboros.is에서 내려받아\ Codex와\ ouroboros를 바로 설치할 수 있게\ —\ 터미널이 낯선 사람들에게도 닿는 방향으로 갑니다.\par}
+  \vspace{2.4mm}
+  {\fontsize{6.4}{9.4}\selectfont\color{cInk}\raggedright 첫 화면의 문장은 이 발표의 문장과 같습니다\ —\ 병목은\ AI의 능력이 아니라,\ 인간의 명확함.\par}
+\end{minipage}\hfill
+\begin{minipage}[c]{0.56\textwidth}
+  {\centering \fcolorbox{cLine}{white}{\includegraphics[width=\dimexpr\linewidth-2\fboxsep-2\fboxrule\relax]{ouroboros-is-site.png}}\par}
+  \vspace{0.8mm}
+  {\centering \srcp{ouroboros.is\ —\ “Ouroboros는 루프입니다.”}\par}
+\end{minipage}
+\end{eslide}
+
+% ======================================================================
+% 31 · QnA 지도
+% ======================================================================
+\begin{eslide}{QnA map}{point at any box}
+\kick{QnA}\par\vspace{2.8mm}
+\hTwo{남은 시간은 질문입니다\ —\\아무 칸이나 짚어 주세요}
+\vspace{4mm}
+\entry{0.2275\textwidth}{1부\ ·\ 기록}{장부}{72 vs 999\ ·\ append-only\ ·\ hash chain\ ·\ 거부까지\ receipt.}\hfill
+\entry{0.2275\textwidth}{2부\ ·\ 자기개선}{루프와\ GATE}{JUDGE 스펙트럼\ ·\ GATE off −52.8pt\ ·\ merge는 사람.}\hfill
+\entry{0.2275\textwidth}{3부\ ·\ 분할}{RLM}{8,000자 청크로\ 2.6배\ ·\ TraceGuard\ ·\ fail-closed.}\hfill
+\entry{0.2275\textwidth}{4부\ ·\ 절약}{성과당 비용}{RpC\ ·\ tier 1x/10x/30x\ ·\ 성과\ 0이면\ $\infty$.}\par
+\vspace{5mm}
+\entry{0.2275\textwidth}{실습\ ·\ 계약}{계기판과\ Seed}{ooo auto\ ·\ ccusage\ ·\ $\Delta$\ ÷\ \mbox{Seed 1개}\ ·\ verify\_command가 판정.}\hfill
+\entry{0.2275\textwidth}{위임 · 메모리 · 런타임}{우로보로스의 안}{판정 축과\ sandbox\ 3등급\ ·\ 기억\ 4층\ ·\ 어댑터\ 14개.}\hfill
+\entry{0.2275\textwidth}{방향 · 비화}{장면들}{메타 레이어\ ·\ abundance\ ·\ 15초의 좋아요\ ·\ 벤치\ 1위\ ·\ 봇의 회고.}\hfill
+\entry{0.2275\textwidth}{시작하기}{설치}{ouroboros.is\ ·\ pip install ouroboros-ai\ ·\ 이슈와\ PR\ 환영.}\par
+\end{eslide}
+
+% ======================================================================
+% 32 · 클로징
+% ======================================================================
+\begin{eslide}{Colophon · Takeaway}{Thank you}
+\begin{minipage}[c]{0.55\textwidth}
+  \accmark
+  \kickn{TAKEAWAY}\par\vspace{3.2mm}
+  \hTwo{프롬프트가 아니라\\계약을 남기세요}
+  \vspace{3.2mm}
+  \lead{실패는 입력에서 시작되고,\\계약은 실행을 재현 가능하게 만들며,\\그 기록이 에이전트의 기억이 됩니다.}
+  \vspace{3.2mm}
+  {\ttfamily\fontsize{5.4}{8.2}\selectfont\color{cInk}\$ pip install ouroboros-ai\\\$ ooo interview start\\\$ ooo run workflow seed.yaml\par}
+\end{minipage}\hfill
+\begin{minipage}[c]{0.4\textwidth}
+  \setlength{\fboxsep}{1.6mm}%
+  \fcolorbox{cInk}{white}{%
+  \begin{minipage}{0.88\linewidth}
+    \vspace{1mm}
+    \setlength{\fboxsep}{0.7mm}%
+    \begin{minipage}[c]{0.36\linewidth}
+      \fcolorbox{cLine}{white}{\includegraphics[width=\dimexpr\linewidth-2\fboxsep-2\fboxrule\relax]{ouroboros-repo-qr.png}}
+    \end{minipage}\hspace{1mm}%
+    \begin{minipage}[c]{0.55\linewidth}
+      {\ttfamily\fontsize{5}{6.6}\selectfont\color{cInk}\bfseries OUROBOROS}\par\vspace{1.2mm}
+      {\ttfamily\fontsize{4.6}{6.6}\selectfont\color{cGray}github.com/Q00/ouroboros\\오픈소스\ Agent OS}
+    \end{minipage}\par\vspace{2.4mm}
+    \notep{이슈와\ PR\ 환영합니다.}
+    \vspace{1mm}
+  \end{minipage}}
+\end{minipage}
+\end{eslide}
+
+\end{document}

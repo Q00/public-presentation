@@ -1,0 +1,924 @@
+% ======================================================================
+%  오라클 클라우드로 400만 MAU를 내재화 WebRTC 클러스터에서 받아내기
+%  ZEP · LiveKit Cloud → OCI 자체 운영 전환기
+%  빌드: xelatex -interaction=nonstopmode oci-livekit-webrtc.tex (2회)
+%  샘플: ouroboros-welcome-localhost.tex 매크로 기반 + 화이트 전용 변형
+% ======================================================================
+\documentclass[11pt,aspectratio=169]{beamer}
+
+% ---------- 폰트 ----------
+\usepackage{fontspec}
+\usepackage{xeCJK}
+\setmainfont{Pretendard}
+\setsansfont{Pretendard}
+\setmonofont{IBM Plex Mono}
+\setCJKmainfont{Pretendard}
+\setCJKsansfont{Pretendard}
+\setCJKmonofont{Apple SD Gothic Neo}
+\xeCJKsetup{CJKspace=true, CJKecglue={\hskip 0.11em plus 0.04em}, CJKglue={\penalty10000\hskip0pt plus 0.08\baselineskip}}
+\xeCJKDeclareCharClass{Default}{"00B7, "2013, "2014, "201C, "201D}
+
+\newfontfamily\HeadLat{Pretendard Black}
+\newCJKfontfamily\HeadKor{Pretendard Black}
+\newfontfamily\PullLat{Pretendard ExtraBold}
+\newCJKfontfamily\PullKor{Pretendard ExtraBold}
+\newcommand{\HeadFont}{\HeadLat\HeadKor}
+\newcommand{\PullFont}{\PullLat\PullKor}
+
+% ---------- 팔레트 (전면 화이트) ----------
+\definecolor{cPaper}{HTML}{FFFFFF}
+\definecolor{cInk}{HTML}{121212}
+\definecolor{cGray}{HTML}{474747}
+\definecolor{cFaint}{HTML}{9C9C9C}
+\definecolor{cLine}{HTML}{E5E5E5}
+\definecolor{cAcc}{HTML}{C74634}
+\definecolor{cSky}{HTML}{2F6FEB}
+\definecolor{cLeaf}{HTML}{2E9E5B}
+\definecolor{cAmber}{HTML}{C9861A}
+\definecolor{cSoftAcc}{HTML}{FBEDEA}
+\definecolor{cSoftSky}{HTML}{EAF1FD}
+\definecolor{cSoftLeaf}{HTML}{E8F6EC}
+\definecolor{cSoftSun}{HTML}{FFF6E2}
+\definecolor{cDark}{HTML}{1C1E21}
+
+% ---------- beamer 기본 ----------
+\usepackage{tikz}
+\usetikzlibrary{calc}
+\usepackage{graphicx}
+\usepackage{array}
+\usepackage{tabularx}
+\usepackage{colortbl}
+\usepackage{booktabs}
+\setbeamertemplate{navigation symbols}{}
+\setbeamertemplate{footline}{}
+\setbeamertemplate{frametitle}{}
+\setbeamertemplate{itemize items}{\textcolor{cAcc}{--}}
+\setbeamercolor{background canvas}{bg=cPaper}
+\setbeamercolor{normal text}{fg=cInk}
+\setbeamersize{text margin left=10.5mm, text margin right=10.5mm}
+\linespread{1.0}
+
+% ---------- 타이포 매크로 ----------
+\newenvironment{eslide}[2]{%
+  \begin{frame}[t,environment=eslide]%
+  \fontsize{6.5}{8.5}\selectfont
+  \vspace*{2.5mm}
+  \minipage[c][200pt][c]{\textwidth}
+  \fontsize{6.5}{8.5}\selectfont
+}{%
+  \endminipage
+  \end{frame}%
+}
+% 넓은 도식 전용 (상하 여백 최소)
+\newenvironment{wslide}[2]{%
+  \begin{frame}[c,environment=wslide]%
+  \fontsize{6.5}{8.5}\selectfont
+}{%
+  \end{frame}%
+}
+% 화이트 디바이더
+\newenvironment{dslide}{%
+  \begin{frame}[c,environment=dslide]%
+}{%
+  \end{frame}%
+}
+\newcommand{\divider}[3]{%
+  \begin{minipage}{0.94\textwidth}
+    {\color{cAcc}\rule{16mm}{1.2pt}\par}\vspace{5mm}
+    {\PullFont\fontsize{8.5}{11}\selectfont\color{cAcc}#1\par}\vspace{4.5mm}
+    {\HeadFont\fontsize{23}{30}\selectfont\color{cInk}\raggedright#2\par}\vspace{5mm}
+    {\fontsize{8}{12.5}\selectfont\color{cGray}\raggedright#3\par}
+  \end{minipage}}
+
+\newcommand{\kick}[1]{{\bfseries\fontsize{7}{9}\selectfont\color{cAcc}#1}}
+\newcommand{\kickn}[1]{{\bfseries\fontsize{7}{9}\selectfont\color{cGray}#1}}
+\newcommand{\hTwo}[1]{{\HeadFont\fontsize{16.5}{21}\selectfont\color{cInk}\raggedright#1\par}}
+\newcommand{\hThree}[1]{{\HeadFont\fontsize{13}{17}\selectfont\color{cInk}\raggedright#1\par}}
+\newcommand{\eacc}[1]{\textcolor{cAcc}{#1}}
+\newcommand{\esky}[1]{\textcolor{cSky}{#1}}
+\newcommand{\eleaf}[1]{\textcolor{cLeaf}{#1}}
+\newcommand{\lead}[1]{{\fontsize{8}{12.4}\selectfont\color{cGray}\raggedright#1\par}}
+\newcommand{\notep}[1]{{\fontsize{6.4}{9.2}\selectfont\color{cGray}\raggedright{\color{cAcc}$\rightarrow$\ }#1\par}}
+\newcommand{\srcp}[1]{{\fontsize{5.4}{7.4}\selectfont\color{cFaint}\raggedright#1\par}}
+\newcommand{\accmark}{{\color{cAcc}\rule{14mm}{0.8pt}}\par\vspace{4mm}}
+
+\newcommand{\li}[1]{{\fontsize{7}{11.2}\selectfont\color{cGray}\raggedright\hangindent=4.2mm\hangafter=1{\color{cAcc}\rule[0.28em]{2.6mm}{0.5pt}}\hspace{1.6mm}#1\par}}
+\newcommand{\lis}[1]{{\fontsize{6.3}{9.6}\selectfont\color{cGray}\raggedright\hangindent=3.8mm\hangafter=1{\color{cFaint}\rule[0.28em]{2.2mm}{0.45pt}}\hspace{1.4mm}#1\par}}
+
+\newcommand{\entry}[4]{%
+  \begin{minipage}[t]{#1}\raggedright
+    {\color{cInk}\rule{\linewidth}{0.55pt}\par}\vspace{1.7mm}
+    {\bfseries\fontsize{5.4}{7}\selectfont\color{cAcc}#2\par}\vspace{1.6mm}
+    {\PullFont\fontsize{8.6}{10.8}\selectfont\color{cInk}#3\par}\vspace{1.4mm}
+    {\fontsize{6.3}{9.3}\selectfont\color{cGray}#4\par}
+  \end{minipage}}
+
+\newcommand{\numcard}[4]{%
+  \begin{minipage}[t]{#1}\raggedright
+    {\HeadFont\fontsize{20}{24}\selectfont\color{#2}#3\par}\vspace{2mm}
+    {\fontsize{6.5}{9.6}\selectfont\color{cGray}#4\par}
+  \end{minipage}}
+
+\tikzset{
+  chip/.style={draw=#1, fill=white, line width=0.7pt, rounded corners=2.4mm, inner xsep=4mm, inner ysep=2.6mm},
+  card/.style={draw=#1, fill=white, line width=0.7pt, rounded corners=2.4mm, inner sep=0mm},
+  box/.style={draw=#1, fill=white, line width=0.65pt, rounded corners=1.6mm, inner xsep=2.2mm, inner ysep=1.5mm},
+  zone/.style={draw=#1, line width=0.7pt, rounded corners=2.6mm, dash pattern=on 2.6pt off 2pt},
+}
+
+\graphicspath{{./assets/}}
+\setlength{\fboxsep}{2.2mm}
+\setlength{\fboxrule}{0.3pt}
+
+\begin{document}
+
+% ======================================================================
+% 01 · 표지
+% ======================================================================
+\begin{frame}[c]
+\begin{minipage}[c]{0.62\textwidth}
+  {\PullFont\fontsize{8.5}{11}\selectfont\color{cAcc}ZEP\ ·\ LIVEKIT SELF-HOSTING ON OCI}\par\vspace{4mm}
+  {\HeadFont\fontsize{21}{27}\selectfont\color{cInk}\raggedright 오라클 클라우드로\\400만 MAU를 받아내는\\WebRTC 클러스터 만들기\par}
+  \vspace{4mm}
+  {\color{cAcc}\rule{18mm}{1.2pt}\par}
+  \vspace{4.5mm}
+  {\fontsize{7.6}{11.8}\selectfont\color{cGray}\raggedright LiveKit Cloud 인보이스의 63\%는 bandwidth.\\bandwidth를 직접 고를 수 있는 곳으로 이전.\par}
+  \vspace{5mm}
+  {\PullFont\fontsize{8.5}{11}\selectfont\color{cInk}이재규 (JQ Lee)\par}\vspace{0.8mm}
+  {\fontsize{7}{10.5}\selectfont\color{cGray}\raggedright ZEP Tech Lead\ ·\ Ouroboros maintainer\\github.com/Q00\par}
+\end{minipage}\hfill
+\begin{minipage}[c]{0.34\textwidth}
+{\centering
+\begin{tikzpicture}[x=1mm,y=1mm]
+  % 비용 하강 그래프
+  \draw[cLine, line width=0.5pt] (-22,-20) -- (22,-20);
+  \draw[cLine, line width=0.5pt] (-22,-20) -- (-22,20);
+  \fill[cSoftAcc] (-20,-20) rectangle (-8,16);
+  \fill[cSoftLeaf] (8,-20) rectangle (20,-5.6);
+  \draw[cAcc, line width=0.8pt] (-20,16) -- (-8,16);
+  \draw[cLeaf, line width=0.8pt] (8,-5.6) -- (20,-5.6);
+  \node at (-14,20) {{\PullFont\fontsize{8}{10}\selectfont\color{cAcc}\$20K}};
+  \node at (14,-1.6) {{\PullFont\fontsize{8}{10}\selectfont\color{cLeaf}\$8K}};
+  \node at (-14,-23.5) {{\fontsize{5.4}{7}\selectfont\color{cGray}LiveKit Cloud}};
+  \node at (14,-23.5) {{\fontsize{5.4}{7}\selectfont\color{cGray}OCI 내재화}};
+  \draw[->, cInk, line width=0.7pt] (-6,10) .. controls (0,6) and (2,0) .. (6,-3);
+  \node at (2,7) {{\PullFont\fontsize{7}{9}\selectfont\color{cInk}$-$60\%}};
+\end{tikzpicture}\par}
+\end{minipage}
+\end{frame}
+
+% ======================================================================
+% 02 · 발표자
+% ======================================================================
+\begin{wslide}{Speaker}{who}
+\begin{minipage}[c]{0.41\textwidth}
+  \includegraphics[width=\linewidth]{speaker-lecture.jpeg}
+\end{minipage}\hfill
+\begin{minipage}[c]{0.52\textwidth}\raggedright
+  {\PullFont\fontsize{7.5}{10}\selectfont\color{cAcc}SPEAKER\par}\vspace{5mm}
+  {\HeadFont\fontsize{20}{25}\selectfont\color{cInk}이재규\ \ JQ Lee\par}\vspace{3mm}
+  {\fontsize{8}{12}\selectfont\color{cGray}ZEP Tech Lead\ ·\ Ouroboros maintainer\par}
+  \vspace{9mm}
+  \begin{minipage}[t]{0.30\linewidth}\raggedright
+    {\HeadFont\fontsize{19}{23}\selectfont\color{cAcc}10년\par}\vspace{1.8mm}
+    {\fontsize{6.8}{10}\selectfont\color{cGray}소프트웨어 개발\par}
+  \end{minipage}\hfill
+  \begin{minipage}[t]{0.30\linewidth}\raggedright
+    {\HeadFont\fontsize{19}{23}\selectfont\color{cSky}6년\par}\vspace{1.8mm}
+    {\fontsize{6.8}{10}\selectfont\color{cGray}RTC 개발과 운영\par}
+  \end{minipage}\hfill
+  \begin{minipage}[t]{0.30\linewidth}\raggedright
+    {\HeadFont\fontsize{19}{23}\selectfont\color{cLeaf}400만\par}\vspace{1.8mm}
+    {\fontsize{6.8}{10}\selectfont\color{cGray}MAU 서비스 운영\par}
+  \end{minipage}\par
+  \vspace{10mm}
+  \begin{minipage}[c]{0.29\linewidth}
+    \includegraphics[width=19mm]{linkedin-qr.png}
+  \end{minipage}\hspace{3mm}
+  \begin{minipage}[c]{0.62\linewidth}\raggedright
+    {\PullFont\fontsize{7.4}{10}\selectfont\color{cInk}linkedin.com/in/q00\par}\vspace{1.6mm}
+    {\fontsize{6.8}{10}\selectfont\color{cGray}github.com/Q00\par}
+  \end{minipage}
+\end{minipage}
+\end{wslide}
+
+% ======================================================================
+% 03 · 오늘 가져갈 세 가지
+% ======================================================================
+\begin{eslide}{Takeaway}{three things}
+\kick{TAKEAWAY}\par\vspace{2.6mm}
+\hTwo{RTC 비용을 정하는 세 가지}
+\vspace{6mm}
+\begin{minipage}[t]{0.30\textwidth}\raggedright
+  {\HeadFont\fontsize{22}{26}\selectfont\color{cAcc}1\par}\vspace{2mm}
+  {\PullFont\fontsize{9.5}{12.5}\selectfont\color{cInk}인보이스의 절반은\\bandwidth\par}\vspace{1.6mm}
+  {\fontsize{6.8}{10}\selectfont\color{cGray}값이 붙는 대상은 CPU가 아니라 나가는 바이트\par}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.30\textwidth}\raggedright
+  {\HeadFont\fontsize{22}{26}\selectfont\color{cSky}2\par}\vspace{2mm}
+  {\PullFont\fontsize{9.5}{12.5}\selectfont\color{cInk}인스턴스 말고\\bandwidth 선택\par}\vspace{1.6mm}
+  {\fontsize{6.8}{10}\selectfont\color{cGray}OCPU 하나당 1\,Gbps.\ 필요한 만큼만 구매\par}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.30\textwidth}\raggedright
+  {\HeadFont\fontsize{22}{26}\selectfont\color{cLeaf}3\par}\vspace{2mm}
+  {\PullFont\fontsize{9.5}{12.5}\selectfont\color{cInk}batch job\\분리\par}\vspace{1.6mm}
+  {\fontsize{6.8}{10}\selectfont\color{cGray}녹화와 실시간 서빙은 다른 node pool\par}
+\end{minipage}\par
+\vspace{6mm}
+
+\end{eslide}
+
+% ======================================================================
+% 03 · ZEP의 RTC 규모
+% ======================================================================
+\begin{eslide}{Scale}{how much rtc}
+\kick{SCALE\ ·\ 4M MAU}\par\vspace{2.4mm}
+\hTwo{ZEP에서 WebRTC는 옵션이 아니라 기본값}
+\vspace{2.4mm}
+\lead{아바타가 가까워지면 음성 자동 연결.\ 사용자가 켜는 기능이 아니라 접속해 있는 내내 켜져 있는 기능.\ 트래픽이 사용 시간에 그대로 비례.}
+\vspace{6mm}
+\numcard{0.22\textwidth}{cInk}{400만}{월간 활성 사용자 MAU}\hfill
+\numcard{0.24\textwidth}{cAcc}{45.9M}{한 달\ participant minutes.\ 평균 동시 참가자 약 1,060명}\hfill
+\numcard{0.24\textwidth}{cAcc}{128 TB}{한 달\ downstream 전송량}\hfill
+\numcard{0.20\textwidth}{cGray}{N\,+\,1}{녹화 방이 늘면 노드도 같이 증가.\ room composite 구조}\par
+\vspace{7mm}
+\end{eslide}
+
+% ======================================================================
+% 04 · 인보이스
+% ======================================================================
+\begin{eslide}{The bill}{the invoice}
+\kick{THE BILL\ ·\ LIVEKIT CLOUD}\par\vspace{2.4mm}
+\hTwo{LiveKit Cloud 월 인보이스}
+\vspace{4mm}
+{\centering
+\begin{tikzpicture}[x=1mm,y=1mm]
+  \fill[cDark] (-66,-16) rectangle (66,17);
+  \draw[cGray] (-66,-16) rectangle (66,17);
+  \node[anchor=west] at (-63,12) {{\fontsize{5.8}{7.6}\selectfont\color{white}\ttfamily Additional WebRTC participant minutes\ \ (\$0.15 per 1000 minutes)}};
+  \node[anchor=east] at (63,12) {{\fontsize{5.8}{7.6}\selectfont\color{white}\ttfamily 45,917,313 분}};
+  \draw[cGray!60, line width=0.3pt] (-63,8) -- (63,8);
+  \node[anchor=west] at (-63,4) {{\fontsize{5.8}{7.6}\selectfont\color{white}\ttfamily Additional Downstream data transfer\ \ (\$0.09 per GB)}};
+  \node[anchor=east] at (63,4) {{\fontsize{5.8}{7.6}\selectfont\color{white}\ttfamily 128.44 TB}};
+  \draw[cGray!60, line width=0.3pt] (-63,0) -- (63,0);
+  \node[anchor=west] at (-63,-4) {{\fontsize{5.8}{7.6}\selectfont\color{white}\ttfamily Additional Egress transcode minutes - video\ \ (\$0.015 per minute)}};
+  \node[anchor=east] at (63,-4) {{\fontsize{5.8}{7.6}\selectfont\color{white}\ttfamily 608 분}};
+  \draw[cAcc, line width=0.6pt] (-63,-8.5) -- (63,-8.5);
+  \node[anchor=west] at (-63,-12.5) {{\PullFont\fontsize{6.6}{8.6}\selectfont\color{white}합계}};
+  \node[anchor=east] at (63,-12.5) {{\PullFont\fontsize{7.6}{9.6}\selectfont\color{cSoftAcc}\$\,18,456\ /\ month}};
+\end{tikzpicture}\par}
+\vspace{5mm}
+\li{자잘한 항목까지 더하면 월 2만 달러 선.\ 연 24만 달러}
+\srcp{ZEP custom plan 실제 사용량\ ·\ 금액은 인보이스에 적힌 단가로 계산}
+\end{eslide}
+
+% ======================================================================
+% 05 · 인보이스 분해
+% ======================================================================
+\begin{eslide}{Breakdown}{what am I paying for}
+\kick{BREAKDOWN\ ·\ \$18,456 / MONTH}\par\vspace{2.4mm}
+\hTwo{63\%가 트래픽 값}
+\vspace{6mm}
+{\centering
+\begin{tikzpicture}[x=1mm,y=1mm]
+  \fill[cAcc] (-65,-5) rectangle (16.9,5);
+  \fill[cSky] (16.9,-5) rectangle (65,5);
+  \node at (-24,0) {{\PullFont\fontsize{8}{10}\selectfont\color{white}downstream data\ \ \$11,560\ \ (63\%)}};
+  \node at (41,0) {{\PullFont\fontsize{7.4}{9.4}\selectfont\color{white}participant minutes\ \ \$6,888\ \ (37\%)}};
+  \node at (-24,-9.5) {{\fontsize{5.6}{7.4}\selectfont\color{cGray}128.44\,TB $\times$ \$0.09/GB}};
+  \node at (41,-9.5) {{\fontsize{5.6}{7.4}\selectfont\color{cGray}45.9M min $\times$ \$0.15/1000 min}};
+\end{tikzpicture}\par}
+\vspace{9mm}
+\li{participant minutes: 서버를 켜둔 시간.\ downstream: 그 서버에서 나간 바이트}
+\li{자체 운영으로 옮기면 participant minutes는 소멸.\ 이미 산 CPU 시간.\ 남는 판단 대상은 63\%의 트래픽 값}
+\end{eslide}
+
+% ======================================================================
+% 06 · SFU 팬아웃
+% ======================================================================
+\begin{eslide}{Fanout}{why downstream is big}
+\kick{SFU\ ·\ FANOUT}\par\vspace{2.4mm}
+\hTwo{upstream 하나,\ downstream 사람 수만큼}
+\vspace{5mm}
+{\centering
+\begin{tikzpicture}[x=1mm,y=1mm]
+  % 발행자
+  \node[box=cGray, minimum width=20mm] (pub) at (-48,0) {{\fontsize{5.8}{7.6}\selectfont 말하는 사람}};
+  % SFU
+  \node[card=cAcc, minimum width=30mm, minimum height=18mm] (sfu) at (-14,0) {};
+  \node at (-14,3) {{\PullFont\fontsize{7}{9}\selectfont\color{cAcc}LiveKit SFU}};
+  \node at (-14,-2.5) {{\fontsize{5}{6.6}\selectfont\color{cGray}받아서 그대로 분배}};
+  \draw[->, cGray, line width=0.7pt] (pub) -- (sfu);
+  \node at (-31,3) {{\fontsize{5}{6.6}\selectfont\color{cGray}upstream 1}};
+  % 구독자
+  \foreach \i/\y in {1/16, 2/8, 3/0, 4/-8, 5/-16} {
+    \node[box=cSky, minimum width=17mm] (s\i) at (32,\y) {{\fontsize{5.4}{7}\selectfont 듣는 사람}};
+  }
+  \foreach \i in {1,2,3,4,5} {
+    \draw[->, cSky, line width=0.6pt] (sfu.east) -- (s\i.west);
+  }
+  \node at (56,0) {{\PullFont\fontsize{9}{11}\selectfont\color{cSky}$\times$ N}};
+  \node at (12,-21) {{\fontsize{5.4}{7}\selectfont\color{cGray}8인 방에서 한 명이 말하면 7배 송출}};
+\end{tikzpicture}\par}
+\vspace{4mm}
+\li{녹화도 구독자 한 명.\ 방마다 녹화를 켜면 참가자 한 명분 트래픽 추가}
+\end{eslide}
+
+% ======================================================================
+% 07 · 디바이더
+% ======================================================================
+\begin{dslide}
+\divider{문제 재정의}{"서버비 절감"이 아니라\\"나가는 바이트의 단가"}{컴퓨트가 싼 클라우드는 많음.\ 나가는 바이트가 싼 클라우드는 소수.}
+\end{dslide}
+
+% ======================================================================
+% 08 · 옮길 곳 고르기
+% ======================================================================
+\begin{eslide}{Egress price}{picking a home}
+\kick{EGRESS PRICING\ ·\ \$ PER GB}\par\vspace{2.4mm}
+\hTwo{웬만한 클라우드는 인보이스가 그대로 따라옴}
+\vspace{4.5mm}
+{\centering
+\begin{tikzpicture}[x=1mm,y=1mm]
+  \draw[cLine, line width=0.5pt] (-66,9) -- (66,9);
+  \node[anchor=west] at (-66,13) {{\bfseries\fontsize{5.6}{7.4}\selectfont\color{cGray}outbound 요금}};
+  \node[anchor=center] at (10,13) {{\bfseries\fontsize{5.6}{7.4}\selectfont\color{cGray}무료 구간}};
+  \node[anchor=center] at (40,13) {{\bfseries\fontsize{5.6}{7.4}\selectfont\color{cGray}이후 단가}};
+  \node[anchor=center] at (62,13) {{\bfseries\fontsize{5.6}{7.4}\selectfont\color{cGray}128\,TB 환산}};
+
+  \node[anchor=west] at (-66,4) {{\fontsize{6.4}{8.4}\selectfont\color{cInk}LiveKit Cloud (downstream)}};
+  \node[anchor=center] at (10,4) {{\fontsize{6.4}{8.4}\selectfont\color{cGray}없음}};
+  \node[anchor=center] at (40,4) {{\fontsize{6.4}{8.4}\selectfont\color{cInk}\$0.09 / GB}};
+  \node[anchor=center] at (62,4) {{\PullFont\fontsize{6.8}{8.8}\selectfont\color{cAcc}\$11,560}};
+  \draw[cLine, line width=0.4pt] (-66,0.5) -- (66,0.5);
+
+  \node[anchor=west] at (-66,-4) {{\fontsize{6.4}{8.4}\selectfont\color{cInk}AWS 인터넷 outbound}};
+  \node[anchor=center] at (10,-4) {{\fontsize{6.4}{8.4}\selectfont\color{cGray}100 GB / 월}};
+  \node[anchor=center] at (40,-4) {{\fontsize{6.4}{8.4}\selectfont\color{cInk}\$0.09 / GB}};
+  \node[anchor=center] at (62,-4) {{\PullFont\fontsize{6.8}{8.8}\selectfont\color{cAcc}\$11,551}};
+  \draw[cLine, line width=0.4pt] (-66,-7.5) -- (66,-7.5);
+
+  \node[anchor=west] at (-66,-12) {{\PullFont\fontsize{6.4}{8.4}\selectfont\color{cInk}OCI 인터넷 outbound (서울)}};
+  \node[anchor=center] at (10,-12) {{\PullFont\fontsize{6.4}{8.4}\selectfont\color{cLeaf}10 TB / 월}};
+  \node[anchor=center] at (40,-12) {{\PullFont\fontsize{6.4}{8.4}\selectfont\color{cLeaf}\$0.025 / GB}};
+  \node[anchor=center] at (62,-12) {{\PullFont\fontsize{6.8}{8.8}\selectfont\color{cLeaf}\$2,961}};
+  \draw[cLeaf, line width=0.7pt] (-66,-15.5) -- (66,-15.5);
+\end{tikzpicture}\par}
+\vspace{5mm}
+\srcp{정가 기준 단순 환산\ ·\ OCI outbound는 APAC 리전 \$0.025/GB,\ 북미·유럽은 \$0.0085/GB}
+\end{eslide}
+
+% ======================================================================
+% 09 · 대역폭이 인스턴스에 묶이는 문제
+% ======================================================================
+\begin{eslide}{Bandwidth lock}{buying cores to buy bandwidth}
+\kick{SHAPE\ ·\ BANDWIDTH BUNDLING}\par\vspace{2.4mm}
+\hTwo{bandwidth를 사려고 코어를 사는 구조}
+\vspace{2.4mm}
+\lead{RTC 노드에 필요한 건 네트워크.\ 인스턴스 타입이 bandwidth를 묶어 팔면 안 쓰는 vCPU까지 함께 구매.}
+\vspace{5mm}
+{\centering
+\begin{tikzpicture}[x=1mm,y=1mm]
+  % 왼쪽: 묶음 판매
+  \draw[fill=cSoftAcc, draw=cAcc!55, line width=0.6pt, rounded corners=3mm] (-66,-18) rectangle (-6,17);
+  \node at (-36,13) {{\bfseries\fontsize{6.2}{8}\selectfont\color{cAcc}bandwidth가 인스턴스에 딸려 오는 경우}};
+  \node[box=cGray, minimum width=44mm, minimum height=7mm] at (-36,5) {{\fontsize{5.6}{7.4}\selectfont vCPU\ ·\ 대부분 유휴}};
+  \node[box=cGray, minimum width=44mm, minimum height=7mm] at (-36,-3) {{\fontsize{5.6}{7.4}\selectfont 메모리\ ·\ 절반 미만 사용}};
+  \node[box=cAcc, minimum width=44mm, minimum height=7mm] at (-36,-11) {{\fontsize{5.6}{7.4}\selectfont\color{cAcc}bandwidth\ ·\ 구매 목적}};
+  % 오른쪽: 따로 고르기
+  \draw[fill=cSoftLeaf, draw=cLeaf, line width=0.8pt, rounded corners=3mm] (6,-18) rectangle (66,17);
+  \node at (36,13) {{\bfseries\fontsize{6.2}{8}\selectfont\color{cLeaf}OCI Flex 셰이프}};
+  \node[box=cLeaf, minimum width=44mm, minimum height=7mm] at (36,5) {{\fontsize{5.6}{7.4}\selectfont OCPU 1개 단위 지정}};
+  \node[box=cLeaf, minimum width=44mm, minimum height=7mm] at (36,-3) {{\fontsize{5.6}{7.4}\selectfont 메모리 GB 단위 별도 지정}};
+  \node[box=cLeaf, minimum width=44mm, minimum height=7mm] at (36,-11) {{\fontsize{5.6}{7.4}\selectfont\color{cLeaf}OCPU 하나당 1\,Gbps}};
+\end{tikzpicture}\par}
+\vspace{4mm}
+\srcp{VM.Standard.E5.Flex\ ·\ 1\,Gbps per OCPU,\ 최대 40\,Gbps\ ·\ docs.oracle.com Compute Shapes}
+\end{eslide}
+
+% ======================================================================
+% 10 · 우리가 고른 모양
+% ======================================================================
+\begin{eslide}{Sizing}{the shape we picked}
+\kick{SIZING\ ·\ VM.STANDARD.E5.FLEX}\par\vspace{2.4mm}
+\hTwo{노드당 4\,Gbps,\ pod 하나에 노드 하나}
+\vspace{6mm}
+{\centering
+\begin{tikzpicture}[x=1mm,y=1mm]
+  \node[card=cSky, minimum width=40mm, minimum height=22mm] at (-46,0) {};
+  \node at (-46,6) {{\PullFont\fontsize{7.4}{9.4}\selectfont\color{cSky}VM.Standard.E5.Flex}};
+  \node at (-46,0) {{\fontsize{6}{8}\selectfont\color{cInk}4 OCPU\ /\ 16 GB}};
+  \node at (-46,-6) {{\fontsize{5.4}{7}\selectfont\color{cGray}1\,Gbps per OCPU\ =\ 4\,Gbps}};
+  \node at (-19,0) {{\HeadFont\fontsize{13}{16}\selectfont\color{cFaint}$\times$}};
+  \node[card=cAcc, minimum width=34mm, minimum height=22mm] at (5,0) {};
+  \node at (5,6) {{\PullFont\fontsize{7.4}{9.4}\selectfont\color{cAcc}18 pods}};
+  \node at (5,0) {{\fontsize{6}{8}\selectfont\color{cInk}노드당 1개\ ·\ podAntiAffinity}};
+  \node at (5,-6) {{\fontsize{5.4}{7}\selectfont\color{cGray}public subnet,\ 공인 IP 보유}};
+  \node at (28,0) {{\HeadFont\fontsize{13}{16}\selectfont\color{cFaint}$=$}};
+  \node[card=cLeaf, minimum width=42mm, minimum height=22mm] at (50,0) {};
+  \node at (50,5) {{\HeadFont\fontsize{12}{15}\selectfont\color{cLeaf}72 Gbps}};
+  \node at (50,-2.5) {{\fontsize{5.6}{7.4}\selectfont\color{cGray}현재 서빙 상한\ ·\ 72 OCPU}};
+  \node at (50,-7.5) {{\fontsize{5.6}{7.4}\selectfont\color{cGray}node pool 60대까지 확보\ =\ 240 Gbps}};
+\end{tikzpicture}\par}
+\vspace{7mm}
+\li{서빙 대수는 helm replicaCount 기준 18.\ 30\ $\rightarrow$\ 25\ $\rightarrow$\ 23\ $\rightarrow$\ 18로 조정된 상태.\ terraform node pool은 60대}
+\end{eslide}
+
+% ======================================================================
+% 11 · 결과
+% ======================================================================
+\begin{dslide}
+\begin{minipage}{0.94\textwidth}\centering
+  {\PullFont\fontsize{8.5}{11}\selectfont\color{cAcc}RESULT\par}\vspace{7mm}
+  {\HeadFont\fontsize{15}{20}\selectfont\color{cGray}월 \$20,000이}\par\vspace{4mm}
+  {\HeadFont\fontsize{40}{46}\selectfont\color{cInk}월 \$8,000\par}\vspace{5mm}
+  {\HeadFont\fontsize{15}{20}\selectfont\color{cLeaf}$-$60\%\par}\vspace{7mm}
+  {\fontsize{7.6}{11.6}\selectfont\color{cGray}트래픽 동일.\ 사용자 동일.\ 바뀐 것은 구매 형태.\par}
+\end{minipage}
+\end{dslide}
+
+% ======================================================================
+% 12 · 전체 아키텍처
+% ======================================================================
+\begin{wslide}{Architecture}{the whole thing}
+{\centering
+\begin{tikzpicture}[x=0.93mm,y=0.93mm]
+  \node[anchor=west] at (-72,40) {{\bfseries\fontsize{7}{9}\selectfont\color{cAcc}ARCHITECTURE\ ·\ LIVEKIT CLUSTER\ @\ 서울 리전}};
+  \node[anchor=east] at (72,40) {{\fontsize{5.4}{7}\selectfont\color{cFaint}OKE v1.35\ ·\ OCI\_VCN\_IP\_NATIVE\ ·\ private control plane}};
+
+  % 사용자
+  \node[box=cInk, minimum width=26mm] (user) at (-58,31) {{\fontsize{5.8}{7.6}\selectfont 사용자 브라우저}};
+
+  % VCN
+  \draw[zone=cSky] (-72,-34) rectangle (44,25);
+  \node[anchor=west] at (-71,-31.5) {{\bfseries\fontsize{5.6}{7.4}\selectfont\color{cSky}VCN\ ·\ 리전당 하나}};
+
+  % lb-public
+  \draw[fill=cSoftSky, draw=cSky!45, line width=0.4pt, rounded corners=1.6mm] (-69,7) rectangle (-38,18.5);
+  \node[anchor=west] at (-68,16.5) {{\fontsize{4.8}{6.4}\selectfont\color{cSky}lb-public}};
+  \node[box=cSky, minimum width=24mm] (nlb) at (-53.5,11) {{\fontsize{5.4}{7}\selectfont NLB\ +\ ingress-nginx}};
+
+  % public
+  \draw[fill=cSoftAcc, draw=cAcc!45, line width=0.4pt, rounded corners=1.6mm] (-35,-6) rectangle (7,18.5);
+  \node[anchor=west] at (-34,16.5) {{\fontsize{4.8}{6.4}\selectfont\color{cAcc}public\ ·\ 공인 IP}};
+  \node[card=cAcc, minimum width=38mm, minimum height=13mm] (lk) at (-14,7) {};
+  \node at (-14,10.5) {{\PullFont\fontsize{6}{7.8}\selectfont\color{cAcc}livekit-server pod $\times$ 18}};
+  \node at (-14,6) {{\fontsize{4.8}{6.4}\selectfont\color{cGray}E5.Flex 4 OCPU / 16 GB\ ·\ 노드당 1 pod}};
+  \node at (-14,2.6) {{\fontsize{4.8}{6.4}\selectfont\color{cGray}hostNetwork\ ·\ UDP 50000-60000}};
+  \node[box=cAmber, minimum width=34mm] (turn) at (-14,-3) {{\fontsize{5}{6.6}\selectfont coturn 전용 VM\ ·\ TLS 443}};
+
+  % private
+  \draw[fill=cSoftLeaf, draw=cLeaf!45, line width=0.4pt, rounded corners=1.6mm] (10,-6) rectangle (42,18.5);
+  \node[anchor=west] at (11,16.5) {{\fontsize{4.8}{6.4}\selectfont\color{cLeaf}private\ ·\ 외부 인바운드 없음}};
+  \node[box=cLeaf, minimum width=26mm] (eg) at (26,10) {{\fontsize{5.2}{6.8}\selectfont livekit-egress pod $\times$ 10}};
+  \node[box=cLeaf, minimum width=26mm] (vk) at (26,3) {{\fontsize{5.2}{6.8}\selectfont Valkey 3노드\ ·\ TLS}};
+  \node[box=cGray, minimum width=26mm] (sys) at (26,-3) {{\fontsize{5.2}{6.8}\selectfont system 노드 2대}};
+
+  % 관측
+  \draw[fill=white, draw=cGray!50, line width=0.4pt, rounded corners=1.6mm] (-69,-20) rectangle (42,-9);
+  \node[anchor=west] at (-68,-11.5) {{\fontsize{4.8}{6.4}\selectfont\color{cGray}observability}};
+  \node[box=cGray, minimum width=22mm] at (-52,-16) {{\fontsize{5}{6.6}\selectfont Prometheus}};
+  \node[box=cGray, minimum width=22mm] at (-24,-16) {{\fontsize{5}{6.6}\selectfont OTel Collector}};
+  \node[box=cGray, minimum width=24mm] at (4,-16) {{\fontsize{5}{6.6}\selectfont ClickHouse}};
+  \node[box=cGray, minimum width=18mm] at (30,-16) {{\fontsize{5}{6.6}\selectfont coturn :9641}};
+
+  % 게이트웨이
+  \node[box=cSky, minimum width=16mm] (igw) at (-58,-27) {{\fontsize{5}{6.6}\selectfont IGW}};
+  \node[box=cSky, minimum width=16mm] (nat) at (-34,-27) {{\fontsize{5}{6.6}\selectfont NAT GW}};
+  \node[box=cSky, minimum width=16mm] (sgw) at (-10,-27) {{\fontsize{5}{6.6}\selectfont SGW}};
+  \node[box=cSky, minimum width=20mm] (drg) at (18,-27) {{\fontsize{5}{6.6}\selectfont DRG\ ·\ VPN 허브}};
+
+  % 오른쪽 외부
+  \node[box=cGray, minimum width=26mm] (aws) at (60,-20) {{\fontsize{5.2}{6.8}\selectfont AWS VPC}};
+  \node[box=cGray, minimum width=26mm] (onp) at (60,-27) {{\fontsize{5.2}{6.8}\selectfont 온프렘 네트워크}};
+  \draw[<->, cGray, line width=0.5pt] (28,-27) -- (47,-24);
+  \draw[<->, cGray, line width=0.5pt] (28,-27) -- (47,-27);
+  \node[box=cInk, minimum width=26mm] (be) at (60,10) {{\fontsize{5.2}{6.8}\selectfont 서비스 백엔드}};
+  \draw[->, cInk, line width=0.5pt] (eg) -- (be);
+  \node[fill=white, inner sep=0.5mm] at (44,13.4) {{\fontsize{4.4}{6}\selectfont\color{cGray}webhook}};
+
+  % 사용자 경로
+  \draw[->, cSky, line width=0.7pt] (-60,28.5) -- (-60,14.6);
+  \node[anchor=west, fill=white, inner sep=0.5mm] at (-59,21) {{\fontsize{4.6}{6.2}\selectfont\color{cSky}WSS 443}};
+  \draw[->, cAcc, line width=0.7pt] (-50,31) .. controls (-30,30) .. (-20,13.6);
+  \node[anchor=west, fill=white, inner sep=0.5mm] at (-31,21.5) {{\fontsize{4.6}{6.2}\selectfont\color{cAcc}UDP 미디어 직결}};
+  \draw[->, cAmber, line width=0.7pt] (-46,28) -- (-36.5,28) -- (-36.5,-3) -- (-31.5,-3);
+  \node[anchor=east, fill=white, inner sep=0.5mm] at (-37.5,2) {{\fontsize{4.6}{6.2}\selectfont\color{cAmber}TURN TLS 443}};
+  \draw[->, cSky, line width=0.5pt] (-41.5,11) -- (-33.5,9.8);
+  \draw[<->, cGray, line width=0.5pt] (5,5) -- (13,4);
+\end{tikzpicture}\par}
+\end{wslide}
+
+% ======================================================================
+% 13 · 트래픽 3갈래
+% ======================================================================
+\begin{eslide}{Three paths}{three ways in}
+\kick{TRAFFIC\ ·\ THREE PATHS}\par\vspace{2.4mm}
+\hTwo{시그널링,\ 미디어,\ 우회로를 각각 다른 경로로}
+\vspace{5mm}
+\begin{minipage}[t]{0.31\textwidth}\raggedright
+  {\color{cSky}\rule{\linewidth}{1pt}\par}\vspace{2mm}
+  {\PullFont\fontsize{7.8}{10}\selectfont\color{cSky}시그널링\ ·\ WSS 443\par}\vspace{1.6mm}
+  {\fontsize{5.8}{8.6}\selectfont\color{cGray}\ttfamily NLB $\rightarrow$ ingress-nginx\\$\rightarrow$ svc :7880 $\rightarrow$ pod\par}\vspace{2.4mm}
+  {\fontsize{6.2}{9.2}\selectfont\color{cGray}제어 신호 전용.\ 양은 적고 단절 불가.\ proxy timeout 3600초,\ client IP 기준 sticky.\par}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.31\textwidth}\raggedright
+  {\color{cAcc}\rule{\linewidth}{1pt}\par}\vspace{2mm}
+  {\PullFont\fontsize{7.8}{10}\selectfont\color{cAcc}미디어\ ·\ UDP 50000-60000\par}\vspace{1.6mm}
+  {\fontsize{5.8}{8.6}\selectfont\color{cGray}\ttfamily 노드 공인 IP로 직결\\(load balancer 없음)\par}\vspace{2.4mm}
+  {\fontsize{6.2}{9.2}\selectfont\color{cGray}128\,TB 전량이 이 경로.\ load balancer를 끼우면 bandwidth 요금과 병목이 한 점에 집중.\ 그래서 무경유.\par}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.31\textwidth}\raggedright
+  {\color{cAmber}\rule{\linewidth}{1pt}\par}\vspace{2mm}
+  {\PullFont\fontsize{7.8}{10}\selectfont\color{cAmber}우회로\ ·\ TURN TLS 443\par}\vspace{1.6mm}
+  {\fontsize{5.8}{8.6}\selectfont\color{cGray}\ttfamily nginx stream (ALPN)\\$\rightarrow$ coturn $\rightarrow$ UDP relay\par}\vspace{2.4mm}
+  {\fontsize{6.2}{9.2}\selectfont\color{cGray}UDP 차단 환경용 단일 443 경로.\ 학교와 관공서 트래픽이 여기로.\par}
+\end{minipage}\par
+\vspace{6mm}
+\end{eslide}
+
+% ======================================================================
+% 14 · 미디어는 LB를 타지 않는다
+% ======================================================================
+\begin{eslide}{No LB}{media bypasses the lb}
+\kick{MEDIA PATH\ ·\ NO LOAD BALANCER}\par\vspace{2.4mm}
+\hTwo{미디어는 로드밸런서를 타지 않음}
+\vspace{2.4mm}
+\lead{시그널링만 NLB 경유.\ 미디어는 노드 공인 IP로 직결.\ hostNetwork와 use\_external\_ip를 켜면 SDP에 노드 공인 IP가 그대로 탑재.}
+\vspace{5mm}
+{\centering
+\begin{tikzpicture}[x=1mm,y=1mm]
+  % 나쁜 그림
+  \draw[fill=cSoftAcc, draw=cAcc!50, line width=0.5pt, rounded corners=2.6mm] (-66,-16) rectangle (-6,16);
+  \node at (-36,12) {{\bfseries\fontsize{6}{7.8}\selectfont\color{cAcc}미디어까지 LB를 태우면}};
+  \node[box=cGray, minimum width=13mm] (c1) at (-58,2) {{\fontsize{4.8}{6.4}\selectfont 사용자}};
+  \node[box=cAcc, minimum width=15mm] (l1) at (-36,2) {{\fontsize{4.8}{6.4}\selectfont LB}};
+  \node[box=cGray, minimum width=15mm] (n1) at (-14,2) {{\fontsize{4.8}{6.4}\selectfont 노드}};
+  \draw[->, cGray, line width=0.6pt] (c1) -- (l1);
+  \draw[->, cGray, line width=0.6pt] (l1) -- (n1);
+  \node at (-36,-4) {{\fontsize{5}{6.6}\selectfont\color{cAcc}128\,TB 전량이 이 지점 통과}};
+  \node at (-36,-9.5) {{\fontsize{5}{6.6}\selectfont\color{cGray}bandwidth 요금과 병목이 한 점에 집중}};
+  % 좋은 그림
+  \draw[fill=cSoftLeaf, draw=cLeaf, line width=0.7pt, rounded corners=2.6mm] (6,-16) rectangle (66,16);
+  \node at (36,12) {{\bfseries\fontsize{6}{7.8}\selectfont\color{cLeaf}지금 구조}};
+  \node[box=cGray, minimum width=13mm] (c2) at (14,2) {{\fontsize{4.8}{6.4}\selectfont 사용자}};
+  \node[box=cSky, minimum width=15mm] (l2) at (36,8) {{\fontsize{4.8}{6.4}\selectfont NLB}};
+  \node[box=cLeaf, minimum width=15mm] (n2) at (58,-1) {{\fontsize{4.8}{6.4}\selectfont 노드}};
+  \draw[->, cSky, line width=0.6pt] (c2.north east) -- (l2.west);
+  \draw[->, cSky, line width=0.6pt] (l2.east) -- (n2.north west);
+  \draw[->, cLeaf, line width=0.9pt] (c2.east) -- (n2.west);
+  \node at (36,-4.5) {{\fontsize{5}{6.6}\selectfont\color{cLeaf}미디어는 노드 공인 IP로 직결}};
+  \node at (36,-9.5) {{\fontsize{5}{6.6}\selectfont\color{cGray}NLB에는 제어 신호만}};
+\end{tikzpicture}\par}
+\vspace{4mm}
+\li{전제 조건은 노드마다 공인 IP.\ livekit-server node pool만 public subnet,\ NSG는 UDP 50000-60000과 TCP 7881만 개방.\ 나머지 전부 private}
+\end{eslide}
+
+% ======================================================================
+% 15 · TURN을 밖으로
+% ======================================================================
+\begin{eslide}{TURN out}{turn leaves the cluster}
+\kick{TURN\ ·\ STANDALONE COTURN VM}\par\vspace{2.4mm}
+\hTwo{TURN과 livekit은 배포 주기가 다름}
+\vspace{2.4mm}
+\lead{내장 TURN 사용 시 livekit 배포마다 TURN 동반 재시작.\ UDP 차단 환경 사용자에게 TURN은 유일한 경로.}
+\vspace{5mm}
+{\centering
+\begin{tikzpicture}[x=1mm,y=1mm]
+  \node[card=cAmber, minimum width=56mm, minimum height=26mm] at (-33,0) {};
+  \node at (-33,9) {{\PullFont\fontsize{6.6}{8.6}\selectfont\color{cAmber}coturn 전용 인스턴스}};
+  \node at (-33,3.5) {{\fontsize{5.4}{7.2}\selectfont\color{cGray}E4.Flex 4 OCPU / 16 GB\ ·\ public subnet}};
+  \node at (-33,-1.5) {{\fontsize{5.4}{7.2}\selectfont\color{cGray}nginx stream이 TLS 443 수신}};
+  \node at (-33,-6) {{\fontsize{5.4}{7.2}\selectfont\color{cGray}coturn이 UDP 49152-65535로 relay}};
+  \node at (0,0) {{\HeadFont\fontsize{11}{14}\selectfont\color{cFaint}$\Rightarrow$}};
+  \node[card=cLeaf, minimum width=54mm, minimum height=26mm] at (37,0) {};
+  \begin{scope}[shift={(37,0)}]
+    \node at (0,9) {{\PullFont\fontsize{6.6}{8.6}\selectfont\color{cLeaf}얻은 것}};
+    \node[anchor=west] at (-24,3) {{\fontsize{5.6}{7.4}\selectfont\color{cGray}livekit 배포와 TURN 재시작 분리}};
+    \node[anchor=west] at (-24,-2) {{\fontsize{5.6}{7.4}\selectfont\color{cGray}인증서 갱신은 nginx reload로 종료}};
+    \node[anchor=west] at (-24,-6.5) {{\fontsize{5.6}{7.4}\selectfont\color{cGray}진행 중 세션 단절 0}};
+  \end{scope}
+\end{tikzpicture}\par}
+\vspace{5mm}
+\end{eslide}
+
+% ======================================================================
+% 16 · coturn 삽질
+% ======================================================================
+\begin{eslide}{Debug}{the proxy protocol bug}
+\kick{WAR STORY\ ·\ PROXY PROTOCOL}\par\vspace{2.4mm}
+\hTwo{"연결은 되는데 바로 끊김"}
+\vspace{2.4mm}
+\lead{nginx TLS termination 후 coturn에 평문 전달.\ livekit tester는 연결 성공,\ 브라우저는 allocation 직후 세션 폐기.}
+\vspace{5mm}
+{\centering
+\begin{tikzpicture}[x=1mm,y=1mm]
+  \draw[fill=cSoftAcc, draw=cAcc!50, line width=0.5pt, rounded corners=2.4mm] (-66,-13) rectangle (-4,13);
+  \node at (-35,9) {{\bfseries\fontsize{5.8}{7.6}\selectfont\color{cAcc}처음 구조}};
+  \node[box=cGray, minimum width=15mm] at (-54,1) {{\fontsize{4.8}{6.4}\selectfont nginx :443}};
+  \node[box=cGray, minimum width=17mm] at (-24,1) {{\fontsize{4.8}{6.4}\selectfont coturn :3478}};
+  \draw[->, cGray, line width=0.6pt] (-46,1) -- (-33,1);
+  \node at (-39.5,4.5) {{\fontsize{4.4}{6}\selectfont\color{cGray}평문}};
+  \node at (-35,-6) {{\fontsize{5.2}{7}\selectfont\color{cAcc}coturn이 보는 client IP는 127.0.0.1}};
+  \node at (-35,-10) {{\fontsize{5.2}{7}\selectfont\color{cGray}permission과 channel 관리 붕괴}};
+  \draw[fill=cSoftLeaf, draw=cLeaf, line width=0.7pt, rounded corners=2.4mm] (4,-13) rectangle (66,13);
+  \node at (35,9) {{\bfseries\fontsize{5.8}{7.6}\selectfont\color{cLeaf}고친 구조}};
+  \node[box=cGray, minimum width=15mm] at (16,1) {{\fontsize{4.8}{6.4}\selectfont nginx :443}};
+  \node[box=cLeaf, minimum width=21mm] at (48,1) {{\fontsize{4.8}{6.4}\selectfont coturn :3479}};
+  \draw[->, cLeaf, line width=0.7pt] (24,1) -- (37,1);
+  \node at (30.5,4.5) {{\fontsize{4.4}{6}\selectfont\color{cLeaf}PROXY protocol v2}};
+  \node at (35,-6) {{\fontsize{5.2}{7}\selectfont\color{cLeaf}tcp-proxy-port가 원래 client IP 복원}};
+  \node at (35,-10) {{\fontsize{5.2}{7}\selectfont\color{cGray}ICE 정상 연결}};
+\end{tikzpicture}\par}
+\vspace{5mm}
+\li{원인은 client IP.\ TURN은 client IP를 permission과 channel의 키로 사용.\ 127.0.0.1로 보이면 프로토콜이 깨짐}
+\end{eslide}
+
+% ======================================================================
+% 17 · 카펜터 OFF → ON
+% ======================================================================
+\begin{eslide}{Karpenter}{off then on}
+\kick{NODE POOL\ ·\ KARPENTER OFF\ $\rightarrow$\ ON}\par\vspace{2.4mm}
+\hTwo{OCI 카펜터 도입기}
+\vspace{7mm}
+{\centering
+\begin{tikzpicture}[x=1mm,y=1mm]
+  % 줄기
+  \draw[cAcc, line width=1.2pt] (-66,0) -- (-16,0);
+  \draw[cLeaf, line width=1.2pt] (-16,0) -- (2,0);
+  \fill[cAcc] (-64,0) circle (1.5);
+  \fill[cAcc] (-40,0) circle (1.5);
+  \fill[cLeaf] (-16,0) circle (1.5);
+
+  \node[anchor=west, font=\PullFont\fontsize{5.8}{7.6}\selectfont, text=cAcc] at (-66,5.5) {4월 27일};
+  \node[anchor=west, align=left, font=\fontsize{5.2}{7.2}\selectfont, text=cGray] at (-66,-7) {Karpenter 제거\\consolidate 한 번에\\진행 중 통화 종료};
+
+  \node[anchor=west, font=\PullFont\fontsize{5.8}{7.6}\selectfont, text=cAcc] at (-42,5.5) {5월\ –\ 7월};
+  \node[anchor=west, align=left, font=\fontsize{5.2}{7.2}\selectfont, text=cGray] at (-42,-7) {고정 node pool 운영\\shape 하나에 고정\\용량 마르면 증설 정지};
+
+  \node[anchor=west, font=\PullFont\fontsize{5.8}{7.6}\selectfont, text=cLeaf] at (-18,10.5) {7월 28일};
+  \node[anchor=west, align=left, font=\PullFont\fontsize{5.8}{7.6}\selectfont, text=cLeaf] at (-18,5.5) {공식 Karpenter 재도입};
+
+  % 크레센도
+  \draw[->, cLeaf, line width=0.6pt] (2,0) -- (11,15.5);
+  \draw[->, cLeaf, line width=0.6pt] (2,0) -- (11,5.5);
+  \draw[->, cLeaf, line width=0.6pt] (2,0) -- (11,-5.5);
+  \draw[->, cLeaf, line width=0.6pt] (2,0) -- (11,-15.5);
+  \node[box=cLeaf, anchor=west, minimum width=51mm] at (12,15.5) {{\fontsize{5}{6.6}\selectfont shape 후보를 리스트로.\ E5 없으면 E4}};
+  \node[box=cLeaf, anchor=west, minimum width=51mm] at (12,5.5) {{\fontsize{5}{6.6}\selectfont spot 우선,\ 없으면 on-demand 폴백}};
+  \node[box=cLeaf, anchor=west, minimum width=51mm] at (12,-5.5) {{\fontsize{5}{6.6}\selectfont 워크로드별 pool을 terraform으로}};
+  \node[box=cLeaf, anchor=west, minimum width=51mm] at (12,-15.5) {{\fontsize{5}{6.6}\selectfont batch pool은 큐가 비면 0대}};
+\end{tikzpicture}\par}
+\vspace{7mm}
+\li{회수 기능은 잠근 채로 사용.\ consolidation은 빈 노드만,\ expireAfter Never,\ drift 자동 교체 금지,\ terminationGracePeriod 5일}
+\li{5일은 강제 종료 상한.\ 없으면 노드 삭제가 무한 대기,\ 짧으면 그 노드 참가자 전원 종료}
+\end{eslide}
+
+% ======================================================================
+% 18 · 배치 잡 격리
+% ======================================================================
+\begin{eslide}{Batch}{recording is a batch job}
+\kick{BATCH JOB\ ·\ EGRESS ISOLATION}\par\vspace{2.4mm}
+\hTwo{실시간 서빙과 batch job은 별도 node pool}
+\vspace{2.4mm}
+\lead{egress는 방에 참가자로 입장해 화면 합성과 인코딩 수행.\ CPU 점유가 크고 최대 1시간 지속.}
+\vspace{5mm}
+{\centering
+\begin{tikzpicture}[x=1mm,y=1mm]
+  \draw[fill=cSoftAcc, draw=cAcc!50, line width=0.6pt, rounded corners=2.6mm] (-66,-16) rectangle (-6,15);
+  \node at (-36,11) {{\bfseries\fontsize{6.2}{8}\selectfont\color{cAcc}livekit-server node pool}};
+  \node[anchor=west] at (-63,5) {{\fontsize{5.4}{7.2}\selectfont\color{cGray}public subnet\ ·\ 공인 IP 필요}};
+  \node[anchor=west] at (-63,0.5) {{\fontsize{5.4}{7.2}\selectfont\color{cGray}taint: livekit-server:NoSchedule}};
+  \node[anchor=west] at (-63,-4) {{\fontsize{5.4}{7.2}\selectfont\color{cGray}노드 회수는 통화 종료까지 대기}};
+  \node[anchor=west] at (-63,-9.5) {{\fontsize{5.4}{7.2}\selectfont\color{cAcc}latency 민감}};
+  \draw[fill=cSoftLeaf, draw=cLeaf, line width=0.6pt, rounded corners=2.6mm] (6,-16) rectangle (66,15);
+  \node at (36,11) {{\bfseries\fontsize{6.2}{8}\selectfont\color{cLeaf}livekit-egress node pool}};
+  \node[anchor=west] at (9,5) {{\fontsize{5.4}{7.2}\selectfont\color{cGray}private subnet\ ·\ 외부 inbound 없음}};
+  \node[anchor=west] at (9,0.5) {{\fontsize{5.4}{7.2}\selectfont\color{cGray}taint: livekit-egress:NoSchedule}};
+  \node[anchor=west] at (9,-4) {{\fontsize{5.4}{7.2}\selectfont\color{cGray}노드 회수는 녹화 종료까지 대기}};
+  \node[anchor=west] at (9,-9.5) {{\fontsize{5.4}{7.2}\selectfont\color{cLeaf}throughput 민감}};
+  \draw[<->, cGray, line width=0.5pt, dash pattern=on 1.6pt off 1.6pt] (-6,-1) -- (6,-1);
+  \node at (0,2.5) {{\fontsize{4.6}{6.2}\selectfont\color{cGray}WSS}};
+\end{tikzpicture}\par}
+\vspace{4mm}
+\li{egress는 방에 참가자로 입장.\ 이 트래픽은 VCN 내부라 인터넷 outbound 과금 대상 아님}
+\end{eslide}
+
+% ======================================================================
+% 19 · 녹화 방식 전환
+% ======================================================================
+\begin{eslide}{Recording}{composite to track}
+\kick{RECORDING\ ·\ ROOM COMPOSITE\ $\rightarrow$\ TRACK EGRESS}\par\vspace{2.4mm}
+\hTwo{합성을 실시간에서 떼어냄}
+\vspace{2.4mm}
+\lead{room composite는 방마다 Chrome이 세션 내내 상주하며 합성과 인코딩.\ track egress는 raw track만 기록하고 종료.}
+\vspace{5mm}
+{\centering
+\begin{tikzpicture}[x=1mm,y=1mm]
+  \draw[fill=cSoftAcc, draw=cAcc!50, line width=0.5pt, rounded corners=2.6mm] (-66,-16) rectangle (-14,15);
+  \node at (-40,11) {{\bfseries\fontsize{6.2}{8}\selectfont\color{cAcc}room composite}};
+  \node[anchor=west] at (-63,5) {{\fontsize{5.4}{7.2}\selectfont\color{cGray}Chrome 상주\ ·\ 실시간 합성과 인코딩}};
+  \node[anchor=west] at (-63,0) {{\fontsize{5.4}{7.2}\selectfont\color{cGray}\ttfamily room\_composite\_cpu\_cost\ \ 3.0}};
+  \node[anchor=west] at (-63,-5.5) {{\PullFont\fontsize{6.4}{8.4}\selectfont\color{cAcc}녹화 방 N개\ =\ 노드 N대}};
+  \node[anchor=west] at (-63,-11) {{\fontsize{5.4}{7.2}\selectfont\color{cGray}중간에 죽으면 녹화 유실}};
+  \node at (-7,0) {{\HeadFont\fontsize{11}{14}\selectfont\color{cFaint}$\Rightarrow$}};
+  \draw[fill=cSoftLeaf, draw=cLeaf, line width=0.7pt, rounded corners=2.6mm] (0,-16) rectangle (66,15);
+  \node at (33,11) {{\bfseries\fontsize{6.2}{8}\selectfont\color{cLeaf}track egress}};
+  \node[anchor=west] at (3,5) {{\fontsize{5.4}{7.2}\selectfont\color{cGray}Chrome 없음.\ raw track만 기록}};
+  \node[anchor=west] at (3,0) {{\fontsize{5.4}{7.2}\selectfont\color{cGray}\ttfamily track\_cpu\_cost\ \ 0.3\ \ ($\times\,1/10$)}};
+  \node[anchor=west] at (3,-5.5) {{\PullFont\fontsize{6.4}{8.4}\selectfont\color{cLeaf}노드 수가 방 수에서 분리}};
+  \node[anchor=west] at (3,-11) {{\fontsize{5.4}{7.2}\selectfont\color{cGray}합성은 큐 뒤 batch로 이동}};
+\end{tikzpicture}\par}
+\vspace{4mm}
+\li{기본값 track 1.0으로는 track 3개가 room composite 하나와 동일 비용.\ 그대로 두면 track 요청도 똑같이 거절.\ 실측 기준 0.3으로 재산정}
+\srcp{cpuCost\ ·\ roomComposite 3.0\ /\ trackComposite 2.0\ /\ track 0.3}
+\end{eslide}
+
+% ======================================================================
+% 21 · 합성 파이프라인
+% ======================================================================
+\begin{eslide}{Compose}{composition moves to a queue}
+\kick{COMPOSE\ ·\ QUEUE\ +\ SPOT CRONJOB}\par\vspace{2.4mm}
+\hTwo{합성은 큐 뒤 batch로}
+\vspace{5mm}
+{\centering
+\begin{tikzpicture}[x=1mm,y=1mm]
+  \node[box=cGray, minimum width=20mm] (sfu) at (-56,10) {{\fontsize{5}{6.6}\selectfont SFU}};
+  \node[box=cInk, minimum width=24mm] (app) at (-24,10) {{\fontsize{5}{6.6}\selectfont app server}};
+  \node[box=cAcc, minimum width=28mm] (eg) at (14,10) {{\fontsize{5}{6.6}\selectfont egress pod}};
+  \node at (14,3.5) {{\fontsize{4.6}{6.2}\selectfont\color{cGray}audio\ /\ screen\ /\ camera raw}};
+  \draw[->, cGray, line width=0.6pt] (sfu) -- (app);
+  \node[fill=white, inner sep=0.4mm] at (-40,12.6) {{\fontsize{4.4}{6}\selectfont\color{cGray}webhook}};
+  \draw[->, cGray, line width=0.6pt] (app) -- (eg);
+  \node[fill=white, inner sep=0.4mm] at (-5,12.6) {{\fontsize{4.4}{6}\selectfont\color{cGray}StartTrackEgress}};
+
+  \node[box=cSky, minimum width=30mm] (q) at (48,10) {{\fontsize{5}{6.6}\selectfont OCI Queue}};
+  \draw[->, cSky, line width=0.6pt] (eg) -- (q);
+  \node[fill=white, inner sep=0.4mm] at (31,12.6) {{\fontsize{4.4}{6}\selectfont\color{cSky}egress\_ended}};
+
+  \node[card=cLeaf, minimum width=64mm, minimum height=17mm] (cp) at (16,-14) {};
+  \node at (16,-8) {{\PullFont\fontsize{6.2}{8.2}\selectfont\color{cLeaf}egress composer\ ·\ CronJob}};
+  \node at (16,-13.5) {{\fontsize{5}{6.6}\selectfont\color{cGray}ffmpeg 합성 후 mp4 업로드\ ·\ 1920$\times$1080 30fps}};
+  \node at (16,-18.5) {{\fontsize{5}{6.6}\selectfont\color{cGray}spot node pool\ ·\ 큐가 비면 종료,\ 노드 회수}};
+  \draw[->, cLeaf, line width=0.7pt] (48,5.5) -- (48,-1) -- (42,-1) -- (42,-5.2);
+  \node[anchor=west, fill=white, inner sep=0.4mm] at (49.5,1) {{\fontsize{4.4}{6}\selectfont\color{cLeaf}GetMessages}};
+\end{tikzpicture}\par}
+\vspace{6mm}
+\li{at-least-once.\ 업로드 성공 후에만 메시지 삭제.\ SIGTERM에 in-flight 메시지 반납,\ 재시도는 큐가 담당}
+\li{같은 Karpenter,\ pool마다 다른 disruption 정책.\ 실시간은 통화 종료까지 대기,\ batch는 큐가 비면 1분 뒤 회수}
+\end{eslide}
+
+% ======================================================================
+% 21 · 재시작 가드
+% ======================================================================
+\begin{eslide}{Guard}{do not restart during a recording}
+\kick{OPS\ ·\ RESTART GUARD}\par\vspace{2.4mm}
+\hTwo{녹화 진행 중 재시작 금지}
+\vspace{2.4mm}
+\lead{1시간짜리 녹화 도중 배포가 나가면 해당 녹화 유실.\ 재시작 앞단에 guard 배치.}
+\vspace{5mm}
+{\centering
+\begin{tikzpicture}[x=1mm,y=1mm]
+  \node[box=cGray, minimum width=48mm] (g) at (-38,0) {{\fontsize{5.4}{7.2}\selectfont\ttfamily check-livekit-active-egress.sh}};
+  \draw[->, cLeaf, line width=0.7pt] (-14,0) -- (2,10);
+  \draw[->, cAmber, line width=0.7pt] (-14,0) -- (2,0);
+  \draw[->, cAcc, line width=0.7pt] (-14,0) -- (2,-10);
+  \node[anchor=west] at (4,10) {{\fontsize{5.4}{7.2}\selectfont\color{cLeaf}exit 0\ ·\ 진행 중 녹화 없음.\ 배포 진행}};
+  \node[anchor=west] at (4,0) {{\fontsize{5.4}{7.2}\selectfont\color{cAmber}exit 1\ ·\ 확인 실패.\ 전면 중단}};
+  \node[anchor=west] at (4,-10) {{\fontsize{5.4}{7.2}\selectfont\color{cAcc}exit 2\ ·\ 녹화 중.\ 5분 후 재확인}};
+\end{tikzpicture}\par}
+\vspace{6mm}
+\li{ListEgress로 진행 중 job만 조회.\ 차단 시 출력은 egress id,\ room,\ status,\ started\_at.\ secret은 미출력}
+\li{rollout restart wrapper가 guard를 선행 실행}
+\end{eslide}
+
+% ======================================================================
+% 21 · Valkey
+% ======================================================================
+\begin{eslide}{State}{60 nodes, one cluster}
+\kick{STATE\ ·\ VALKEY 7.2}\par\vspace{2.4mm}
+\hTwo{방 상태는 Valkey 단일 지점}
+\vspace{2.4mm}
+\lead{livekit은 Redis로 room과 participant 상태 공유.\ 여러 대가 한 클러스터로 보이는 근거.}
+\vspace{5mm}
+\entry{0.30\textwidth}{OCI CACHE}{Valkey 7.2\ ·\ 3노드\ 16GB}{private subnet 배치,\ NSG는 6379만 개방.\ TLS 필수}\hfill
+\entry{0.30\textwidth}{WHY MANAGED}{직접 운영 대상 아님}{장애 시 서빙 전체 정지.\ 절감액보다 손실이 큰 자리}\hfill
+\entry{0.30\textwidth}{SIZING}{2GB에서\ 16GB로}{동시 방 증가에 따라 메모리 2회 증설}\par
+\vspace{7mm}
+\end{eslide}
+
+% ======================================================================
+% 22 · 관측
+% ======================================================================
+\begin{eslide}{Observability}{what we watch}
+\kick{OBSERVABILITY\ ·\ STACK}\par\vspace{2.4mm}
+\hTwo{매니지드 이탈 시 대시보드도 함께 이탈}
+\vspace{2.4mm}
+\lead{LiveKit Cloud 콘솔이 제공하던 화면을 직접 구성.\ 이관 공수의 절반.}
+\vspace{6mm}
+\begin{minipage}[t]{0.23\textwidth}\raggedright
+  {\PullFont\fontsize{7.4}{9.6}\selectfont\color{cInk}Prometheus\par}\vspace{1.4mm}
+  {\fontsize{6}{9}\selectfont\color{cGray}livekit-server :6789,\ egress :9090,\ coturn :9641.\ 15초 간격 수집 후 원격 저장소로 remote write.\par}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.23\textwidth}\raggedright
+  {\PullFont\fontsize{7.4}{9.6}\selectfont\color{cInk}OTel Collector\par}\vspace{1.4mm}
+  {\fontsize{6}{9}\selectfont\color{cGray}DaemonSet으로 전 노드 trace와 로그 수집.\ OTLP로 전송.\par}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.23\textwidth}\raggedright
+  {\PullFont\fontsize{7.4}{9.6}\selectfont\color{cInk}ClickHouse\par}\vspace{1.4mm}
+  {\fontsize{6}{9}\selectfont\color{cGray}trace와 로그 저장소.\ room과 participant 단위 조회는 여기서.\par}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.23\textwidth}\raggedright
+  {\PullFont\fontsize{7.4}{9.6}\selectfont\color{cInk}Webhook\par}\vspace{1.4mm}
+  {\fontsize{6}{9}\selectfont\color{cGray}room과 participant 이벤트를 백엔드로.\ 제품 지표와 인프라 지표의 접점.\par}
+\end{minipage}\par
+\vspace{7mm}
+\li{TURN 분리 후 coturn 메트릭 별도 필요.\ 공식 RPM에 Prometheus 미포함,\ 도커 이미지로 운영}
+\end{eslide}
+
+% ======================================================================
+% 23 · 타임라인
+% ======================================================================
+\begin{eslide}{Timeline}{how long it took}
+\kick{TIMELINE\ ·\ 2026.3\ –\ 2026.8}\par\vspace{2.4mm}
+\hTwo{첫 커밋부터 지금까지}
+\vspace{9mm}
+{\centering
+\begin{tikzpicture}[x=1mm,y=1mm]
+  \draw[cLine, line width=1.2pt] (-64,0) -- (56,0);
+  \fill[cSky] (-64,0) circle (1.4);
+  \fill[cAmber] (-40,0) circle (1.4);
+  \fill[cLeaf] (-16,0) circle (1.4);
+  \fill[cLeaf] (8,0) circle (1.4);
+  \fill[cAmber] (32,0) circle (1.4);
+  \fill[cSky] (56,0) circle (1.4);
+  \node[anchor=west, font=\PullFont\fontsize{5.8}{7.6}\selectfont, text=cSky] at (-66,8) {3월 18일};
+  \node[anchor=west, align=left, font=\fontsize{5.2}{7.4}\selectfont, text=cGray] at (-66,-8) {OKE 클러스터와\\livekit 첫 배포};
+  \node[anchor=west, font=\PullFont\fontsize{5.8}{7.6}\selectfont, text=cAmber] at (-42,8) {4월 27일};
+  \node[anchor=west, align=left, font=\fontsize{5.2}{7.4}\selectfont, text=cGray] at (-42,-8) {구조 개편\\Karpenter 제거\\TURN 독립};
+  \node[anchor=west, font=\PullFont\fontsize{5.8}{7.6}\selectfont, text=cLeaf] at (-18,8) {5월 11일};
+  \node[anchor=west, align=left, font=\fontsize{5.2}{7.4}\selectfont, text=cGray] at (-18,-8) {live 전환};
+  \node[anchor=west, font=\PullFont\fontsize{5.8}{7.6}\selectfont, text=cLeaf] at (6,8) {5월 26일};
+  \node[anchor=west, align=left, font=\fontsize{5.2}{7.4}\selectfont, text=cGray] at (6,-8) {해외 리전\\단일 서버 모듈};
+  \node[anchor=west, font=\PullFont\fontsize{5.8}{7.6}\selectfont, text=cAmber] at (28,8) {7월 28일};
+  \node[anchor=west, align=left, font=\fontsize{5.2}{7.4}\selectfont, text=cGray] at (28,-8) {스택 재구축\\Karpenter 재도입};
+  \node[anchor=east, font=\PullFont\fontsize{5.8}{7.6}\selectfont, text=cSky] at (58,8) {8월 11일};
+  \node[anchor=east, align=right, font=\fontsize{5.2}{7.4}\selectfont, text=cGray] at (58,-8) {spot pool\\shape 폴백};
+\end{tikzpicture}\par}
+\vspace{11mm}
+\li{live 전환까지 두 달.\ 그 뒤로도 계속 바뀌는 중}
+\li{Karpenter는 4월에 껐다가 7월에 다시.\ dev 한 달로는 판단이 안 서는 것들이 있었음}
+\end{eslide}
+
+% ======================================================================
+% 24 · 글로벌 확장
+% ======================================================================
+\begin{eslide}{Global}{one module per region}
+\kick{GLOBAL\ ·\ PER-REGION MODULE}\par\vspace{2.4mm}
+\hTwo{해외 리전은 단일 인스턴스로 시작}
+\vspace{2.4mm}
+\lead{서울은 OKE 클러스터.\ 트래픽이 적은 리전은 livekit과 egress를 한 인스턴스에 도커로.}
+\vspace{5mm}
+{\centering
+\begin{tikzpicture}[x=1mm,y=1mm]
+  \node[card=cSky, minimum width=54mm, minimum height=24mm] at (-34,0) {};
+  \node at (-34,8) {{\PullFont\fontsize{6.6}{8.6}\selectfont\color{cSky}리전당 인스턴스 1대}};
+  \node at (-34,2.5) {{\fontsize{5.4}{7.2}\selectfont\color{cGray}VCN\ ·\ IGW\ ·\ NSG\ ·\ 예약 공인 IP}};
+  \node at (-34,-2.5) {{\fontsize{5.4}{7.2}\selectfont\color{cGray}Caddy가 인증서 발급과 WSS/TURN 수신}};
+  \node at (-34,-7.5) {{\fontsize{5.4}{7.2}\selectfont\color{cGray}livekit + egress + node\_exporter 도커 구동}};
+  \node[card=cLeaf, minimum width=52mm, minimum height=24mm] at (34,0) {};
+  \node at (34,8) {{\PullFont\fontsize{6.6}{8.6}\selectfont\color{cLeaf}리전마다 10\,TB가 다시 무료}};
+  \node at (34,1.5) {{\fontsize{5.4}{7.2}\selectfont\color{cGray}근접 리전 수용으로 latency 감소}};
+  \node at (34,-3.5) {{\fontsize{5.4}{7.2}\selectfont\color{cGray}무료 구간이 리전 수만큼 증가}};
+\end{tikzpicture}\par}
+\vspace{5mm}
+\li{동일 테라폼 모듈,\ 변수만 교체.\ 사용자 증가 시 해당 리전만 클러스터로 승격}
+\end{eslide}
+
+% ======================================================================
+% 25 · 정리
+% ======================================================================
+\begin{eslide}{Wrap}{summary}
+\kick{WRAP UP}\par\vspace{2.6mm}
+\hTwo{정리}
+\vspace{6mm}
+\entry{0.30\textwidth}{01}{인보이스 분해가 먼저}{줄일 대상이 컴퓨트인지 트래픽인지.\ ZEP은 63\%가 트래픽,\ 여기서 후보가 좁혀짐}\hfill
+\entry{0.30\textwidth}{02}{bandwidth 선택 가능 여부}{OCPU 하나당 1\,Gbps,\ 리전당 10\,TB 무료.\ 묶음으로 딸려 오는 bandwidth는 안 쓰는 코어 값}\hfill
+\entry{0.30\textwidth}{03}{batch와 실시간 분리}{node pool,\ taint,\ grace period,\ 재시작 guard.\ 여기까지가 녹화 중 배포의 전제}\par
+\vspace{9mm}
+\lead{\$\,20,000\ \textrightarrow\ \$\,8,000\ ·\ 두 달}
+\end{eslide}
+
+% ======================================================================
+% 26 · 끝
+% ======================================================================
+\begin{dslide}
+\begin{minipage}{0.94\textwidth}\centering
+  {\color{cAcc}\rule{16mm}{1.2pt}\par}\vspace{6mm}
+  {\HeadFont\fontsize{26}{33}\selectfont\color{cInk}감사합니다\par}\vspace{6mm}
+  {\PullFont\fontsize{8.5}{11}\selectfont\color{cInk}이재규 (JQ Lee)\par}\vspace{1.4mm}
+  {\fontsize{7}{10.5}\selectfont\color{cGray}ZEP Tech Lead\ ·\ Ouroboros maintainer\ ·\ github.com/Q00\par}
+\end{minipage}
+\end{dslide}
+
+\end{document}

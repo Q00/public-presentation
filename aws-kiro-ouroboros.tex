@@ -1,0 +1,506 @@
+% ======================================================================
+%  루프가 Kiro를 만나면 · AWS Kiro와 함께하는 Ouroboros
+%  Kiro CLI 워크숍 · 30 min
+%  빌드: xelatex -interaction=nonstopmode aws-kiro-ouroboros.tex (2회)
+%  샘플: samsung-frugality-tokenomics.tex / inflearn-harness-agent-os.tex 매크로 그대로 사용
+% ======================================================================
+\documentclass[11pt,aspectratio=169]{beamer}
+
+% ---------- 폰트 ----------
+\usepackage{fontspec}
+\usepackage{xeCJK}
+\setmainfont{Pretendard}
+\setsansfont{Pretendard}
+\setmonofont{IBM Plex Mono}
+\setCJKmainfont{Pretendard}
+\setCJKsansfont{Pretendard}
+\setCJKmonofont{Apple SD Gothic Neo}
+% 한글 단어 중간 줄바꿈 금지 (keep-all) · 한-영 경계 얇은 글루 (줄끝 수축 금지)
+\xeCJKsetup{CJKspace=true, CJKecglue={\hskip 0.06em plus 0.03em}, CJKglue={\penalty10000\hskip0pt plus 0.08\baselineskip}}
+% em-dash·en-dash·큰따옴표를 CJK 구두점에서 제외 · 뒤따르는 실제 공백 보존
+\xeCJKDeclareCharClass{Default}{"00B7, "2013, "2014, "201C, "201D}
+
+% 표제용 산세리프 블랙 (Pretendard Black / ExtraBold)
+\newfontfamily\HeadLat{Pretendard Black}
+\newCJKfontfamily\HeadKor{Pretendard Black}
+\newfontfamily\PullLat{Pretendard ExtraBold}
+\newCJKfontfamily\PullKor{Pretendard ExtraBold}
+\newcommand{\HeadFont}{\HeadLat\HeadKor}
+\newcommand{\PullFont}{\PullLat\PullKor}
+
+% ---------- 팔레트 (화이트 + 네이비 + 코랄) ----------
+\definecolor{cPaper}{HTML}{FFFFFF}
+\definecolor{cInk}{HTML}{121212}
+\definecolor{cGray}{HTML}{474747}
+\definecolor{cFaint}{HTML}{9C9C9C}
+\definecolor{cLine}{HTML}{E5E5E5}
+\definecolor{cAcc}{HTML}{E0492E}
+\definecolor{cDark}{HTML}{1C1E21}
+\definecolor{cGreen}{HTML}{14237A}
+\definecolor{cMint}{HTML}{C2D1F7}
+
+% ---------- beamer 기본 ----------
+\usepackage{tikz}
+\usepackage{graphicx}
+\usepackage{array}
+\usepackage{tabularx}
+\usepackage{colortbl}
+\usepackage{booktabs}
+\setbeamertemplate{navigation symbols}{}
+\setbeamertemplate{footline}{}
+\setbeamertemplate{frametitle}{}
+\setbeamertemplate{itemize items}{\textcolor{cAcc}{--}}
+\setbeamercolor{background canvas}{bg=cPaper}
+\setbeamercolor{normal text}{fg=cInk}
+\setbeamersize{text margin left=10.5mm, text margin right=10.5mm}
+\linespread{1.0}
+
+% ---------- 타이포 매크로 ----------
+\newenvironment{eslide}[2]{%
+  \begin{frame}[t,environment=eslide]%
+  \fontsize{6.5}{8.5}\selectfont
+  \vspace*{2.5mm}
+  \minipage[c][200pt][c]{\textwidth}
+  \fontsize{6.5}{8.5}\selectfont
+}{%
+  \endminipage
+  \end{frame}%
+}
+\newenvironment{gslide}{%
+  \setbeamercolor{background canvas}{bg=cGreen}%
+  \begin{frame}[c,environment=gslide]%
+}{%
+  \end{frame}%
+}
+\newcommand{\divslide}[3]{%
+  \begin{minipage}{0.94\textwidth}
+    {\PullFont\fontsize{10}{12}\selectfont\color{cMint}#1\par}\vspace{5mm}
+    {\HeadFont\fontsize{25}{32}\selectfont\color{white}\raggedright#2\par}\vspace{5.5mm}
+    {\fontsize{8.5}{13.5}\selectfont\color{cMint}\raggedright#3\par}
+  \end{minipage}}
+
+\newcommand{\kick}[1]{{\bfseries\fontsize{7}{9}\selectfont\color{cAcc}#1}}
+\newcommand{\kickn}[1]{{\bfseries\fontsize{7}{9}\selectfont\color{cGray}#1}}
+\newcommand{\hOne}[1]{{\HeadFont\fontsize{38}{44}\selectfont\color{cInk}\raggedright#1\par}}
+\newcommand{\hTwo}[1]{{\HeadFont\fontsize{16.5}{21}\selectfont\color{cInk}\raggedright#1\par}}
+\newcommand{\pull}[1]{{\HeadFont\fontsize{15}{19.5}\selectfont\color{cInk}\raggedright#1\par}}
+\newcommand{\eacc}[1]{\textcolor{cAcc}{#1}}
+\newcommand{\lead}[1]{{\fontsize{8}{12.4}\selectfont\color{cGray}\raggedright#1\par}}
+\newcommand{\notep}[1]{{\fontsize{6.4}{9.2}\selectfont\color{cGray}\raggedright{\color{cAcc}$\rightarrow$\ }#1\par}}
+\newcommand{\srcp}[1]{{\fontsize{5.4}{7.4}\selectfont\color{cFaint}\raggedright#1\par}}
+\newcommand{\accmark}{{\color{cAcc}\rule{14mm}{0.8pt}}\par\vspace{4mm}}
+
+\newcommand{\entry}[4]{%
+  \begin{minipage}[t]{#1}\raggedright
+    {\color{cInk}\rule{\linewidth}{0.55pt}\par}\vspace{1.7mm}
+    {\bfseries\fontsize{5.4}{7}\selectfont\color{cAcc}#2\par}\vspace{1.6mm}
+    {\PullFont\fontsize{8.6}{10.8}\selectfont\color{cInk}#3\par}\vspace{1.4mm}
+    {\fontsize{6.3}{9.3}\selectfont\color{cGray}#4\par}
+  \end{minipage}}
+
+\newcommand{\li}[1]{{\fontsize{7}{11.2}\selectfont\color{cGray}\raggedright\hangindent=4.2mm\hangafter=1{\color{cAcc}\rule[0.28em]{2.6mm}{0.5pt}}\hspace{1.6mm}#1\par}}
+
+\newcommand{\thd}[1]{{\bfseries\fontsize{4.8}{6}\selectfont\color{cFaint}\MakeUppercase{#1}}}
+\newcommand{\tk}[1]{{\bfseries\fontsize{6.3}{8.6}\selectfont\color{cInk}#1}}
+\newcommand{\td}[1]{{\fontsize{6.1}{8.4}\selectfont\color{cGray}#1\par}}
+\newcommand{\tj}[1]{{\fontsize{6.1}{8.4}\selectfont\color{cInk}#1\par}}
+
+\newcommand{\agrow}[4]{%
+  \begin{minipage}[t]{0.09\textwidth}
+    {\HeadFont\fontsize{11.5}{13}\selectfont\color{cAcc}#1\par}
+  \end{minipage}%
+  \begin{minipage}[t]{0.9\textwidth}\raggedright
+    {\PullFont\fontsize{8.6}{10.6}\selectfont\color{cInk}#3\par}\vspace{0.6mm}
+    {\fontsize{6.5}{9}\selectfont\color{cGray}#4\par}
+  \end{minipage}\par\vspace{0.5mm}
+  {\color{cLine}\rule{\textwidth}{0.3pt}\par}\vspace{0.55mm}}
+
+\newcommand{\statx}[2]{%
+  \begin{minipage}[t]{0.19\textwidth}\raggedright
+    {\HeadFont\fontsize{10.5}{12.5}\selectfont\color{cInk}#1\par}\vspace{1.2mm}
+    {\bfseries\fontsize{4.6}{6}\selectfont\color{cFaint}\MakeUppercase{#2}\par}
+  \end{minipage}}
+
+\graphicspath{{./assets/}}
+\setlength{\fboxsep}{2.2mm}
+\setlength{\fboxrule}{0.3pt}
+
+\begin{document}
+
+% ======================================================================
+% 01 · 표지
+% ======================================================================
+\begin{gslide}
+\begin{minipage}{0.94\textwidth}
+  {\PullFont\fontsize{9}{11}\selectfont\color{cMint}KIRO CLI WORKSHOP\ ·\ OUROBOROS}\par\vspace{4mm}
+  {\HeadFont\fontsize{36}{43}\selectfont\color{white}루프가\\Kiro를 만나면\par}
+  \vspace{4.5mm}
+  {\fontsize{9}{14}\selectfont\color{cMint}AWS\ Kiro와 함께하는\ Ouroboros\ ·\ 철학,\ 통합,\ 그리고 한 바퀴\par}
+  \vspace{6mm}
+  {\PullFont\fontsize{8.5}{11}\selectfont\color{white}이재규 (JQ Lee)\par}\vspace{0.8mm}
+  {\fontsize{7}{10.5}\selectfont\color{cMint}\raggedright ZEP Tech Lead\ ·\ Ouroboros maintainer\\github.com/Q00/ouroboros\par}
+\end{minipage}
+\end{gslide}
+
+% ======================================================================
+% 01b · 자기소개
+% ======================================================================
+\begin{eslide}{Speaker}{who's speaking}
+\begin{minipage}[c]{0.34\textwidth}
+  {\centering \setlength{\fboxsep}{1mm}\fcolorbox{cLine}{white}{\includegraphics[width=\dimexpr\linewidth-2\fboxsep-2\fboxrule\relax]{jq.png}}\par}
+\end{minipage}\hfill
+\begin{minipage}[c]{0.6\textwidth}
+  \kick{SPEAKER\ ·\ 이재규\ (JQ LEE)}\par\vspace{2.6mm}
+  \hTwo{루프를 만들고,\ 무대에서도\\같은 루프를 이야기합니다}
+  \vspace{2.6mm}
+  \lead{ZEP에서\ Tech\ Lead로 일하며,\ Ouroboros라는 오픈소스 에이전트 하네스를 메인테인합니다.}
+  \vspace{2.8mm}
+  \li{\textbf{ZEP Tech Lead}.\ 프로덕트 엔지니어링과 에이전트 하네스를 함께 맡습니다.}
+  \li{\textbf{Ouroboros maintainer}.\ github.com/Q00/ouroboros\ ·\ 인터뷰부터 진화까지 잇는 실행 계약.}
+  \li{\textbf{KT\ ·\ 삼성 외부 강연}.\ 서울과기대\ Agentic\ AI\ 외래교수.}
+\end{minipage}
+\end{eslide}
+
+% ======================================================================
+% 02 · 목차
+% ======================================================================
+\begin{eslide}{Contents}{three chapters}
+\hTwo{목차}
+\vspace{0.6mm}
+{\color{cInk}\rule{\textwidth}{0.55pt}}\par\vspace{0.2mm}
+\agrow{01}{}{철학\ ·\ 루프는 반복이 아니라 정제}{Ouroboros가 왜 존재하는지,\ 루프가 어떻게 스스로 나아지는지,\ 그리고 얼마나 아껴 쓰는지.}
+\agrow{02}{}{통합\ ·\ Kiro는 어떻게 들어가 있나}{이슈 번호로 보는\ 5개월.\ 되는 것과 안 되는 것을 있는 그대로 보여줍니다.}
+\agrow{03}{}{만남\ ·\ 한 바퀴,\ 그리고 다음}{Kiro 위에서 루프가 실제로 도는 방식,\ 설치 두 줄,\ 그리고 원을 닫기 위한 제안.}
+\vspace{2mm}
+\notep{커뮤니티 오픈소스\ ·\ MIT\ ·\ AWS가 공식 지원·보증하는 서비스는 아닙니다.}
+\end{eslide}
+
+% ======================================================================
+% 03 · 1장 디바이더
+% ======================================================================
+\begin{gslide}
+\divslide{01 · THE PHILOSOPHY}{루프는 반복이 아니라,\\정제입니다}{자기 꼬리를 삼키는 뱀,\ 우로보로스.\\모든 실행은 평가를 남기고,\ 모든 평가는 다음 세대의 입력이 됩니다.}
+\end{gslide}
+
+% ======================================================================
+% 04 · 철학 1 · 입력에서 실패한다
+% ======================================================================
+\begin{eslide}{Ch1 · Input}{most AI coding fails at the input}
+\begin{minipage}[c]{0.42\textwidth}
+  {\centering \setlength{\fboxsep}{1mm}\fcolorbox{cLine}{white}{\includegraphics[width=\dimexpr\linewidth-2\fboxsep-2\fboxrule\relax]{ouroboros-dragon-philosophy.png}}\par}
+\end{minipage}\hfill
+\begin{minipage}[c]{0.54\textwidth}
+  \kick{WHY OUROBOROS EXISTS}\par\vspace{2.6mm}
+  \hTwo{AI 코딩은 출력이 아니라\\\eacc{입력}에서 실패합니다}
+  \vspace{2.8mm}
+  {\fontsize{6.6}{9.8}\selectfont\color{cGray}\raggedright 모호한 한 줄 요구를 그대로 실행하면,\ 모델이 좋아져도 결과는 복권입니다.\ 그래서 Ouroboros는 실행 전에 소크라테스식 인터뷰로 모호함을 깎습니다.\par}
+  \vspace{2.4mm}
+  {\fontsize{6.6}{9.8}\selectfont\color{cInk}\raggedright 모호도가\ 0.2\ 이하로 떨어져야 요구는\ \eacc{Seed}\hspace{0.15em},\ 불변의 명세가 되고,\ 그때부터 실행이 허락됩니다.\par}
+  \vspace{3mm}
+  \srcp{README\ ·\ "interview, crystallize, execute, evaluate, evolve"}
+\end{minipage}
+\end{eslide}
+
+% ======================================================================
+% 05 · 철학 2 · Agent OS 계약
+% ======================================================================
+\begin{eslide}{Ch1 · The contract}{agent os: seed, ledger, runtime}
+\kick{THE AGENT OS CONTRACT}\par\vspace{2.4mm}
+\hTwo{어떤 LLM이 실행해도,\ 계약은 하나}
+\vspace{2mm}
+\lead{OS가 시스템콜을 추상화하듯,\ Ouroboros는 에이전트의 모든 행동을\ 하나의 실행 계약으로 추상화합니다.}
+\vspace{3mm}
+\entry{0.3\textwidth}{SEED}{명세가 곧 계약}{인터뷰로 굳힌 목표와 인수 기준.\ 실행 중엔 아무도 못 바꿉니다.}\hfill
+\entry{0.3\textwidth}{LEDGER}{모든 행동이 장부에}{이벤트 소싱.\ 모든 실행은 기록되고,\ 재생되고,\ 감사됩니다.}\hfill
+\entry{0.3\textwidth}{RUNTIME}{실행자는 갈아 끼운다}{Claude·Codex·Gemini·\eacc{Kiro}\ 등\ 13개 런타임,\ 같은 워크플로.}\par
+\vspace{3.6mm}
+\notep{그래서\ Kiro는 "지원 목록의 한 줄"이 아니라,\ 이 계약을 실행하는 동등한 커널 백엔드입니다.}
+\srcp{README\ ·\ "a local-first runtime layer that turns non-deterministic agent work into a replayable, observable, policy-bound execution contract"}
+\end{eslide}
+
+% ======================================================================
+% 05a · 루프엔지니어링 · 루프는 반복이 아니라 정제
+% ======================================================================
+\begin{eslide}{Ch1 · Loop engineering}{loops as refinement, not repetition}
+\kick{LOOP ENGINEERING\ ·\ THE PHILOSOPHY}\par\vspace{2.4mm}
+\hTwo{루프 한 바퀴마다,\\조금씩 정제됩니다}
+\vspace{2.4mm}
+\lead{자기 꼬리를 삼키는 뱀 우로보로스는 연금술사들에게 갱신의 상징이었습니다.\ 진정으로 끝나는 것은 없고,\ 모든 것이 다음 시작의 양분이 됩니다.}
+\vspace{3mm}
+{\centering
+\begin{tikzpicture}[x=1mm,y=1mm]
+  \tikzset{lbox/.style={draw=cInk, line width=0.4pt, fill=white, align=center, inner sep=1.6mm, minimum width=18mm}}
+  \node[lbox] (run) at (0,0) {{\bfseries\fontsize{6.6}{8.2}\selectfont 실행}\\{\fontsize{5}{6.6}\selectfont\color{cGray}해 봅니다}};
+  \node[lbox] (tr) at (27,0) {{\bfseries\fontsize{6.6}{8.2}\selectfont 기록}\\{\fontsize{5}{6.6}\selectfont\color{cGray}판단·과정·결과}};
+  \node[lbox, draw=cAcc, line width=0.6pt] (ju) at (54,0) {{\bfseries\fontsize{6.6}{8.2}\selectfont\color{cAcc}채점}\\{\fontsize{5}{6.6}\selectfont\color{cGray}점수를 매김}};
+  \node[lbox] (ed) at (81,0) {{\bfseries\fontsize{6.6}{8.2}\selectfont 수정}\\{\fontsize{5}{6.6}\selectfont\color{cGray}지시를 고침}};
+  \node[lbox, draw=cAcc, line width=0.6pt] (ga) at (108,0) {{\bfseries\fontsize{6.6}{8.2}\selectfont\color{cAcc}채택}\\{\fontsize{5}{6.6}\selectfont\color{cGray}나아졌으면 받아들임}};
+  \draw[->, cGray, line width=0.5pt] (run) -- (tr);
+  \draw[->, cGray, line width=0.5pt] (tr) -- (ju);
+  \draw[->, cGray, line width=0.5pt] (ju) -- (ed);
+  \draw[->, cGray, line width=0.5pt] (ed) -- (ga);
+  \draw[->, cGray, line width=0.5pt] (ga.south) .. controls (108,-11) and (0,-11) .. (run.south);
+  \node at (54,-13) {{\fontsize{5}{6.6}\selectfont\color{cFaint}받아들여지면 다음 실행은 고친 지시로}};
+\end{tikzpicture}\par}
+\vspace{4mm}
+\li{모든 실행은 평가를 남기고,\ 모든 평가는 다음 세대의\ Seed를 키웁니다.\ 루프가 도는 이유는 깎기 위해서입니다.}
+\li{약한 모델도 이 루프를 몇 바퀴 돌면 괜찮아집니다.\ 비싼 모델을 먼저 부르는 대신,\ 지시를 스스로 다듬게 만듭니다.}
+\end{eslide}
+
+% ======================================================================
+% 05b · Frugality · 성과당 비용
+% ======================================================================
+\begin{eslide}{Ch1 · Frugality}{result per cost, not tokens saved}
+\kick{FRUGALITY\ ·\ HOW WE ACTUALLY BUDGET}\par\vspace{2.4mm}
+\hTwo{토큰을 아끼는 게 아니라,\\성과당 비용을 잽니다}
+\vspace{2.4mm}
+\lead{RpC\ = pass(0/1)\ ÷\ 쓴 토큰\ ×\ 1000.\ 토큰만 줄이면 성과가\ 0으로 몰립니다.\ 그래서 같은 성과를 얼마나 아껴 냈는지를 봅니다.}
+\vspace{3mm}
+\li{\textbf{승격은 한 단계씩만}.\ 작고 쉬운 작업은 저렴한 모델로 먼저 보내고,\ 실패해야만 한 단계 위로 올립니다.}
+\li{\textbf{근거를 잃으면 즉시\ FAIL}.\ 싼 모델로 내렸다가 근거 없는 답이 나오면 통과가 아닙니다.}
+\li{\textbf{기록이 라우터가 됩니다}.\ 작업마다 남는 모델·비용·통과 이력이 다음 실행의 라우팅 근거가 됩니다.\ Kiro도 예외 없이 같은 장부에 남습니다.}
+\vspace{3mm}
+\notep{"Token maxing is dead. Say hello to frugality."\ 그 원칙은 런타임이 바뀌어도 그대로입니다.}
+\end{eslide}
+
+% ======================================================================
+% 05b2 · 대시보드 예시 · AC마다 모델·토큰 기록
+% ======================================================================
+\begin{eslide}{Ch1 · Records}{provider · model · tokens per AC, on screen}
+\kick{RECORDS\ ·\ OUROBOROS DASHBOARD}\par\vspace{2mm}
+\hTwo{AC마다 남는 모델·토큰 기록}
+\vspace{1.8mm}
+\lead{AC(acceptance criteria)\ 하나가 끝날 때마다,\ 어떤 provider·모델로 몇 토큰을 써서 통과했는지 바로 기록됩니다.}
+\vspace{2mm}
+{\centering \setlength{\fboxsep}{1mm}\fcolorbox{cDark}{cDark}{\includegraphics[height=32mm]{ouroboros-tui-ac-tokens.png}}\par}
+\vspace{2mm}
+\li{오른쪽\ NODE\ DETAIL의\ Provider·Model·Tokens가\ RpC(성과당 비용)\ 계산의 재료입니다.}
+\li{같은 유형의\ AC가 또 나오면,\ 이 기록을 근거로 저렴한 모델부터 시도합니다.}
+\vspace{1.2mm}
+\notep{Kiro도 예외 없이 같은 장부 위에서 돕니다.}
+\end{eslide}
+
+% ======================================================================
+% 05c · 스마트 라우터 · 기록이 다음 실행의 지도가 된다
+% ======================================================================
+\begin{eslide}{Ch1 · Smart router}{records become the routing map}
+\kick{FRUGALITY\ ·\ RECORDS BECOME A ROUTER}\par\vspace{2.4mm}
+\hTwo{기록이 쌓이면,\\다음 모델 선택의 근거가 됩니다}
+\vspace{2.4mm}
+\lead{어떤 작업을 어떤 모델로 풀었는지 남긴 기록이,\ 다음 실행에서 모델을 고르는 근거가 됩니다.}
+\vspace{3mm}
+{\centering
+\begin{tikzpicture}[x=1mm,y=1mm]
+  \tikzset{sbox/.style={draw=cInk, line width=0.4pt, fill=white, align=left, inner sep=1.8mm}}
+  \node[sbox] (rec) at (0,0) {{\bfseries\fontsize{6.2}{7.8}\selectfont 실행 기록}\\{\fontsize{5.2}{7}\selectfont\color{cGray}어떤 모델로\ ·\ 얼마나 써서\ ·\ 통과했는지}};
+  \node[sbox, draw=cAcc, line width=0.6pt] (mem) at (50,0) {{\bfseries\fontsize{6.4}{8}\selectfont\color{cAcc}기록 조회}\\{\fontsize{5.2}{7}\selectfont\color{cGray}비슷한 작업의 이력을 찾음}};
+  \node[sbox] (lo) at (100,7) {{\bfseries\fontsize{6}{7.6}\selectfont 쉬운 작업}\ {\fontsize{5.2}{7}\selectfont\color{cGray}저렴한 모델부터}};
+  \node[sbox] (hi) at (100,-7) {{\bfseries\fontsize{6}{7.6}\selectfont 실패 이력 있는 작업}\ {\fontsize{5.2}{7}\selectfont\color{cGray}한 단계 위로}};
+  \draw[->, cGray, line width=0.5pt] (rec) -- (mem);
+  \draw[->, cGray, line width=0.5pt] (mem.east) -- (lo.west);
+  \draw[->, cGray, line width=0.5pt] (mem.east) -- (hi.west);
+\end{tikzpicture}\par}
+\vspace{3mm}
+\li{제일 비싼 모델을 기본값으로 켜 두지 않습니다.\ 비싼 모델은 실패한 다음에만 부릅니다.}
+\li{판단 근거는 감이 아니라 이력입니다.\ 같은 유형의 작업을 작은 모델이 통과시킨 기록이 있으면,\ 다음에도 거기서 시작합니다.}
+\vspace{2mm}
+\notep{쉽게 시작하고,\ 실패할 때만 한 단계 올립니다.}
+\end{eslide}
+
+% ======================================================================
+% 06 · 2장 디바이더
+% ======================================================================
+\begin{gslide}
+\divslide{02 · THE INTEGRATION}{Kiro는 어떻게\\들어가 있나}{추측이 아니라 실제로 확인합니다.\\이슈 번호,\ 되는 것과 안 되는 것.}
+\end{gslide}
+
+% ======================================================================
+% 07 · 타임라인 · 실제 이슈로 본 5개월
+% ======================================================================
+\begin{eslide}{Ch2 · The timeline}{a five-month conversation, in issue numbers}
+\kick{GITHUB.COM/Q00/OUROBOROS\ ·\ VERIFIED ISSUES}\par\vspace{2.6mm}
+\hTwo{Kiro 지원은 커뮤니티가 가져왔습니다}
+\vspace{3mm}
+\entry{0.225\textwidth}{\#98\ ·\ 2026-03-08}{OctopusGarden}{루프를 주고받기 시작한 첫 영감}\hfill
+\entry{0.225\textwidth}{\#303\ ·\ 2026-04-02}{Kiro 어댑터 착륙}{커뮤니티 기여자의 PR로\ LLM·러너 어댑터가 들어옴}\hfill
+\entry{0.225\textwidth}{\#606\ ·\ 2026-05-04}{런타임 백엔드 승격}{한 번의 반려를 거쳐,\ 하루 만에\ v0.34.0으로 릴리스}\hfill
+\entry{0.225\textwidth}{\#1916/\#1917\ ·\ 2026-08-07}{원이 닫히다}{run → eval → evolve를 한 번의\ ooo run으로 잇는\ RFC}\par
+\vspace{3.4mm}
+\notep{메인테이너가 넣은 게 아니라,\ Kiro를 쓰던 사용자가 어댑터를 써서 보냈습니다.\ 그게 이 프로젝트가 커지는 방식입니다.}
+\end{eslide}
+
+% ======================================================================
+% 08 · 어댑터 · 번역 계층
+% ======================================================================
+\begin{eslide}{Ch2 · The adapter}{a translation layer, not a wrapper}
+\kick{THE ADAPTER\ ·\ WHAT IT ACTUALLY DOES}\par\vspace{2.4mm}
+\hTwo{어댑터는 껍데기가 아니라\ \eacc{번역 계층}입니다}
+\vspace{2mm}
+\lead{Ouroboros가 하는 말을\ Kiro가 알아듣는 말로 옮깁니다.\ 모델 이름,\ 허용 범위,\ 화면에 찍히는 로그까지 전부 다시 씁니다.}
+\vspace{3mm}
+\li{\textbf{모델 이름을 맞춥니다}.\ Ouroboros가 부르는 이름과\ Kiro가 알아듣는 이름이 달라서,\ 어댑터가 중간에서 표기를 맞춰 줍니다.}
+\li{\textbf{허용 범위를 옮깁니다}.\ "무엇까지 허용할지"를\ Kiro가 이해하는 표현으로 바꿔서 넘깁니다.}
+\li{\textbf{화면을 정리합니다}.\ Kiro가 찍는 원시 로그에는 진행 표시나 색상 코드가 섞여 있는데,\ 어댑터가 읽을 수 있는 텍스트만 남깁니다.}
+\vspace{3mm}
+\notep{번역이 안 되는 부분은 숨기지 않고,\ 안 되는 채로 그대로 남깁니다.}
+\end{eslide}
+
+% ======================================================================
+% 09 · Capability 구조 · 경계 안과 밖
+% ======================================================================
+\begin{eslide}{Ch2 · The boundary}{what goes in, what stays outside}
+\kick{CAPABILITY\ ·\ WHAT GOES IN, WHAT STAYS OUTSIDE}\par\vspace{2.4mm}
+\hTwo{Kiro 안에 넣는 것과,\ 바깥에서 지키는 것}
+\vspace{2mm}
+\lead{Kiro 경계 안에는 도구와 작업 순서만 넘겨줍니다.\ 통과 여부는 항상 경계 바깥,\ Ouroboros가 정합니다.}
+\vspace{2.4mm}
+{\centering
+\begin{tikzpicture}[x=1mm,y=1mm]
+  \tikzset{obox/.style={draw=cInk, line width=0.4pt, fill=white, align=center, inner sep=1.4mm}}
+  \node[obox, draw=cAcc, line width=0.6pt, minimum width=26mm, minimum height=12mm] (orch) at (0,0) {{\bfseries\fontsize{6.2}{7.8}\selectfont\color{cAcc}OUROBOROS}\\{\fontsize{4.6}{6.2}\selectfont\color{cGray}orchestrator}};
+  \draw[draw=cGray, line width=0.5pt, dash pattern=on 2pt off 1.6pt, rounded corners=1mm] (44,-13) rectangle (116,13);
+  \node[anchor=north west] at (46,12) {{\bfseries\fontsize{4.4}{5.8}\selectfont\color{cGray}KIRO\ ·\ 경계 안}};
+  \node[obox, minimum width=32mm, minimum height=11mm] (agent) at (80,-1) {{\bfseries\fontsize{5.8}{7.4}\selectfont KIRO AGENT}\\{\fontsize{4.6}{6.2}\selectfont\color{cGray}도구·작업 순서대로 실행}};
+  \draw[->, cGray, line width=0.5pt] (orch.north east) .. controls (26,11) and (36,11) .. (44,8.5);
+  \node at (26,12.5) {{\fontsize{4.2}{5.6}\selectfont\color{cGray}도구·작업 순서 정의}};
+  \draw[->, cAcc, line width=0.5pt] (44,-8.5) .. controls (36,-11) and (26,-11) .. (orch.south east);
+  \node at (26,-12.5) {{\fontsize{4.2}{5.6}\selectfont\color{cAcc}trace를 보고 검증}};
+\end{tikzpicture}\par}
+\vspace{2.6mm}
+\li{\textbf{안으로 들어가는 것}.\ Ouroboros가 정의한 도구 목록과 작업 순서를\ Kiro\ 에이전트에게 넘겨,\ 그 안에서 실행하게 합니다.}
+\li{\textbf{바깥에 남는 것}.\ 어떤 판단을 했고 어떤 도구를 불렀는지 남긴 trace는 경계 밖으로 나와,\ Ouroboros가 인수 기준과 대조합니다.}
+\li{\textbf{안에서 스스로 보고한 결과를 그대로 믿지 않습니다}.\ 통과 여부는\ Kiro\ 안이 아니라,\ 바깥에서 trace를 본 Ouroboros가 정합니다.}
+\vspace{1.6mm}
+\notep{경계 밖에서 확인할 수 없는 일은,\ 할 수 있다고 선언하지 않습니다.}
+\end{eslide}
+
+% ======================================================================
+% 10 · 3장 디바이더
+% ======================================================================
+\begin{gslide}
+\divslide{03 · THE MEETING}{둘이 만나면,\\한 바퀴가 이렇게 돕니다}{인터뷰부터 진화까지.\\Kiro 세션 안에서,\ 그리고 터미널에서.}
+\end{gslide}
+
+% ======================================================================
+% 11 · 한 바퀴
+% ======================================================================
+\begin{eslide}{Ch3 · One revolution}{interview, seed, run, evaluate, evolve}
+\kick{ONE REVOLUTION\ ·\ INSIDE A KIRO SESSION}\par\vspace{2.2mm}
+\hTwo{한 줄 요구가,\ 검증된 코드가 되는 한 바퀴}
+\vspace{3mm}
+{\centering
+\begin{tikzpicture}[x=1mm,y=1mm]
+  \tikzset{obox/.style={draw=cInk, line width=0.4pt, fill=white, align=center, inner sep=1.3mm, minimum width=20mm}}
+  \node[obox] (i) at (0,0) {{\bfseries\fontsize{6.2}{8}\selectfont INTERVIEW}\\{\fontsize{4.8}{6.6}\selectfont\color{cGray}모호도 ≤ 0.2}};
+  \node[obox] (s) at (27,0) {{\bfseries\fontsize{6.2}{8}\selectfont SEED}\\{\fontsize{4.8}{6.6}\selectfont\color{cGray}불변 명세}};
+  \node[obox, draw=cAcc, line width=0.6pt] (b) at (54,0) {{\bfseries\fontsize{6.2}{8}\selectfont\color{cAcc}RUN}\\{\fontsize{4.8}{6.6}\selectfont\color{cGray}Kiro headless}};
+  \node[obox] (v) at (81,0) {{\bfseries\fontsize{6.2}{8}\selectfont EVALUATE}\\{\fontsize{4.8}{6.6}\selectfont\color{cGray}인수 기준과 대조}};
+  \node[obox] (e) at (108,0) {{\bfseries\fontsize{6.2}{8}\selectfont EVOLVE}\\{\fontsize{4.8}{6.6}\selectfont\color{cGray}다음 입력으로}};
+  \draw[->, cGray, line width=0.5pt] (i) -- (s);
+  \draw[->, cGray, line width=0.5pt] (s) -- (b);
+  \draw[->, cGray, line width=0.5pt] (b) -- (v);
+  \draw[->, cGray, line width=0.5pt] (v) -- (e);
+  \draw[->, cAcc, line width=0.5pt] (e.south) .. controls (108,-10) and (0,-10) .. (i.south);
+  \node at (54,-12) {{\fontsize{4.6}{6}\selectfont\color{cAcc}탈락 → 되돌아감.\ 조용한 통과,\ 없음.}};
+\end{tikzpicture}\par}
+\vspace{4mm}
+\li{Kiro 세션 안:\ \texttt{ooo interview}\ →\ \texttt{ooo seed}\ →\ \texttt{ooo run}.\ Claude Code·Codex에서 쓰던 명령 그대로입니다.}
+\li{Kiro는\ \textbf{채점 답안지를 받지 않습니다.}\ 검증 명령은 의도적으로 숨겨지고,\ 채점은 워커가 아니라\ orchestrator가 합니다.\ 실패를 스스로 보고해서 지울 수 없습니다.}
+\end{eslide}
+
+% ======================================================================
+% 11b · 라이브 칸반 · 큰 화면으로
+% ======================================================================
+\begin{eslide}{Ch3 · Live agents}{the kanban, full size}
+\kick{LIVE\ ·\ KIRO SESSIONS ON THE BOARD}\par\vspace{1.8mm}
+\hTwo{도는 동안,\ 화면은 이렇게 보입니다}
+\vspace{2mm}
+{\centering \setlength{\fboxsep}{1.2mm}\fcolorbox{cDark}{cDark}{\includegraphics[height=46mm]{ooo-live-kanban.png}}\par}
+\vspace{1.6mm}
+\srcp{실제 실행 화면\ ·\ TO DO\ ·\ IN PROGRESS\ ·\ DONE}
+\end{eslide}
+
+% ======================================================================
+% 12 · 조합의 산출물 · 한 바퀴가 끝나면 손에 남는 것
+% ======================================================================
+\begin{eslide}{Ch3 · The output}{what the combination actually produces}
+\kick{KIRO × OUROBOROS\ ·\ WHAT COMES OUT}\par\vspace{2.4mm}
+\hTwo{한 바퀴가 끝나면,\\손에 남는 건 네 가지입니다}
+\vspace{3mm}
+\li{\textbf{인수 기준을 통과한 코드}.\ Kiro가 구현하고,\ orchestrator가 채점을 마친 것만 통과합니다.}
+\li{\textbf{seed\_\textless id\textgreater.yaml}.\ 불변 명세.\ 같은 시드를\ Claude·Codex에서 다시 돌려도\ \eacc{같은 계약}으로 실행됩니다.\ Kiro에 잠기지 않습니다.}
+\li{\textbf{이벤트 장부}.\ Kiro의 모든 행동이\ \texttt{\textasciitilde/.ouroboros/ouroboros.db}에 남아 재생·감사가 됩니다.}
+\li{\textbf{AC 트리와 칸반}.\ 어느 기준이 통과했고 어디서 탈락했는지,\ 도는 동안 실시간으로 보입니다.}
+\vspace{2.6mm}
+\notep{이 관측 화면들은\ Kiro를 모릅니다.\ 장부만 읽습니다.\ 그래서 런타임을 바꿔도 화면은 그대로입니다.}
+\end{eslide}
+
+% ======================================================================
+% 12b · 시드 명세 · 큰 화면으로
+% ======================================================================
+\begin{eslide}{Ch3 · Seed spec}{the immutable contract, full size}
+\kick{SEED\ ·\ THE IMMUTABLE SPEC}\par\vspace{2mm}
+\hTwo{시드 하나가,\ 이렇게 고정됩니다}
+\vspace{2mm}
+{\centering \setlength{\fboxsep}{1.2mm}\fcolorbox{cLine}{white}{\includegraphics[height=48mm]{ooo-seed-spec.png}}\par}
+\vspace{1.6mm}
+\srcp{실제\ seed\_\textless id\textgreater.yaml\ ·\ goal\ ·\ constraints\ ·\ acceptance\_criteria}
+\end{eslide}
+
+% ======================================================================
+% 12c · AC 트리 · 큰 화면으로
+% ======================================================================
+\begin{eslide}{Ch3 · AC tree}{pass or fail, per node, full size}
+\kick{AC TREE\ ·\ NODE-LEVEL DETAIL}\par\vspace{2mm}
+\hTwo{기준 하나마다,\ 통과 여부가 남습니다}
+\vspace{2mm}
+{\centering \setlength{\fboxsep}{1.2mm}\fcolorbox{cDark}{cDark}{\includegraphics[height=46mm]{ooo-tui-ac-tree.png}}\par}
+\vspace{1.6mm}
+\srcp{실제 실행 화면\ ·\ AC EXECUTION TREE\ ·\ NODE DETAIL}
+\end{eslide}
+
+% ======================================================================
+% 13 · 지금 시작하기
+% ======================================================================
+\begin{eslide}{Ch3 · Try it}{qr, homepage, star}
+\kick{OUROBOROS\ ·\ TRY IT YOURSELF}\par\vspace{2.4mm}
+\hTwo{지금,\ 여기서 시작할 수 있습니다}
+\vspace{5mm}
+{\centering
+\begin{minipage}[c]{0.36\textwidth}
+  {\centering \setlength{\fboxsep}{2.2mm}\fcolorbox{cLine}{white}{\includegraphics[width=32mm]{ouroboros-repo-qr.png}}\par}
+\end{minipage}\hfill
+\begin{minipage}[c]{0.5\textwidth}\raggedright
+  {\PullFont\fontsize{11}{14}\selectfont\color{cInk}ouroboros.page\par}\vspace{1.6mm}
+  {\fontsize{7.5}{11}\selectfont\color{cGray}github.com/Q00/ouroboros\ ·\ MIT LICENSE\par}
+  \vspace{5mm}
+  {\bfseries\fontsize{8.5}{12}\selectfont\color{cAcc}생태계 활성화를 위해 스타를 눌러주세요\par}
+\end{minipage}\par}
+\end{eslide}
+
+% ======================================================================
+% 15 · 클로징
+% ======================================================================
+\begin{eslide}{Colophon · Takeaway}{Thank you}
+\begin{minipage}[c]{0.48\textwidth}
+  \accmark
+  \kickn{TAKEAWAY}\par\vspace{3.2mm}
+  \hTwo{루프는 끝나지 않습니다.\\오늘,\ 무대 하나가\\더 늘었을 뿐입니다}
+  \vspace{3.2mm}
+  {\ttfamily\fontsize{5.4}{8.2}\selectfont\color{cInk}\$ pipx install 'ouroboros-ai[mcp]'\\\$ ouroboros setup -{}-runtime kiro\par}
+\end{minipage}\hfill
+\begin{minipage}[c]{0.44\textwidth}
+  \setlength{\fboxsep}{2.6mm}%
+  \fcolorbox{cInk}{white}{%
+  \begin{minipage}{0.85\linewidth}\centering
+    \vspace{2.5mm}
+    \setlength{\fboxsep}{0.9mm}%
+    \fcolorbox{cLine}{white}{\includegraphics[width=24mm]{ouroboros-repo-qr.png}}\par\vspace{1.8mm}
+    {\ttfamily\fontsize{5.6}{7.4}\selectfont\color{cInk}\bfseries OUROBOROS\par}\vspace{0.8mm}
+    {\ttfamily\fontsize{4.4}{6.4}\selectfont\color{cGray}github.com/Q00/ouroboros\\MIT LICENSE\par}
+    \vspace{2mm}
+  \end{minipage}}
+\end{minipage}
+\end{eslide}
+
+\end{document}

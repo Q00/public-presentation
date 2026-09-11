@@ -1,0 +1,793 @@
+% ======================================================================
+%  우로보로스 Welcome · 초보지만 AI는 잘하고 싶어
+%  OOO WELCOME · 로컬호스트Web3 · 2026-08-23 (일) 15:00 · 약 20 min
+%  빌드: xelatex -interaction=nonstopmode ouroboros-welcome-localhost.tex (2회)
+%  샘플: aws-kiro-ouroboros.tex 매크로 기반 + 웰컴용 파스텔 변형
+% ======================================================================
+\documentclass[11pt,aspectratio=169]{beamer}
+
+% ---------- 폰트 ----------
+\usepackage{fontspec}
+\usepackage{xeCJK}
+\setmainfont{Pretendard}
+\setsansfont{Pretendard}
+\setmonofont{IBM Plex Mono}
+\setCJKmainfont{Pretendard}
+\setCJKsansfont{Pretendard}
+\setCJKmonofont{Apple SD Gothic Neo}
+\xeCJKsetup{CJKspace=true, CJKecglue={\hskip 0.06em plus 0.03em}, CJKglue={\penalty10000\hskip0pt plus 0.08\baselineskip}}
+\xeCJKDeclareCharClass{Default}{"00B7, "2013, "2014, "201C, "201D}
+
+\newfontfamily\HeadLat{Pretendard Black}
+\newCJKfontfamily\HeadKor{Pretendard Black}
+\newfontfamily\PullLat{Pretendard ExtraBold}
+\newCJKfontfamily\PullKor{Pretendard ExtraBold}
+\newcommand{\HeadFont}{\HeadLat\HeadKor}
+\newcommand{\PullFont}{\PullLat\PullKor}
+
+% ---------- 팔레트 (화이트 + 네이비 + 코랄 + 파스텔) ----------
+\definecolor{cPaper}{HTML}{FFFFFF}
+\definecolor{cInk}{HTML}{121212}
+\definecolor{cGray}{HTML}{474747}
+\definecolor{cFaint}{HTML}{9C9C9C}
+\definecolor{cLine}{HTML}{E5E5E5}
+\definecolor{cAcc}{HTML}{E0492E}
+\definecolor{cDark}{HTML}{1C1E21}
+\definecolor{cGreen}{HTML}{14237A}
+\definecolor{cMint}{HTML}{C2D1F7}
+% 웰컴용 파스텔
+\definecolor{cSky}{HTML}{5B8DEF}
+\definecolor{cSoftSky}{HTML}{EAF1FD}
+\definecolor{cSoftCoral}{HTML}{FDEDEA}
+\definecolor{cSoftSun}{HTML}{FFF4D6}
+\definecolor{cSoftLeaf}{HTML}{E8F6EC}
+\definecolor{cLeaf}{HTML}{2E9E5B}
+
+% ---------- beamer 기본 ----------
+\usepackage{tikz}
+\usetikzlibrary{calc}
+\usepackage{graphicx}
+\usepackage{array}
+\usepackage{tabularx}
+\usepackage{colortbl}
+\usepackage{booktabs}
+\setbeamertemplate{navigation symbols}{}
+\setbeamertemplate{footline}{}
+\setbeamertemplate{frametitle}{}
+\setbeamertemplate{itemize items}{\textcolor{cAcc}{--}}
+\setbeamercolor{background canvas}{bg=cPaper}
+\setbeamercolor{normal text}{fg=cInk}
+\setbeamersize{text margin left=10.5mm, text margin right=10.5mm}
+\linespread{1.0}
+
+% ---------- 타이포 매크로 ----------
+\newenvironment{eslide}[2]{%
+  \begin{frame}[t,environment=eslide]%
+  \fontsize{6.5}{8.5}\selectfont
+  \vspace*{2.5mm}
+  \minipage[c][200pt][c]{\textwidth}
+  \fontsize{6.5}{8.5}\selectfont
+}{%
+  \endminipage
+  \end{frame}%
+}
+\newenvironment{gslide}{%
+  \setbeamercolor{background canvas}{bg=cGreen}%
+  \begin{frame}[c,environment=gslide]%
+}{%
+  \end{frame}%
+}
+\newcommand{\divslide}[3]{%
+  \begin{minipage}{0.94\textwidth}
+    {\PullFont\fontsize{10}{12}\selectfont\color{cMint}#1\par}\vspace{5mm}
+    {\HeadFont\fontsize{25}{32}\selectfont\color{white}\raggedright#2\par}\vspace{5.5mm}
+    {\fontsize{8.5}{13.5}\selectfont\color{cMint}\raggedright#3\par}
+  \end{minipage}}
+
+\newcommand{\kick}[1]{{\bfseries\fontsize{7}{9}\selectfont\color{cAcc}#1}}
+\newcommand{\kickn}[1]{{\bfseries\fontsize{7}{9}\selectfont\color{cGray}#1}}
+\newcommand{\hTwo}[1]{{\HeadFont\fontsize{16.5}{21}\selectfont\color{cInk}\raggedright#1\par}}
+\newcommand{\eacc}[1]{\textcolor{cAcc}{#1}}
+\newcommand{\esky}[1]{\textcolor{cSky}{#1}}
+\newcommand{\lead}[1]{{\fontsize{8}{12.4}\selectfont\color{cGray}\raggedright#1\par}}
+\newcommand{\notep}[1]{{\fontsize{6.4}{9.2}\selectfont\color{cGray}\raggedright{\color{cAcc}$\rightarrow$\ }#1\par}}
+\newcommand{\srcp}[1]{{\fontsize{5.4}{7.4}\selectfont\color{cFaint}\raggedright#1\par}}
+\newcommand{\accmark}{{\color{cAcc}\rule{14mm}{0.8pt}}\par\vspace{4mm}}
+
+\newcommand{\entry}[4]{%
+  \begin{minipage}[t]{#1}\raggedright
+    {\color{cInk}\rule{\linewidth}{0.55pt}\par}\vspace{1.7mm}
+    {\bfseries\fontsize{5.4}{7}\selectfont\color{cAcc}#2\par}\vspace{1.6mm}
+    {\PullFont\fontsize{8.6}{10.8}\selectfont\color{cInk}#3\par}\vspace{1.4mm}
+    {\fontsize{6.3}{9.3}\selectfont\color{cGray}#4\par}
+  \end{minipage}}
+
+\newcommand{\li}[1]{{\fontsize{7}{11.2}\selectfont\color{cGray}\raggedright\hangindent=4.2mm\hangafter=1{\color{cAcc}\rule[0.28em]{2.6mm}{0.5pt}}\hspace{1.6mm}#1\par}}
+
+\newcommand{\agrow}[4]{%
+  \begin{minipage}[t]{0.09\textwidth}
+    {\HeadFont\fontsize{11.5}{13}\selectfont\color{cAcc}#1\par}
+  \end{minipage}%
+  \begin{minipage}[t]{0.9\textwidth}\raggedright
+    {\PullFont\fontsize{8.6}{10.6}\selectfont\color{cInk}#3\par}\vspace{0.6mm}
+    {\fontsize{6.5}{9}\selectfont\color{cGray}#4\par}
+  \end{minipage}\par\vspace{0.5mm}
+  {\color{cLine}\rule{\textwidth}{0.3pt}\par}\vspace{0.55mm}}
+
+% ---------- 귀여운 로봇 (tikz pic) ----------
+% 사용법: \def\roboC{cAcc}\pic at (x,y) {robo};  (색은 \roboC로 지정)
+\newcommand{\roboC}{cSky}
+% 파라미터(#1) 있는 스타일은 프레임 안에서 정의하면 깨지므로 여기서 정의
+\tikzset{
+  chip/.style={draw=#1, fill=white, line width=0.7pt, rounded corners=2.4mm, inner xsep=4mm, inner ysep=2.6mm},
+  card/.style={draw=#1, fill=white, line width=0.7pt, rounded corners=2.4mm, inner sep=0mm},
+  stage/.style={draw=#1, fill=white, line width=0.8pt, rounded corners=2.6mm, inner sep=0mm},
+  cyc/.style={draw=#1, fill=white, line width=0.7pt, rounded corners=1.8mm, inner xsep=2.4mm, inner ysep=1.6mm},
+  win/.style={draw=#1, fill=white, line width=0.6pt, rounded corners=1.8mm},
+}
+\tikzset{
+  robo/.pic={
+    \draw[fill=white, draw=\roboC, line width=0.7pt, rounded corners=1.6mm] (-4,-3.4) rectangle (4,3.4);
+    \draw[\roboC, line width=0.7pt] (0,3.4) -- (0,4.6);
+    \fill[\roboC] (0,5.1) circle (0.75);
+    \fill[\roboC] (-1.7,0.7) circle (0.62);
+    \fill[\roboC] (1.7,0.7) circle (0.62);
+    \draw[\roboC, line width=0.7pt] (-1.5,-1.1) .. controls (0,-2.2) .. (1.5,-1.1);
+  }
+}
+
+\graphicspath{{./assets/}}
+\setlength{\fboxsep}{2.2mm}
+\setlength{\fboxrule}{0.3pt}
+
+\begin{document}
+
+% ======================================================================
+% 01 · 표지
+% ======================================================================
+\begin{gslide}
+\begin{minipage}[c]{0.58\textwidth}
+  {\PullFont\fontsize{9}{11}\selectfont\color{cMint}OOO WELCOME\ ·\ 로컬호스트WEB3\ ·\ 2026.\,8.\,23}\par\vspace{4mm}
+  {\HeadFont\fontsize{30}{37}\selectfont\color{white}초보지만\\AI는 잘하고 싶어\par}
+  \vspace{4.5mm}
+  {\fontsize{8.5}{13.5}\selectfont\color{cMint}우로보로스\ Welcome\ ·\ 채팅 말고 에이전트,\\그리고 선을 긋는 법\par}
+  \vspace{6mm}
+  {\PullFont\fontsize{8.5}{11}\selectfont\color{white}이재규 (JQ Lee)\par}\vspace{0.8mm}
+  {\fontsize{7}{10.5}\selectfont\color{cMint}\raggedright ZEP Tech Lead\ ·\ Ouroboros maintainer\\github.com/Q00/ouroboros\par}
+  \begin{tikzpicture}[remember picture, overlay]
+    \node[anchor=south, xshift=-14mm, yshift=6mm] at (current page.south)
+      {\tikz{\draw[cMint, line width=1.1pt] (0,0) circle (5.5mm);
+             \fill[cMint] (5.5mm,0) circle (1mm);
+             \fill[cMint] ({5.5mm*cos(35)},{5.5mm*sin(35)}) circle (0.65mm);}};
+  \end{tikzpicture}
+\end{minipage}\hfill
+\begin{minipage}[c]{0.36\textwidth}
+  {\centering \setlength{\fboxsep}{1.2mm}\fcolorbox{cMint}{white}{\includegraphics[width=\dimexpr\linewidth-2\fboxsep-2\fboxrule\relax]{ooo-welcome-poster.png}}\par}
+\end{minipage}
+\end{gslide}
+
+% ======================================================================
+% 02 · 오늘 가져갈 세 가지
+% ======================================================================
+\begin{eslide}{Takeaway}{three things to bring home}
+\kick{THREE QUESTIONS}\par\vspace{2.6mm}
+\hTwo{왜 에이전트인가.\ 어떻게 다루나.\\우로보로스는 어떻게 풀었나.}
+\vspace{5mm}
+\begin{minipage}[t]{0.31\textwidth}\raggedright
+  {\HeadFont\fontsize{22}{26}\selectfont\color{cSky}1\par}\vspace{2mm}
+  {\PullFont\fontsize{9.5}{12.5}\selectfont\color{cInk}모델\ +\ 하네스\par}\vspace{1.6mm}
+  {\fontsize{6.8}{10}\selectfont\color{cGray}채팅은 답변을 주고,\ 에이전트는 일을 합니다.\par}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.31\textwidth}\raggedright
+  {\HeadFont\fontsize{22}{26}\selectfont\color{cAcc}2\par}\vspace{2mm}
+  {\PullFont\fontsize{9.5}{12.5}\selectfont\color{cInk}운동장과 계약\par}\vspace{1.6mm}
+  {\fontsize{6.8}{10}\selectfont\color{cGray}워크플로를 고정하지 않고 선을 긋습니다.\par}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.31\textwidth}\raggedright
+  {\HeadFont\fontsize{22}{26}\selectfont\color{cLeaf}3\par}\vspace{2mm}
+  {\PullFont\fontsize{9.5}{12.5}\selectfont\color{cInk}인터뷰\ ·\ 루프\ ·\ MCP\par}\vspace{1.6mm}
+  {\fontsize{6.8}{10}\selectfont\color{cGray}앞문과 뒷문을 닫고,\ 옆방에서 돌립니다.\par}
+\end{minipage}\par
+\vspace{6mm}
+\end{eslide}
+
+% ======================================================================
+% 03 · 코딩 에이전트들
+% ======================================================================
+\begin{eslide}{Agents}{so many coding agents}
+\kick{CODING AGENTS\ ·\ 요즘 이런 이름들}\par\vspace{2.6mm}
+\hTwo{요즘\ '코딩 에이전트'라고 부르는 것들}
+\vspace{7mm}
+{\centering
+\begin{tikzpicture}[x=1mm,y=1mm]
+  \node[chip=cSky]  at (0,0)   {{\PullFont\fontsize{9.5}{12}\selectfont\color{cInk}Claude Code}};
+  \node[chip=cAcc]  at (34,0)  {{\PullFont\fontsize{9.5}{12}\selectfont\color{cInk}Codex}};
+  \node[chip=cLeaf] at (60,0)  {{\PullFont\fontsize{9.5}{12}\selectfont\color{cInk}OpenCode}};
+  \node[chip=cGreen] at (88,0) {{\PullFont\fontsize{9.5}{12}\selectfont\color{cInk}Kiro}};
+  \node at (106,0) {{\HeadFont\fontsize{15}{18}\selectfont\color{cFaint}\,\dots\par}};
+\end{tikzpicture}\par}
+\vspace{7mm}
+\lead{지금 이 순간에도 새로운 게 나오고 있습니다.}
+\vspace{2mm}
+\end{eslide}
+
+% ======================================================================
+% 04 · 질문 한 줄
+% ======================================================================
+\begin{gslide}
+\begin{minipage}{0.94\textwidth}\centering
+  {\PullFont\fontsize{9}{11}\selectfont\color{cMint}처음 오시는 분들이 제일 먼저 하는 질문\par}\vspace{6mm}
+  {\HeadFont\fontsize{24}{31}\selectfont\color{white}"나 챗GPT 잘 쓰는데,\\저걸 왜 또 써야 돼?"\par}
+\end{minipage}
+\end{gslide}
+
+% ======================================================================
+% 05 · 모델 + 하네스
+% ======================================================================
+\begin{eslide}{Model + harness}{brain and harness}
+\kick{MODEL\ +\ HARNESS}\par\vspace{2.4mm}
+\hTwo{모델과 하네스가 같이 있어야 성능이 나옵니다}
+\vspace{2.4mm}
+\lead{모델은 두뇌입니다.\ GPT,\ 클로드,\ 제미나이.\ 그런데 두뇌만 있으면 말밖에 못 합니다.\ 하네스는 원래 말에게 씌우는 마구입니다.\ 같은 말이라도 어떤 마구를 채우느냐에 따라 짐수레를 끌기도 하고 경주를 하기도 합니다.}
+\vspace{4mm}
+{\centering
+\begin{tikzpicture}[x=1mm,y=1mm]
+  % 모델 카드
+  \node[card=cSky, minimum width=52mm, minimum height=30mm] (m) at (0,0) {};
+  \node at (0,9) {{\bfseries\fontsize{6.6}{8.4}\selectfont\color{cSky}모델\ ·\ 두뇌}};
+  \draw[cSky, line width=0.8pt] (0,0.5) circle (5.2);
+  \draw[cSky, line width=0.6pt] (-2.4,0.5) .. controls (-1.2,3.4) .. (0,0.5) .. controls (1.2,3.4) .. (2.4,0.5);
+  \node at (0,-9.5) {{\fontsize{5.6}{7.4}\selectfont\color{cGray}똑똑하지만,\ 말밖에 못 합니다}};
+  % 플러스
+  \node at (31,0) {{\HeadFont\fontsize{15}{18}\selectfont\color{cFaint}+}};
+  % 하네스 카드
+  \node[card=cAcc, minimum width=52mm, minimum height=30mm] (h) at (62,0) {};
+  \node at (62,9) {{\bfseries\fontsize{6.6}{8.4}\selectfont\color{cAcc}하네스\ ·\ 손과 발}};
+  \def\roboC{cAcc}\pic at (62,0.5) {robo};
+  \node at (62,-9.5) {{\fontsize{5.6}{7.4}\selectfont\color{cGray}파일을 읽고,\ 실행하고,\ 틀리면 고칩니다}};
+\end{tikzpicture}\par}
+\vspace{4mm}
+\li{채팅창의\ AI는 답변을 줍니다.\ 에이전트 안의\ AI는 일을 합니다.\ 차이는 이게 전부입니다.}
+\li{같은 모델이라도 어떤 하네스에 태우느냐에 따라 결과가 완전히 달라집니다.}
+\end{eslide}
+
+% ======================================================================
+% 06 · 운동장과 계약
+% ======================================================================
+\begin{eslide}{Playground}{the contract line}
+\kick{THE CONTRACT\ ·\ 운동장에 선을 긋기}\par\vspace{2.4mm}
+\hTwo{여기까진 네 마음대로.\ 이 선은 넘지 마.}
+\vspace{2.4mm}
+\lead{제 머릿속 그림은 운동장입니다.\ 운동장에 코딩 에이전트를 풀어놓고,\ 선을 긋습니다.\ 이 선이 제가 말하는 계약(contract)입니다.}
+\vspace{4mm}
+{\centering
+\begin{tikzpicture}[x=1mm,y=1mm]
+  % 바깥 (회색)
+  \fill[cLine!45] (-62,-19) rectangle (62,19);
+  \node at (-50,15) {{\fontsize{5.4}{7}\selectfont\color{cFaint}선 밖\ ·\ 권한 없음}};
+  % 운동장
+  \draw[fill=cSoftSky, draw=cSky, line width=1.1pt, dash pattern=on 3.2pt off 2.2pt, rounded corners=4mm] (-38,-15) rectangle (38,15);
+  \node at (0,11) {{\bfseries\fontsize{6.4}{8.2}\selectfont\color{cSky}운동장\ ·\ 여기 안에서는 마음껏}};
+  \def\roboC{cSky}\pic at (-14,-2) {robo};
+  % 뛰는 자취
+  \draw[cSky, line width=0.6pt, dash pattern=on 1.6pt off 1.6pt] (-7,-4) .. controls (2,4) and (10,-8) .. (20,0);
+  \fill[cSky] (20,0) circle (0.9);
+  \node at (14,-11) {{\fontsize{5.4}{7}\selectfont\color{cGray}읽고,\ 고치고,\ 실행하고}};
+\end{tikzpicture}\par}
+\vspace{4mm}
+\li{"이 권한까지는 줄게.\ 대신 이 선은 넘지 마."\ 앞으로 우리가 해야 할 일은 이 선을 잘 긋는 일입니다.}
+\end{eslide}
+
+% ======================================================================
+% 07 · 고정 vs 바운더리
+% ======================================================================
+\begin{eslide}{Boundary}{fix the workflow, or draw the line}
+\kick{OUR STANCE\ ·\ 고정이 아니라 바운더리}\par\vspace{2.4mm}
+\hTwo{워크플로를 고정하지 않습니다.\\바운더리를 만듭니다.}
+\vspace{3mm}
+{\centering
+\begin{tikzpicture}[x=1mm,y=1mm]
+  % 왼쪽 · 체인에 묶인 로봇
+  \draw[fill=cSoftCoral, draw=cAcc!55, line width=0.6pt, rounded corners=3mm] (-62,-17) rectangle (-4,17);
+  \node at (-33,13) {{\bfseries\fontsize{6.2}{8}\selectfont\color{cAcc}워크플로 고정}};
+  \tikzset{chainbox/.style={draw=cGray, fill=white, line width=0.5pt, rounded corners=1mm, inner sep=1.3mm}}
+  \node[chainbox] (s1) at (-52,3) {{\fontsize{5.6}{7.2}\selectfont 1번 해}};
+  \node[chainbox] (s2) at (-38,3) {{\fontsize{5.6}{7.2}\selectfont 2번 해}};
+  \node[chainbox] (s3) at (-24,3) {{\fontsize{5.6}{7.2}\selectfont 3번 해}};
+  \draw[-, cGray, line width=0.5pt] (s1) -- (s2); \draw[-, cGray, line width=0.5pt] (s2) -- (s3);
+  \def\roboC{cGray}\pic[scale=0.62] at (-13,3) {robo};
+  \draw[cGray, line width=0.55pt] (-19.5,2.2) -- (-16.8,1.6);
+  \node at (-33,-9) {{\fontsize{5.6}{7.6}\selectfont\color{cGray}모델이 좋아질수록,\ 이 사슬이 발목을 잡습니다}};
+  % 오른쪽 · 선 안에서 자유
+  \draw[fill=cSoftSky, draw=cSky, line width=1pt, dash pattern=on 3pt off 2pt, rounded corners=3mm] (4,-17) rectangle (62,17);
+  \node at (33,13) {{\bfseries\fontsize{6.2}{8}\selectfont\color{cSky}바운더리 안에서 발산}};
+  \def\roboC{cSky}\pic[scale=0.78] at (20,0) {robo};
+  \draw[cSky, line width=0.6pt, dash pattern=on 1.6pt off 1.6pt] (26,-2) .. controls (34,6) and (40,-8) .. (50,2);
+  \fill[cSky] (50,2) circle (0.9);
+  \node at (33,-11.5) {{\fontsize{5.6}{7.6}\selectfont\color{cGray}알아서 잘하게 두고,\ 선만 지킵니다\ \ {\bfseries\color{cLeaf}$\checkmark$}}};
+\end{tikzpicture}\par}
+\vspace{3.6mm}
+\li{"1번 해,\ 2번 해,\ 3번 해"로 못을 박으면,\ 모델보다 못한 계획을 우리가 강요하는 셈이 됩니다.}
+\li{우로보로스는 에이전트를 루프 안에 가두고,\ 그 안에서는 마음껏 발산하게 둡니다.\ 이게 오늘 "이걸 쓰셔야 합니다"라고 말하는 이유입니다.}
+\end{eslide}
+
+% ======================================================================
+% 08 · 문 두 개
+% ======================================================================
+\begin{eslide}{Two doors}{front door, back door}
+\kick{BOUNDARY\ =\ 문 두 개}\par\vspace{2.4mm}
+\hTwo{바운더리를 만들려면,\ 문을 두 개 닫아야 합니다}
+\vspace{5mm}
+{\centering
+\begin{tikzpicture}[x=1mm,y=1mm]
+  % 가운데 운동장 (축소판)
+  \draw[fill=cSoftSky, draw=cSky, line width=0.9pt, dash pattern=on 2.6pt off 2pt, rounded corners=3mm] (-20,-13) rectangle (20,13);
+  \def\roboC{cSky}\pic[scale=0.7] at (0,0) {robo};
+  % 앞문
+  \draw[fill=cSoftCoral, draw=cAcc, line width=0.9pt, rounded corners=1.8mm] (-52,-11) rectangle (-36,13);
+  \fill[cAcc] (-38.6,1) circle (1);
+  \node at (-44,-15.5) {{\bfseries\fontsize{6.2}{8}\selectfont\color{cAcc}앞문\ ·\ 소크라틱 인터뷰}};
+  \node at (-44,-20) {{\fontsize{5.6}{7.4}\selectfont\color{cGray}뭘 할지를 또렷하게}};
+  \draw[->, cGray, line width=0.6pt] (-35,1) -- (-22,1);
+  % 뒷문
+  \draw[fill=cSoftLeaf, draw=cLeaf, line width=0.9pt, rounded corners=1.8mm] (36,-11) rectangle (52,13);
+  \fill[cLeaf] (38.6,1) circle (1);
+  \node at (44,-15.5) {{\bfseries\fontsize{6.2}{8}\selectfont\color{cLeaf}뒷문\ ·\ 루프 엔지니어링}};
+  \node at (44,-20) {{\fontsize{5.6}{7.4}\selectfont\color{cGray}제대로 됐는지 확인}};
+  \draw[->, cGray, line width=0.6pt] (22,1) -- (35,1);
+\end{tikzpicture}\par}
+\vspace{6mm}
+\li{앞문은 "뭘 할지"를 또렷하게 만드는 문입니다.\ 소크라틱 인터뷰가 닫습니다.}
+\li{뒷문은 "제대로 됐는지"를 확인하는 문입니다.\ 루프 엔지니어링이 닫습니다.}
+\end{eslide}
+
+% ======================================================================
+% 09 · 1월, 샌프란시스코
+% ======================================================================
+\begin{eslide}{San Francisco}{where the interview came from}
+\begin{minipage}[c]{0.4\textwidth}
+  {\centering \setlength{\fboxsep}{1mm}\fcolorbox{cLine}{white}{\includegraphics[width=\dimexpr\linewidth-2\fboxsep-2\fboxrule\relax]{design-thinking-cover.png}}\par}
+\end{minipage}\hfill
+\begin{minipage}[c]{0.56\textwidth}
+  \kick{JANUARY\ ·\ SAN FRANCISCO}\par\vspace{2.6mm}
+  \hTwo{인터뷰는 기획 회의가 아니라\\강연장에서 나왔습니다}
+  \vspace{2.6mm}
+  \lead{1월,\ 샌프란시스코에서 서울대 학생들에게 디자인 씽킹 강연을 하다가 나온 아이디어입니다.}
+  \vspace{2.6mm}
+  {\centering
+  \begin{tikzpicture}[x=1mm,y=1mm]
+    \tikzset{dt/.style={draw=cGray!60, fill=white, line width=0.45pt, rounded corners=1.4mm, inner xsep=1.7mm, inner ysep=1.3mm}}
+    \node[dt] at (0,0)  {{\fontsize{5.2}{6.8}\selectfont 공감}};
+    \node[dt, draw=cAcc, fill=cSoftCoral, line width=0.8pt] at (13,0) {{\bfseries\fontsize{5.2}{6.8}\selectfont\color{cAcc}정의}};
+    \node[dt] at (26,0) {{\fontsize{5.2}{6.8}\selectfont 아이디어}};
+    \node[dt] at (42,0) {{\fontsize{5.2}{6.8}\selectfont 프로토타입}};
+    \node[dt] at (58,0) {{\fontsize{5.2}{6.8}\selectfont 테스트}};
+  \end{tikzpicture}\par}
+  \vspace{2.6mm}
+  \li{'정의' 단계에서 강사가 하는 일은 소크라테스 흉내입니다.\ "그게 정확히 뭔데?"\ "누구를 위한 건데?"\ 본질을 계속 캐묻습니다.}
+  \li{질문을 세 번쯤 받으면 학생들이 멈춥니다.\ 자기가 뭘 원하는지 본인도 몰랐다는 걸 그 자리에서 깨닫습니다.\ 말로 꺼내는 순간,\ 원하는 게 더 또렷해집니다.}
+  \vspace{1.6mm}
+  \notep{강연하며 든 생각.\ "이거\ AI랑 똑같은데?"\ 내 뜻이 나 자신과도 동기화가 안 돼 있으면,\ AI에게 아무리 말해도 소용없습니다.}
+\end{minipage}
+\end{eslide}
+
+% ======================================================================
+% 10 · "게시판 만들어줘"
+% ======================================================================
+\begin{eslide}{Before after}{the bulletin board}
+\kick{SOCRATIC REASONING\ ·\ AI가 소크라테스가 됩니다}\par\vspace{2.4mm}
+\hTwo{"게시판 만들어줘"가 이렇게 바뀝니다}
+\vspace{4mm}
+{\centering
+\begin{tikzpicture}[x=1mm,y=1mm]
+  % before 말풍선
+  \draw[fill=cLine!40, draw=cGray!50, line width=0.5pt, rounded corners=2.6mm] (-62,-6) rectangle (-26,8);
+  \draw[fill=cLine!40, draw=cGray!50, line width=0.5pt] (-48,-6) -- (-45,-10) -- (-43,-6) -- cycle;
+  \node at (-44,1) {{\PullFont\fontsize{7.6}{9.8}\selectfont\color{cInk}"게시판 만들어줘"}};
+  \node at (-44,-13.5) {{\fontsize{5.4}{7}\selectfont\color{cFaint}AI:\ 어떤 게시판인지 몰라서,\ 추측합니다\ \ ?\,?\,?}};
+  % 가운데 질문들
+  \draw[->, cAcc, line width=0.7pt] (-24,1) -- (12,1);
+  \node at (-6,9.5)  {{\fontsize{5.6}{7.2}\selectfont\color{cAcc}"누가 써요?"}};
+  \node at (-6,5.5)  {{\fontsize{5.6}{7.2}\selectfont\color{cAcc}"왜 필요해요?"}};
+  \node at (-6,-3.5) {{\fontsize{5.6}{7.2}\selectfont\color{cAcc}"거기서 뭘 하길 바라요?"}};
+  % after 말풍선
+  \draw[fill=cSoftLeaf, draw=cLeaf, line width=0.7pt, rounded corners=2.6mm] (14,-8) rectangle (62,10);
+  \draw[fill=cSoftLeaf, draw=cLeaf, line width=0.7pt] (30,-8) -- (33,-12) -- (35,-8) -- cycle;
+  \node[align=center] at (38,1) {{\PullFont\fontsize{7.2}{9.6}\selectfont\color{cInk}"2030 운동을 함께할 사람들이}\\{\PullFont\fontsize{7.2}{9.6}\selectfont\color{cInk}모이는 커뮤니티 게시판"}};
+  \node at (38,-15.5) {{\fontsize{5.4}{7}\selectfont\color{cLeaf}요구가 또렷해지면,\ 결과물은 좋아질 수밖에 없습니다}};
+\end{tikzpicture}\par}
+\vspace{4.5mm}
+\li{추측으로 만든 결과물은 당연히 마음에 안 듭니다.\ 그러면 "AI 별로네"로 끝나지만,\ 사실 AI 잘못이 아닙니다.\ 나도 나에게 설명 못 하는 걸 시킨 겁니다.}
+\li{그래서 뒤집었습니다.\ 학생들에게 하던 질문을,\ AI가 나에게 하게 만들었습니다.}
+\end{eslide}
+
+% ======================================================================
+% 11 · 인터뷰 실제 화면
+% ======================================================================
+\begin{eslide}{Interview live}{the actual screen}
+\kick{LIVE\ ·\ 인터뷰 실제 화면}\par\vspace{1.8mm}
+\hTwo{답을 안 하고,\ 계속 물어봅니다}
+\vspace{2mm}
+{\centering \setlength{\fboxsep}{1.2mm}\fcolorbox{cDark}{cDark}{\includegraphics[height=44mm]{ooo-interview-run.png}}\par}
+\vspace{2mm}
+\li{처음 써보면 조금 답답할 수 있습니다.\ 그런데 이 답답함이 돈입니다.\ 여기서\ 5분을 쓰면 뒤에서\ 5시간을 아낍니다.}
+\srcp{실제 실행 화면\ ·\ ooo interview}
+\end{eslide}
+
+% ======================================================================
+% 12 · 암묵지 → 씨앗 → 계약
+% ======================================================================
+\begin{eslide}{Tacit to seed}{tacit knowledge, seed, contract}
+\kick{TACIT KNOWLEDGE\ ·\ 앞문이 닫힙니다}\par\vspace{2.4mm}
+\hTwo{머릿속 암묵지가,\ 씨앗이 되고,\ 계약이 됩니다}
+\vspace{2.4mm}
+\lead{자전거 타는 법,\ 다 알지만 글로는 못 씁니다.\ 일도 똑같습니다.\ 우리는 말할 수 있는 것보다 훨씬 많이 알고 있고,\ 인터뷰는 그걸 꺼내는 도구입니다.}
+\vspace{4.5mm}
+{\centering
+\begin{tikzpicture}[x=1mm,y=1mm]
+  \node[stage=cGray, minimum width=32mm, minimum height=20mm] at (-46,0) {};
+  \node at (-46,3.5) {{\PullFont\fontsize{7.6}{9.6}\selectfont\color{cInk}머릿속 암묵지}};
+  \node at (-46,-3) {{\fontsize{5.4}{7.2}\selectfont\color{cGray}알지만 말로 못 꺼낸 것}};
+  \draw[->, cAcc, line width=0.7pt] (-28,0) -- (-18,0);
+  \node at (-23,4) {{\fontsize{5.2}{6.8}\selectfont\color{cAcc}인터뷰}};
+  \node[stage=cSky, fill=cSoftSky, minimum width=28mm, minimum height=20mm] at (0,0) {};
+  \node at (0,3.5) {{\PullFont\fontsize{7.6}{9.6}\selectfont\color{cSky}씨앗\ (seed)}};
+  \node at (0,-3) {{\fontsize{5.4}{7.2}\selectfont\color{cGray}또렷해진 요구}};
+  \draw[->, cAcc, line width=0.7pt] (17,0) -- (27,0);
+  \node[stage=cAcc, fill=cSoftCoral, minimum width=28mm, minimum height=20mm] at (45,0) {};
+  \node at (45,3.5) {{\PullFont\fontsize{7.6}{9.6}\selectfont\color{cAcc}계약}};
+  \node at (45,-3) {{\fontsize{5.4}{7.2}\selectfont\color{cGray}운동장의 그 선}};
+\end{tikzpicture}\par}
+\vspace{4.5mm}
+\li{DSPy는 기준만 던져주면 좋은 프롬프트를 알아서 만들어주는 도구입니다.}
+\li{우로보로스도 비슷합니다.\ 인터뷰로 좋은 씨앗을 만들고,\ 그 씨앗으로\ AI를 계약 안에 가둡니다.\ 인터뷰가 앞문을 닫았습니다.}
+\end{eslide}
+
+% ======================================================================
+% 13 · 타임라인
+% ======================================================================
+\begin{eslide}{Timeline}{january to august}
+\kick{TIMELINE\ ·\ 1월부터 오늘까지}\par\vspace{2.4mm}
+\hTwo{1월에 인터뷰,\ 3월부터 루프}
+\vspace{5mm}
+{\centering
+\begin{tikzpicture}[x=1mm,y=1mm]
+  \draw[cLine, line width=1.2pt] (-56,0) -- (56,0);
+  \fill[cAcc] (-46,0) circle (1.5);
+  \node at (-46,5) {{\PullFont\fontsize{7}{9}\selectfont\color{cInk}1월}};
+  \node[align=center] at (-46,-6.5) {{\fontsize{5.6}{7.4}\selectfont\color{cGray}샌프란시스코}\\{\fontsize{5.6}{7.4}\selectfont\color{cGray}소크라틱 인터뷰}};
+  \fill[cSky] (0,0) circle (1.5);
+  \node at (0,5) {{\PullFont\fontsize{7}{9}\selectfont\color{cInk}3월}};
+  \node[align=center] at (0,-6.5) {{\fontsize{5.6}{7.4}\selectfont\color{cGray}루프 엔지니어링}\\{\fontsize{5.6}{7.4}\selectfont\color{cGray}고민 시작}};
+  \fill[cLeaf] (46,0) circle (1.5);
+  \node at (46,5) {{\PullFont\fontsize{7}{9}\selectfont\color{cInk}8월}};
+  \node[align=center] at (46,-6.5) {{\fontsize{5.6}{7.4}\selectfont\color{cGray}오늘}\\{\fontsize{5.6}{7.4}\selectfont\color{cGray}여러분과 웰컴}};
+  % 말풍선
+  \draw[fill=cSoftSun, draw=cGray!45, line width=0.5pt, rounded corners=2.2mm] (-14,10) rectangle (58,22);
+  \draw[fill=cSoftSun, draw=cGray!45, line width=0.5pt] (16,10) -- (18,7) -- (20,10) -- cycle;
+  \node at (22,16) {{\fontsize{5.8}{7.8}\selectfont\color{cGray}최근,\ 보리스·피터 슈타인버거:\ "이제 프롬프트를 직접 안 칩니다"}};
+\end{tikzpicture}\par}
+\vspace{7mm}
+\li{클로드 코드를 만든 보리스나 피터 슈타인버거 같은,\ 이 판 맨 앞에 있는 사람들이 최근 그렇게 말했습니다.\ 사람이 프롬프트를 한 줄씩 치는 시대가 지나가고 있다는 뜻입니다.}
+\li{저희는\ 3월부터 이미 그 루프를 생각하고 있었습니다.}
+\end{eslide}
+
+% ======================================================================
+% 14 · 루프 = 프로그램 창
+% ======================================================================
+\begin{eslide}{Loop windows}{one loop, one task, one checklist}
+\kick{LOOP\ ·\ 뒷문 이야기}\par\vspace{2.4mm}
+\hTwo{루프 하나\ =\ 창 하나\ =\ 태스크 하나\ =\ 정답지 하나}
+\vspace{2mm}
+\lead{루프는 윈도우나 맥에 떠 있는 프로그램 창 하나라고 생각하면 됩니다.\ 창을 열면 하나 돌고,\ 또 열면 하나 더 도는 겁니다.}
+\vspace{3mm}
+{\centering
+\begin{tikzpicture}[x=1mm,y=1mm]
+  % 창 그리는 매크로 스타일
+  % 창 1
+  \draw[win=cSky] (-60,-12) rectangle (-24,12);
+  \draw[cSky!35, fill=cSoftSky, rounded corners=1.8mm] (-60,7.4) -- (-60,10.2) .. controls (-60,12) .. (-58.2,12) -- (-25.8,12) .. controls (-24,12) .. (-24,10.2) -- (-24,7.4) -- cycle;
+  \fill[cAcc]  (-57.4,9.7) circle (0.85);
+  \fill[cSoftSun!60!orange] (-54.6,9.7) circle (0.85);
+  \fill[cLeaf] (-51.8,9.7) circle (0.85);
+  \node at (-42,9.7) {{\bfseries\fontsize{5}{6.6}\selectfont\color{cInk}로그인 페이지}};
+  \node[anchor=west] at (-57,3.2)  {{\fontsize{5.4}{7.2}\selectfont\color{cLeaf}$\checkmark$\ 로그인이 되나}};
+  \node[anchor=west] at (-57,-1.6) {{\fontsize{5.4}{7.2}\selectfont\color{cLeaf}$\checkmark$\ 에러 메시지가 뜨나}};
+  \node[anchor=west] at (-57,-6.4) {{\fontsize{5.4}{7.2}\selectfont\color{cGray}$\square$\ 테스트 통과}};
+  % 창 2
+  \draw[win=cSky] (-18,-12) rectangle (18,12);
+  \draw[cSky!35, fill=cSoftSky, rounded corners=1.8mm] (-18,7.4) -- (-18,10.2) .. controls (-18,12) .. (-16.2,12) -- (16.2,12) .. controls (18,12) .. (18,10.2) -- (18,7.4) -- cycle;
+  \fill[cAcc]  (-15.4,9.7) circle (0.85);
+  \fill[cSoftSun!60!orange] (-12.6,9.7) circle (0.85);
+  \fill[cLeaf] (-9.8,9.7) circle (0.85);
+  \node at (0,9.7) {{\bfseries\fontsize{5}{6.6}\selectfont\color{cInk}결제 API}};
+  \node[anchor=west] at (-15,3.2)  {{\fontsize{5.4}{7.2}\selectfont\color{cLeaf}$\checkmark$\ 결제가 되나}};
+  \node[anchor=west] at (-15,-1.6) {{\fontsize{5.4}{7.2}\selectfont\color{cGray}$\square$\ 환불이 되나}};
+  \node[anchor=west] at (-15,-6.4) {{\fontsize{5.4}{7.2}\selectfont\color{cGray}$\square$\ 테스트 통과}};
+  % 창 3 · 태스크 3개 (빨간 X)
+  \draw[win=cAcc] (24,-12) rectangle (60,12);
+  \draw[cAcc!30, fill=cSoftCoral, rounded corners=1.8mm] (24,7.4) -- (24,10.2) .. controls (24,12) .. (25.8,12) -- (58.2,12) .. controls (60,12) .. (60,10.2) -- (60,7.4) -- cycle;
+  \node at (42,9.7) {{\bfseries\fontsize{5}{6.6}\selectfont\color{cAcc}로그인+결제+디자인}};
+  \node at (42,0) {{\HeadFont\fontsize{13}{15}\selectfont\color{cAcc}$\times$}};
+  \node at (42,-7.8) {{\fontsize{5}{6.6}\selectfont\color{cGray}뭐가 성공인지 채점이 안 됩니다}};
+\end{tikzpicture}\par}
+\vspace{3.4mm}
+\li{루프에는 정답지가 있어야 합니다.\ 체크리스트요.\ 이걸 보고 "됐다,\ 안 됐다"를 판정합니다.}
+\li{한 루프에 태스크가 여러 개 들어가면 정답지를 제대로 못 만듭니다.\ 그래서 루프 하나에 태스크 하나.\ 이게 원칙입니다.}
+\end{eslide}
+
+% ======================================================================
+% 15 · 프루갈 루프
+% ======================================================================
+\begin{eslide}{Frugal loop}{model, context, verification}
+\kick{FRUGALITY\ ·\ 루프는 돈입니다}\par\vspace{2.4mm}
+\hTwo{루프는 돌 때마다 돈이 듭니다.\\그래서 알뜰하게 돌립니다.}
+\vspace{2.4mm}
+\lead{루프가 할 일은 하나입니다.\ 에이전트를 계약 안에서 발산시키면서,\ 동시에 스스로 나아지게 만드는 것.\ 그러려면 세 가지를 같이 고민해야 합니다.}
+\vspace{3.6mm}
+\entry{0.3\textwidth}{1\ ·\ 모델 선택}{판단엔 큰 모델,\ 반복엔 작은 모델}{모든 걸 제일 비싼 모델로 돌릴 필요가 없습니다.\ 실패해야만 한 단계 위로 올립니다.}\hfill
+\entry{0.3\textwidth}{2\ ·\ 컨텍스트}{필요한 것만 들고 시작}{루프가 돌 때마다 짐을 가볍게.\ 이게 바로 뒤에서 중요해집니다.}\hfill
+\entry{0.3\textwidth}{3\ ·\ 검증}{체크리스트로 채점,\ 실패도 기록}{성공과 실패를 모두 남겨서,\ 다음 루프가 같은 실수를 안 하게 합니다.}\par
+\vspace{4mm}
+\notep{인터뷰가 앞문을 닫았다면,\ 루프 엔지니어링이 뒷문을 닫습니다.}
+\end{eslide}
+
+% ======================================================================
+% 16 · 책상이 꽉 차면
+% ======================================================================
+\begin{eslide}{Compaction}{the desk fills up}
+\kick{CONTEXT\ ·\ AI의 책상}\par\vspace{2.4mm}
+\hTwo{책상이 꽉 차면,\ 포스트잇 한 장만 남습니다}
+\vspace{2.4mm}
+\lead{AI에게는 책상이 있습니다.\ 컨텍스트라고 부릅니다.\ 대화가 길어질수록 책상에 종이가 쌓입니다.\ 내가 한 말,\ AI가 읽은 파일,\ 실행한 결과.\ 전부 종이입니다.}
+\vspace{3.6mm}
+{\centering
+\begin{tikzpicture}[x=1mm,y=1mm]
+  \tikzset{desk/.style={draw=cGray, fill=white, line width=0.7pt, rounded corners=1.2mm}}
+  \tikzset{paper/.style={draw=cGray!55, fill=cSoftSky, line width=0.4pt}}
+  % 책상 1 · 깨끗
+  \draw[desk] (-58,-2) rectangle (-36,2);
+  \draw[cGray, line width=0.7pt] (-56,-2) -- (-56,-8) (-38,-2) -- (-38,-8);
+  \node at (-47,-12) {{\fontsize{5.4}{7}\selectfont\color{cGray}깨끗한 책상}};
+  \draw[->, cGray!60, line width=0.5pt] (-33,-2) -- (-27,-2);
+  % 책상 2 · 종이 쌓임
+  \draw[desk] (-24,-2) rectangle (-2,2);
+  \draw[cGray, line width=0.7pt] (-22,-2) -- (-22,-8) (-4,-2) -- (-4,-8);
+  \draw[paper] (-20,2) rectangle (-14,5);
+  \draw[paper] (-13,2) rectangle (-7,6);
+  \node at (-13,-12) {{\fontsize{5.4}{7}\selectfont\color{cGray}종이가 쌓입니다}};
+  \draw[->, cGray!60, line width=0.5pt] (1,-2) -- (7,-2);
+  % 책상 3 · 꽉 참
+  \draw[desk] (10,-2) rectangle (32,2);
+  \draw[cGray, line width=0.7pt] (12,-2) -- (12,-8) (30,-2) -- (30,-8);
+  \draw[paper] (11,2) rectangle (17,7);
+  \draw[paper] (16,2) rectangle (22,9);
+  \draw[paper] (21,2) rectangle (27,6);
+  \draw[paper] (25,2) rectangle (31,8);
+  \node at (21,-12) {{\fontsize{5.4}{7}\selectfont\color{cGray}꽉 찼습니다}};
+  \draw[->, cAcc, line width=0.7pt] (35,0) -- (43,0);
+  \node at (39,3.5) {{\fontsize{4.8}{6.2}\selectfont\color{cAcc}압축}};
+  % 포스트잇
+  \draw[draw=cSoftSun!50!orange, fill=cSoftSun, line width=0.6pt] (46,-5) rectangle (58,7);
+  \node at (52,2) {{\bfseries\fontsize{5.4}{7}\selectfont\color{cInk}요약}};
+  \node at (52,-1.8) {{\fontsize{4.6}{6}\selectfont\color{cGray}한 장}};
+  \node at (52,-9.5) {{\fontsize{5}{6.6}\selectfont\color{cAcc}디테일 증발}};
+\end{tikzpicture}\par}
+\vspace{4mm}
+\li{책상은 크기가 정해져 있습니다.\ 꽉 차면 쌓인 종이를 싹 치우고 요약 포스트잇 한 장으로 바꿉니다.\ 이걸 컴팩션(compaction),\ 압축이라고 합니다.}
+\li{압축하면 디테일이 날아갑니다.\ 세 시간 같이 일하다가 AI가 "아까 그거 뭐였죠?"\ 하는 순간이 오는 겁니다.}
+\end{eslide}
+
+% ======================================================================
+% 17 · 팀장 책상
+% ======================================================================
+\begin{eslide}{Sub agents}{the manager's desk fills first}
+\kick{SUB AGENT\ ·\ 부하직원을 쓰면 되지 않나}\par\vspace{2.4mm}
+\hTwo{부하를 써도,\ 보고서는 전부 팀장 책상으로}
+\vspace{2.4mm}
+\lead{서브 에이전트라는 게 있습니다.\ 팀장이 메인 세션이고,\ 부하직원들에게 일을 쪼개서 시키는 구조입니다.\ 그런데 써보니 아쉬운 게 있었습니다.}
+\vspace{3.6mm}
+{\centering
+\begin{tikzpicture}[x=1mm,y=1mm]
+  % 팀장 책상 (가운데)
+  \draw[draw=cAcc, fill=cSoftCoral, line width=0.9pt, rounded corners=2.2mm] (-16,-9) rectangle (16,9);
+  \node at (0,5) {{\bfseries\fontsize{6.2}{8}\selectfont\color{cAcc}팀장\ ·\ 메인 세션}};
+  \draw[draw=cGray!55, fill=white, line width=0.4pt] (-9,-6) rectangle (-3,-0.5);
+  \draw[draw=cGray!55, fill=white, line width=0.4pt] (-5,-6) rectangle (1,0.8);
+  \draw[draw=cGray!55, fill=white, line width=0.4pt] (-1,-6) rectangle (5,-1.2);
+  \draw[draw=cGray!55, fill=white, line width=0.4pt] (3,-6) rectangle (9,0);
+  \node at (0,-12.5) {{\fontsize{5.2}{6.8}\selectfont\color{cGray}"누굴 언제 부를지도 내가\dots"}};
+  % 부하들
+  \def\roboC{cSky}\pic[scale=0.55] at (-46,10) {robo};
+  \def\roboC{cSky}\pic[scale=0.55] at (-46,-10) {robo};
+  \def\roboC{cSky}\pic[scale=0.55] at (46,10) {robo};
+  \draw[->, cGray, line width=0.55pt] (-40,9) -- (-19,4);
+  \draw[->, cGray, line width=0.55pt] (-40,-9) -- (-19,-4);
+  \draw[->, cGray, line width=0.55pt] (40,9) -- (19,4);
+  \node at (-31,10.5) {{\fontsize{4.8}{6.2}\selectfont\color{cGray}보고서}};
+  \node at (-31,-10.5) {{\fontsize{4.8}{6.2}\selectfont\color{cGray}보고서}};
+  \node at (31,10.5) {{\fontsize{4.8}{6.2}\selectfont\color{cGray}보고서}};
+\end{tikzpicture}\par}
+\vspace{4mm}
+\li{부하들이 일을 해오긴 하는데,\ 보고서가 전부 팀장 책상에 올라옵니다.\ 누굴 언제 부를지도 팀장이 계속 신경 써야 합니다.}
+\li{관리가 전부 메인 세션 안에서 일어나니,\ 결국 팀장 책상이 제일 먼저 꽉 찹니다.\ 그러면 또 압축이 일어납니다.}
+\end{eslide}
+
+% ======================================================================
+% 18 · 옆방 = MCP
+% ======================================================================
+\begin{eslide}{Next room}{the playground outside the main session}
+\kick{MCP\ ·\ 그래서 옆방을 만들었습니다}\par\vspace{2.4mm}
+\hTwo{운동장을 메인 세션 밖에 지었습니다}
+\vspace{2.4mm}
+\lead{MCP는\ Model\ Context\ Protocol의 약자입니다.\ 쉽게 말하면\ AI에 외부 도구를 꽂는 표준 규격,\ USB 포트입니다.\ 마우스든 키보드든 같은 포트에 꽂히듯,\ 규격만 맞으면 뭐든 꽂을 수 있습니다.}
+\vspace{3.6mm}
+{\centering
+\begin{tikzpicture}[x=1mm,y=1mm]
+  % 메인 세션 방
+  \draw[draw=cGray, fill=white, line width=0.8pt, rounded corners=2.6mm] (-62,-15) rectangle (-14,15);
+  \node at (-38,11) {{\bfseries\fontsize{6.2}{8}\selectfont\color{cInk}메인 세션}};
+  \draw[draw=cGray, line width=0.6pt, rounded corners=1mm] (-52,-6) rectangle (-32,-2);
+  \draw[cGray, line width=0.6pt] (-50,-6) -- (-50,-11) (-34,-6) -- (-34,-11);
+  \draw[draw=cGray!55, fill=cSoftLeaf, line width=0.4pt] (-45,-2) rectangle (-39,3);
+  \node at (-42,0.4) {{\fontsize{4.2}{5.4}\selectfont\color{cLeaf}결과}};
+  \node at (-38,-12.5) {{\fontsize{5.2}{6.8}\selectfont\color{cGray}깨끗한 책상\ +\ 결과 한 장}};
+  % USB 연결
+  \draw[cGray, line width=1pt] (-14,0) -- (-6,0);
+  \draw[draw=cGray, fill=white, line width=0.8pt] (-6,-2.4) rectangle (0,2.4);
+  \draw[cGray, line width=0.6pt] (-4.4,-1) rectangle (-1.6,1);
+  \node at (-3,-5.5) {{\bfseries\fontsize{4.8}{6.2}\selectfont\color{cGray}MCP}};
+  \draw[cGray, line width=1pt] (0,0) -- (8,0);
+  % 우로보로스 방
+  \draw[draw=cSky, fill=cSoftSky, line width=0.9pt, rounded corners=2.6mm] (8,-15) rectangle (62,15);
+  \node at (35,11) {{\bfseries\fontsize{6.2}{8}\selectfont\color{cSky}옆방\ ·\ 우로보로스\ (MCP)}};
+  \tikzset{miniwin/.style={draw=cSky, fill=white, line width=0.5pt, rounded corners=1mm}}
+  \draw[miniwin] (14,-7) rectangle (28,4);
+  \draw[miniwin] (24,-9) rectangle (38,2);
+  \draw[miniwin] (34,-7) rectangle (48,4);
+  \draw[miniwin] (44,-9) rectangle (58,2);
+  \node at (35,-12.3) {{\fontsize{5.2}{6.8}\selectfont\color{cGray}루프 창들이 여기서 돕니다}};
+\end{tikzpicture}\par}
+\vspace{3.6mm}
+\li{루프는 전부 옆방에서 돕니다.\ 아까 말한 운동장이 메인 세션 밖에 있는 겁니다.\ 메인 세션 책상에는 "이거 끝났어요"\ 결과 한 장만 올라옵니다.}
+\li{책상이 안 차니까 압축이 안 일어납니다.\ 세 시간을 일해도\ AI가 처음 기억을 그대로 갖고 있습니다.}
+\end{eslide}
+
+% ======================================================================
+% 19 · 역전
+% ======================================================================
+\begin{eslide}{Inversion}{the code uses the AI}
+\kick{INVERSION\ ·\ 재밌는 일이 생겼습니다}\par\vspace{2.4mm}
+\hTwo{처음엔\ AI가\ MCP를 썼는데,\\지금은\ MCP가\ AI를 씁니다}
+\vspace{3.2mm}
+{\centering
+\begin{tikzpicture}[x=1mm,y=1mm]
+  % 위 · 처음
+  \node[anchor=west] at (-60,10) {{\bfseries\fontsize{5.6}{7.2}\selectfont\color{cGray}처음\ ·\ AI가 공구를 집어 듭니다}};
+  \def\roboC{cGray}\pic[scale=0.6] at (-48,2) {robo};
+  \draw[draw=cGray, fill=white, line width=0.6pt, rounded corners=0.8mm] (-40,0.4) rectangle (-33,3.6);
+  \node at (-36.5,2) {{\fontsize{4.4}{5.6}\selectfont\color{cGray}공구}};
+  \draw[cGray, line width=0.5pt] (-43.5,2) -- (-40.5,2);
+  % 화살표 역전
+  \draw[->, cAcc, line width=0.9pt] (-14,2) -- (-2,2);
+  \node at (-8,5.6) {{\bfseries\fontsize{5}{6.6}\selectfont\color{cAcc}역전}};
+  % 아래 · 지금 (컨베이어)
+  \node[anchor=west] at (2,10) {{\bfseries\fontsize{5.6}{7.2}\selectfont\color{cSky}지금\ ·\ 컨베이어 벨트 위 몇 곳에만\ AI}};
+  \draw[draw=cGray, fill=cLine!35, line width=0.7pt, rounded corners=1.6mm] (4,-3) rectangle (60,1);
+  \fill[cGray!55] (8,-1) circle (1.1);
+  \fill[cGray!55] (20,-1) circle (1.1);
+  \fill[cGray!55] (32,-1) circle (1.1);
+  \fill[cGray!55] (44,-1) circle (1.1);
+  \fill[cGray!55] (56,-1) circle (1.1);
+  \def\roboC{cSky}\pic[scale=0.45] at (17,5) {robo};
+  \def\roboC{cSky}\pic[scale=0.45] at (43,5) {robo};
+  \node at (32,-7) {{\fontsize{5}{6.6}\selectfont\color{cGray}벨트(코드)는 정해진 순서로,\ 장인(AI)은 솜씨가 필요한 곳에서만}};
+\end{tikzpicture}\par}
+\vspace{4mm}
+\li{옆방에 코드를 점점 넣다 보니,\ 루프 순서·채점·모델 호출을 전부 코드로 박게 됐습니다.\ AI에게 "이렇게 해줘"라고 부탁할 필요가 없어진 겁니다.}
+\li{코드가 순서를 잡고,\ 판단이 필요한 지점에서만\ AI를 부릅니다.}
+\end{eslide}
+
+% ======================================================================
+% 20 · 100번 중 100번
+% ======================================================================
+\begin{eslide}{Deterministic}{100 out of 100}
+\kick{DETERMINISTIC\ ·\ 같은 입력이면 항상 같은 결과}\par\vspace{2.4mm}
+\hTwo{부탁은\ 100번 중 9x번,\\코드는\ 100번 중\ 100번}
+\vspace{3.6mm}
+{\centering
+\begin{tikzpicture}[x=1mm,y=1mm]
+  % 왼쪽 · 프롬프트로 부탁
+  \draw[draw=cGray!50, fill=white, line width=0.6pt, rounded corners=3mm] (-62,-14) rectangle (-4,14);
+  \node at (-33,10) {{\bfseries\fontsize{6}{7.8}\selectfont\color{cGray}프롬프트로 부탁}};
+  \draw[fill=cLine!40, draw=cGray!50, line width=0.5pt, rounded corners=2mm] (-56,-2) rectangle (-10,5);
+  \node at (-33,1.5) {{\fontsize{5.6}{7.4}\selectfont\color{cInk}"테스트 꼭 돌리고 끝내줘"}};
+  \node at (-33,-8.5) {{\HeadFont\fontsize{10}{12}\selectfont\color{cGray}100번 중\ 9x번}};
+  % 오른쪽 · 코드로 박음
+  \draw[draw=cLeaf, fill=cSoftLeaf, line width=0.8pt, rounded corners=3mm] (4,-14) rectangle (62,14);
+  \node at (33,10) {{\bfseries\fontsize{6}{7.8}\selectfont\color{cLeaf}코드로 박음}};
+  \draw[fill=cDark, draw=cDark, rounded corners=1.6mm] (10,-2) rectangle (56,5);
+  \node at (33,1.5) {{\ttfamily\fontsize{6}{7.8}\selectfont\color{white}run\_tests()}};
+  \node at (33,-8.5) {{\HeadFont\fontsize{10}{12}\selectfont\color{cLeaf}100번 중\ 100번}};
+\end{tikzpicture}\par}
+\vspace{4mm}
+\li{AI는 부탁하면 대체로 잘 듣습니다.\ 그런데 '대체로'입니다.\ 몇 번은 빼먹습니다.\ 확률이니까요.\ 코드는 시키면\ 100번 중\ 100번 합니다.\ 이걸 결정론적(deterministic)이라고 합니다.}
+\li{그래서 지금 구조는 이렇습니다.\ 순서와 경계는 코드가 잡고,\ 창의와 판단은\ AI가 합니다.\ 계약은 말로 하는 약속이 아니라 코드로 박힌 선입니다.\ 그래서 안 넘습니다.}
+\end{eslide}
+
+% ======================================================================
+% 21 · 전체 그림
+% ======================================================================
+\begin{eslide}{Full circle}{the snake bites its tail}
+\kick{OUROBOROS\ ·\ 전체 그림}\par\vspace{2mm}
+\hTwo{뱀이 자기 꼬리를 뭅니다.\ 그래서 우로보로스입니다.}
+\vspace{3mm}
+{\centering
+\begin{tikzpicture}[x=1mm,y=1mm]
+  % 원형 배치 (6 노드)
+  \node[cyc=cAcc]  (n1) at (0,13)    {{\bfseries\fontsize{5.8}{7.4}\selectfont\color{cAcc}인터뷰}};
+  \node[cyc=cSky]  (n2) at (38,7)    {{\bfseries\fontsize{5.8}{7.4}\selectfont\color{cSky}씨앗}};
+  \node[cyc=cInk]  (n3) at (46,-5)   {{\bfseries\fontsize{5.8}{7.4}\selectfont\color{cInk}계약\ (코드)}};
+  \node[cyc=cSky]  (n4) at (12,-13)  {{\bfseries\fontsize{5.8}{7.4}\selectfont\color{cSky}루프들}};
+  \node[cyc=cLeaf] (n5) at (-30,-11) {{\bfseries\fontsize{5.8}{7.4}\selectfont\color{cLeaf}결과\ +\ 검증}};
+  \node[cyc=cAcc]  (n6) at (-40,4)   {{\bfseries\fontsize{5.8}{7.4}\selectfont\color{cAcc}더 나은 씨앗}};
+  \draw[->, cGray, line width=0.55pt] (n1) to[bend left=16] (n2);
+  \draw[->, cGray, line width=0.55pt] (n2) to[bend left=16] (n3);
+  \draw[->, cGray, line width=0.55pt] (n3) to[bend left=16] (n4);
+  \draw[->, cGray, line width=0.55pt] (n4) to[bend left=16] (n5);
+  \draw[->, cGray, line width=0.55pt] (n5) to[bend left=16] (n6);
+  \draw[->, cAcc, line width=0.8pt]  (n6) to[bend left=16] (n1);
+  % 루프들 = 미니 그래프 (오른쪽 아래 구석)
+  \draw[draw=cSky!60, fill=cSoftSky, line width=0.4pt, rounded corners=0.8mm] (24,-18.5) rectangle (30,-15);
+  \draw[draw=cSky!60, fill=cSoftSky, line width=0.4pt, rounded corners=0.8mm] (32,-20) rectangle (38,-16.5);
+  \draw[draw=cSky!60, fill=cSoftSky, line width=0.4pt, rounded corners=0.8mm] (28,-24) rectangle (34,-20.5);
+  \draw[cSky!70, line width=0.4pt] (30,-16.7) -- (32,-18) (31,-20.5) -- (33,-19.4);
+  \node[anchor=west] at (40,-20) {{\fontsize{4.6}{6}\selectfont\color{cGray}루프를 엮으면 그래프}};
+  % 스네이크 헤드
+  \fill[cAcc] ($(n6)!0.5!(n1)+(-4.5,5.4)$) circle (1.15);
+\end{tikzpicture}\par}
+\vspace{3mm}
+\li{인터뷰로 암묵지를 꺼내 씨앗을 만들고,\ 씨앗으로 계약을 짜고,\ 계약 안에서 루프가 돕니다.\ 루프 하나에 태스크 하나,\ 루프를 돌려주는 운동장이 하네스입니다.}
+\li{하네스 안에서 루프 여러 개를 엮으면 그래프가 됩니다.\ 결과를 체크리스트로 검증하면,\ 그 결과가 다시 더 나은 씨앗이 됩니다.\ 우로보로스는 이 전체를 아우르는 이름입니다.}
+\end{eslide}
+
+% ======================================================================
+% 22 · 3줄 정리
+% ======================================================================
+\begin{eslide}{Recap}{three lines}
+\kick{RECAP}\par\vspace{3mm}
+\hTwo{선을 그으면,\ 에이전트는 알아서 잘합니다}
+\vspace{5mm}
+\agrow{1}{}{모델\ +\ 하네스.\ 채팅 말고 에이전트로.}{두뇌에 손발을 달아주세요.\ 답변이 아니라 일을 시키는 겁니다.}
+\agrow{2}{}{워크플로를 못 박지 말고,\ 선을 그으세요.}{운동장과 계약.\ 에이전트는 선 안에서 알아서 잘합니다.}
+\agrow{3}{}{앞문은 인터뷰,\ 뒷문은 루프.}{루프 하나엔 태스크 하나.\ 그리고 그 선은 말이 아니라 코드로.}
+\end{eslide}
+
+% ======================================================================
+% 23 · 클로징 · 초보라서 괜찮아요
+% ======================================================================
+\begin{eslide}{Closing}{it's fine to be a beginner}
+\begin{minipage}[c]{0.5\textwidth}
+  \accmark
+  \kickn{OOO WELCOME\ ·\ 로컬호스트WEB3}\par\vspace{3.2mm}
+  \hTwo{초보라서 괜찮아요.\\우로보로스는 물어보는 것부터\\시작하니까요.}
+  \vspace{3.2mm}
+  \lead{여러분이\ AI에게 뭘 원하는지 아직 잘 모를 때,\ 그걸 대신 물어봐주는 데서 시작하는 도구입니다.\ 오늘 세 시간,\ 직접 돌려보면서 같이 만들어봐요!}
+  \vspace{3.2mm}
+  {\ttfamily\fontsize{5.6}{8.4}\selectfont\color{cInk}\$ pipx install 'ouroboros-ai[mcp]'\\\$ ooo interview\par}
+\end{minipage}\hfill
+\begin{minipage}[c]{0.42\textwidth}
+  \setlength{\fboxsep}{2.6mm}%
+  \fcolorbox{cInk}{white}{%
+  \begin{minipage}{0.85\linewidth}\centering
+    \vspace{2.5mm}
+    \setlength{\fboxsep}{0.9mm}%
+    \fcolorbox{cLine}{white}{\includegraphics[width=24mm]{ouroboros-repo-qr.png}}\par\vspace{1.8mm}
+    {\ttfamily\fontsize{5.6}{7.4}\selectfont\color{cInk}\bfseries OUROBOROS\par}\vspace{0.8mm}
+    {\ttfamily\fontsize{4.4}{6.4}\selectfont\color{cGray}github.com/Q00/ouroboros\\ouroboros.page\ ·\ MIT LICENSE\par}
+    \vspace{2mm}
+  \end{minipage}}
+\end{minipage}
+\end{eslide}
+
+\end{document}

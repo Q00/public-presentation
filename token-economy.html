@@ -1,0 +1,581 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>토큰의 가격이 오르는 세계</title>
+<meta name="description" content="최고급 모델은 비싸지고, 중급 모델은 commodity가 된다. 그 사이에서 사람은 어디에 서게 되는가." />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&amp;family=Noto+Sans+KR:wght@300;400;500;700&amp;display=swap" rel="stylesheet" />
+<style>
+  :root {
+    --bg: #ffffff;
+    --ink: #111111;
+    --muted: #6a6a6a;
+    --faint: #b0b0b0;
+    --line: #e6e6e6;
+    --accent: #1f4fd1;
+    --mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, monospace;
+    --sans: "Noto Sans KR", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  }
+
+  * { box-sizing: border-box; }
+  html, body { margin: 0; width: 100%; height: 100%; overflow: hidden; }
+  body {
+    background: var(--bg);
+    color: var(--ink);
+    font-family: var(--sans);
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+    word-break: keep-all;
+    overflow-wrap: break-word;
+  }
+  h1, h2, .lead { text-wrap: balance; }
+
+  .deck { position: relative; width: 100vw; height: 100vh; overflow: hidden; }
+  .slide {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    grid-template-rows: auto 1fr auto;
+    gap: 24px;
+    padding: 48px 80px 40px;
+    opacity: 0;
+    transform: translateY(10px);
+    transition: opacity 500ms ease, transform 500ms ease;
+    pointer-events: none;
+  }
+  .slide.active { opacity: 1; transform: translateY(0); pointer-events: auto; }
+  .slide.out { opacity: 0; transform: translateY(-10px); }
+
+  .topline, .footer, .kicker, .note, .num-label {
+    font-family: var(--mono);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+  .topline {
+    display: flex;
+    justify-content: space-between;
+    gap: 24px;
+    color: var(--faint);
+    font-size: 12px;
+  }
+  .footer {
+    display: flex;
+    justify-content: space-between;
+    color: var(--faint);
+    font-size: 12px;
+  }
+  .progress {
+    position: fixed;
+    left: 0;
+    bottom: 0;
+    height: 2px;
+    width: 0;
+    background: var(--ink);
+    z-index: 10;
+    transition: width 300ms ease;
+  }
+
+  main {
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+  }
+  h1, h2, h3, p { margin: 0; }
+  .kicker {
+    margin-bottom: 22px;
+    color: var(--accent);
+    font-size: 12px;
+    font-weight: 500;
+  }
+  h1 {
+    max-width: 1100px;
+    font-size: clamp(38px, 5.2vw, 68px);
+    line-height: 1.1;
+    font-weight: 700;
+    letter-spacing: -0.02em;
+  }
+  h2 {
+    max-width: 1100px;
+    font-size: clamp(30px, 4vw, 52px);
+    line-height: 1.16;
+    font-weight: 700;
+    letter-spacing: -0.015em;
+  }
+  .lead {
+    margin-top: 28px;
+    max-width: 880px;
+    color: var(--muted);
+    font-size: clamp(18px, 1.9vw, 26px);
+    line-height: 1.6;
+    font-weight: 400;
+  }
+  .lead strong { color: var(--ink); font-weight: 500; }
+  .note {
+    margin-top: 36px;
+    color: var(--faint);
+    font-size: 12px;
+    text-transform: none;
+    letter-spacing: 0.04em;
+  }
+
+  .stat {
+    display: flex;
+    align-items: baseline;
+    flex-wrap: wrap;
+    gap: 20px 32px;
+    margin-top: 40px;
+  }
+  .stat .num {
+    font-size: clamp(72px, 12vw, 168px);
+    font-weight: 700;
+    line-height: 0.9;
+    letter-spacing: -0.04em;
+  }
+  .stat .unit {
+    max-width: 360px;
+    color: var(--muted);
+    font-size: clamp(18px, 2vw, 26px);
+    line-height: 1.35;
+    font-weight: 400;
+  }
+
+  .two {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0;
+    margin-top: 36px;
+    border-top: 1px solid var(--line);
+  }
+  .two > div {
+    padding: 32px 36px 0 0;
+  }
+  .two > div + div {
+    padding-left: 36px;
+    padding-right: 0;
+    border-left: 1px solid var(--line);
+  }
+  .num-label {
+    color: var(--faint);
+    font-size: 12px;
+    margin-bottom: 14px;
+  }
+  .two h3 {
+    font-size: clamp(24px, 2.6vw, 36px);
+    line-height: 1.25;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+  }
+  .two p {
+    margin-top: 16px;
+    color: var(--muted);
+    font-size: clamp(16px, 1.5vw, 21px);
+    line-height: 1.6;
+  }
+
+  .up { color: var(--accent); }
+  .figure {
+    margin-top: 32px;
+    width: 100%;
+    max-width: 1040px;
+  }
+  .figure svg { width: 100%; height: auto; display: block; }
+  .figure-sm { max-width: 920px; margin-top: 14px; flex-shrink: 0; }
+  .figure-sm + .lead { margin-top: 12px; }
+  .figure text { font-family: var(--sans); font-size: 17px; fill: var(--ink); }
+  .figure .m { fill: var(--muted); }
+  .figure .f { fill: var(--faint); }
+  .figure .mono { font-family: var(--mono); font-size: 11px; letter-spacing: 0.08em; fill: var(--faint); }
+  .figure .tok { fill: #fff; stroke: var(--line); stroke-width: 1.5; }
+  .figure .tok.win { stroke: var(--ink); }
+  .figure .tok.good { fill: var(--accent); stroke: var(--accent); }
+  .figure .tok.good + text, .figure text.w { fill: #fff; }
+  .figure .ln { stroke: var(--faint); stroke-width: 1.5; fill: none; }
+  .figure .ln.k { stroke: var(--ink); }
+  .figure .ln.a { stroke: var(--accent); }
+  .chain {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 14px 22px;
+    margin-top: 44px;
+    font-size: clamp(22px, 2.6vw, 36px);
+    font-weight: 500;
+    letter-spacing: -0.01em;
+  }
+  .chain .arrow { color: var(--faint); font-weight: 400; }
+  .chain .you {
+    padding: 6px 18px;
+    border: 1px solid var(--ink);
+    border-radius: 999px;
+  }
+  .chain .you small {
+    display: block;
+    margin-top: 2px;
+    font-family: var(--mono);
+    font-size: 11px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--muted);
+    font-weight: 400;
+  }
+  .cover-meta {
+    margin-top: 48px;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    color: var(--muted);
+    font-size: 15px;
+    line-height: 1.5;
+  }
+  .cover-meta img {
+    width: 56px;
+    height: 56px;
+    border-radius: 50%;
+    object-fit: cover;
+    border: 1px solid var(--line);
+  }
+  .split {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 340px;
+    gap: 48px;
+    align-items: center;
+  }
+  .split img {
+    width: 340px;
+    height: 340px;
+    object-fit: cover;
+    border-radius: 12px;
+    border: 1px solid var(--line);
+    justify-self: end;
+  }
+  .split .cap {
+    margin-top: 10px;
+    font-family: var(--mono);
+    font-size: 11px;
+    letter-spacing: 0.06em;
+    color: var(--faint);
+    text-align: right;
+  }
+  .end h1 { font-weight: 400; font-size: clamp(32px, 4.2vw, 52px); }
+  .end .lead { margin-top: 36px; }
+  .end-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 300px;
+    gap: 48px;
+    align-items: center;
+  }
+  .end-grid img {
+    width: 300px;
+    height: 300px;
+    border-radius: 16px;
+    justify-self: end;
+    image-rendering: pixelated;
+  }
+
+  @media (max-width: 900px) {
+    .slide { padding: 32px 24px 28px; gap: 16px; }
+    .two { grid-template-columns: 1fr; }
+    .two > div + div { padding-left: 0; padding-top: 28px; border-left: 0; border-top: 1px solid var(--line); }
+    .two > div { padding-right: 0; }
+    .end-grid, .split { grid-template-columns: 1fr; }
+    .split img { width: 100%; height: auto; justify-self: start; }
+    .end-grid img { width: 180px; height: 180px; justify-self: start; }
+  }
+</style>
+</head>
+<body>
+<div class="deck" id="deck">
+
+  <!-- 01 · Cover -->
+  <section class="slide active">
+    <div class="topline"><span>Field note</span><span>2026</span></div>
+    <main>
+      <div class="kicker">AI · Compute · Human agency</div>
+      <h1>토큰의 가격이<br />오르는 세계</h1>
+      <p class="lead">최고급 모델은 비싸지고, 중급 모델은 값이 사라집니다.<br />그 사이에서 사람은 어디에 서게 될까요.</p>
+      <div class="cover-meta">
+        <img src="./assets/speaker.jpeg" alt="Jaegyu Lee" />
+        <span>이재규 · Q00<br />Ouroboros maintainer</span>
+      </div>
+    </main>
+    <div class="footer"><span>github.com/Q00</span><span>01 / 12</span></div>
+  </section>
+
+  <!-- 02 · Navier–Stokes -->
+  <section class="slide">
+    <div class="topline"><span>Navier–Stokes</span><span>OpenAI internal model</span></div>
+    <main>
+      <div class="split">
+        <div>
+          <div class="kicker">한 가지 정정</div>
+          <h2>나비에–스토크스를 푼 모델은<br />Astra가 아닙니다</h2>
+          <p class="lead">OpenAI 내부 모델이 <strong>88시간 동안 에이전트 1만 개</strong>를 조율해<br />해를 찾아냈습니다.<br />리만 가설도 언젠가 풀리겠지요.<br />그 전에, 이 모델을 돌린 토큰 가격을 생각해 보셨나요.</p>
+        </div>
+        <div>
+          <img src="./assets/kma-radar-2020-02-12.jpg" alt="2020년 2월 12일 기상청 실황 레이더" />
+          <div class="cap">기상청 실황 레이더 · 유체의 흐름, 나비에–스토크스</div>
+        </div>
+      </div>
+    </main>
+    <div class="footer"><span>10,000 agents · 88 hours</span><span>02 / 12</span></div>
+  </section>
+
+  <!-- 03 · Compute and price -->
+  <section class="slide">
+    <div class="topline"><span>Compute</span><span>Price</span></div>
+    <main>
+      <div class="kicker">계산 규모와 토큰 가격</div>
+      <h2>최고급 모델의 토큰 가격은<br />앞으로 더 오릅니다</h2>
+      <div class="stat">
+        <span class="num up">2×</span>
+        <span class="unit">Astra는 Sol에 비해<br />두 배가 넘는 토큰 가격입니다.</span>
+      </div>
+    </main>
+    <div class="footer"><span>Astra vs Sol</span><span>03 / 12</span></div>
+  </section>
+
+  <!-- 04 · AGI claims -->
+  <section class="slide">
+    <div class="topline"><span>AGI</span><span>Agents’ Last Exam</span></div>
+    <main>
+      <div class="kicker">모델이 나올 때마다 AGI라고 합니다</div>
+      <h2>Agents’ Last Exam으로 보면<br />아직 갈 길이 멉니다</h2>
+      <div class="stat">
+        <span class="num">60<span style="font-size:0.5em">%</span></span>
+        <span class="unit">지금 최고급 모델이<br />근접한 수준입니다.</span>
+      </div>
+      <p class="lead">Bitter Lesson대로라면 계산 규모를 키울수록 더 똑똑해집니다.<br />그러니 AGI에 닿을 때까지, 토큰은 계속 비싸집니다.</p>
+    </main>
+    <div class="footer"><span>The Bitter Lesson</span><span>04 / 12</span></div>
+  </section>
+
+  <!-- 05 · Question -->
+  <section class="slide">
+    <div class="topline"><span>Question</span><span></span></div>
+    <main>
+      <h1>그러면 우리는<br />어떻게 대처해야 할까요.</h1>
+      <p class="lead">반대편에서는 정반대의 일이 벌어지고 있습니다.</p>
+    </main>
+    <div class="footer"><span></span><span>05 / 12</span></div>
+  </section>
+
+  <!-- 06 · Commodity -->
+  <section class="slide">
+    <div class="topline"><span>Commodity</span><span>Mid-tier models</span></div>
+    <main>
+      <div class="kicker">중급 모델의 commodity화</div>
+      <h2>AGI에 가까운 모델이 나올수록<br />적당한 모델은 값이 사라집니다</h2>
+      <p class="lead">같은 기간, 중급 모델의 토큰 가격은 내려가고 있습니다.<br />Z.ai는 GLM-5.3 Flash를 <strong>OxAlpha</strong>라는 이름으로 일주일간 무료로 풀었습니다.<br />NVIDIA GPU 없이 중국산 칩만으로 수십조 토큰을 처리했고,<br />가중치는 MIT로 공개했습니다.</p>
+    </main>
+    <div class="footer"><span>GLM-5.3 Flash · MIT weights</span><span>06 / 12</span></div>
+  </section>
+
+  <!-- 07 · Two kinds of people -->
+  <section class="slide">
+    <div class="topline"><span>People</span><span>Two kinds</span></div>
+    <main>
+      <div class="kicker">사람은 두 부류로 나뉩니다</div>
+      <h2>도구로 쓰는 사람과<br />자본으로 누르는 사람</h2>
+      <div class="two">
+        <div>
+          <div class="num-label">01</div>
+          <h3>적당한 모델을<br />도구로 잘 쓰는 사람</h3>
+          <p>탑다운으로 공부하고, 필요한 지식을 필요할 때 모델에게서 끌어옵니다.<br />문제를 정의하고, 가설을 세우고, 직접 움직여 검증합니다.<br />행동력과 아이디어가 무기입니다.</p>
+        </div>
+        <div>
+          <div class="num-label">02</div>
+          <h3>최고급 모델을<br />자본으로 찍어누르는 사람</h3>
+          <p>나비에–스토크스 증명도 에이전트 1만 개를 88시간 동안 돌려서 계산 규모로 눌렀습니다.<br />자본이 곧 능력이 됩니다.</p>
+        </div>
+      </div>
+    </main>
+    <div class="footer"><span>tool · capital</span><span>07 / 12</span></div>
+  </section>
+
+  <!-- 08 · Attention window -->
+  <section class="slide">
+    <div class="topline"><span>How an LLM works</span><span>Attention window</span></div>
+    <main>
+      <div class="kicker">도구로 쓴다는 것</div>
+      <h2>LLM은 어텐션 윈도우 안의 토큰으로<br />다음 토큰을 고릅니다</h2>
+      <div class="figure">
+        <svg viewBox="0 0 1040 250" role="img" aria-label="어텐션 윈도우와 다음 토큰">
+          <!-- row 1: generic -->
+          <text class="mono" x="0" y="20">INPUT · 남들과 같은 질문</text>
+          <g transform="translate(0,34)">
+            <rect class="tok" x="0" y="0" width="118" height="44" rx="6"/><text class="m" x="59" y="28" text-anchor="middle">이거</text>
+            <rect class="tok" x="128" y="0" width="118" height="44" rx="6"/><text class="m" x="187" y="28" text-anchor="middle">어떻게</text>
+            <rect class="tok" x="256" y="0" width="118" height="44" rx="6"/><text class="m" x="315" y="28" text-anchor="middle">해요</text>
+            <rect class="tok" x="384" y="0" width="118" height="44" rx="6"/><text class="m" x="443" y="28" text-anchor="middle">?</text>
+            <rect class="tok" x="512" y="0" width="118" height="44" rx="6" stroke-dasharray="4 4"/><text class="f" x="571" y="28" text-anchor="middle"></text>
+            <rect class="tok" x="640" y="0" width="118" height="44" rx="6" stroke-dasharray="4 4"/><text class="f" x="699" y="28" text-anchor="middle"></text>
+            <path class="ln" d="M770 22 H 820" marker-end="url(#ar)"/>
+            <rect class="tok" x="832" y="0" width="208" height="44" rx="6"/><text class="m" x="936" y="28" text-anchor="middle">남들과 같은 답</text>
+          </g>
+          <!-- row 2: good -->
+          <text class="mono" x="0" y="140">INPUT · 문제 정의 · 가설 · 제약 · 검증 결과</text>
+          <g transform="translate(0,154)">
+            <rect class="tok win" x="0" y="0" width="118" height="44" rx="6"/><text x="59" y="28" text-anchor="middle">문제</text>
+            <rect class="tok win" x="128" y="0" width="118" height="44" rx="6"/><text x="187" y="28" text-anchor="middle">가설</text>
+            <rect class="tok win" x="256" y="0" width="118" height="44" rx="6"/><text x="315" y="28" text-anchor="middle">제약</text>
+            <rect class="tok win" x="384" y="0" width="118" height="44" rx="6"/><text x="443" y="28" text-anchor="middle">실험 결과</text>
+            <rect class="tok win" x="512" y="0" width="118" height="44" rx="6"/><text x="571" y="28" text-anchor="middle">실패 로그</text>
+            <rect class="tok win" x="640" y="0" width="118" height="44" rx="6"/><text x="699" y="28" text-anchor="middle">내 판단</text>
+            <path class="ln k" d="M770 22 H 820" marker-end="url(#ark)"/>
+            <rect class="tok good" x="832" y="0" width="208" height="44" rx="6"/><text class="w" x="936" y="28" text-anchor="middle">남들이 못 받는 답</text>
+          </g>
+          <defs>
+            <marker id="ar" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#b0b0b0"/></marker>
+            <marker id="ark" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#111"/></marker>
+          </defs>
+        </svg>
+      </div>
+      <p class="lead">좋은 토큰을 넣어주지 않으면 좋은 결과가 나올 수 없습니다.<br />모델이 같다면, 차이는 윈도우 안에 무엇을 채우느냐에서 납니다.</p>
+    </main>
+    <div class="footer"><span>context in → tokens out</span><span>08 / 12</span></div>
+  </section>
+
+  <!-- 09 · Top-down learning -->
+  <section class="slide">
+    <div class="topline"><span>Learning</span><span>Top-down</span></div>
+    <main>
+      <div class="kicker" style="margin-bottom:12px">윈도우를 채우는 방법</div>
+      <h2>탑다운으로 공부합니다<br />문제에서 출발해 필요한 만큼만 끌어옵니다</h2>
+      <div class="figure figure-sm">
+        <svg viewBox="0 0 1040 330" role="img" aria-label="바텀업과 탑다운 공부법">
+          <!-- bottom-up stack -->
+          <text class="mono" x="0" y="16">BOTTOM-UP · 기초부터 전부</text>
+          <g transform="translate(0,34)">
+            <rect class="tok" x="0" y="200" width="380" height="44" rx="6"/><text class="m" x="190" y="228" text-anchor="middle">기초 이론</text>
+            <rect class="tok" x="30" y="150" width="320" height="44" rx="6"/><text class="m" x="190" y="178" text-anchor="middle">교과서 전체</text>
+            <rect class="tok" x="60" y="100" width="260" height="44" rx="6"/><text class="m" x="190" y="128" text-anchor="middle">응용</text>
+            <rect class="tok" x="90" y="50" width="200" height="44" rx="6"/><text class="m" x="190" y="78" text-anchor="middle">언젠가 만날 문제</text>
+            <text class="f" x="190" y="24" text-anchor="middle">쌓는 데 몇 년</text>
+          </g>
+          <!-- top-down tree -->
+          <text class="mono" x="520" y="16">TOP-DOWN · 문제에서 아래로 · 지식은 모델에서 필요할 때</text>
+          <g transform="translate(520,34)">
+            <rect class="tok win" x="140" y="0" width="240" height="44" rx="6"/><text x="260" y="28" text-anchor="middle">내 문제</text>
+            <path class="ln k" d="M260 44 V 70"/>
+            <rect class="tok win" x="140" y="70" width="240" height="44" rx="6"/><text x="260" y="98" text-anchor="middle">가설</text>
+            <path class="ln k" d="M260 114 V 130 M120 130 H 400 M120 130 V 148 M260 130 V 148 M400 130 V 148"/>
+            <rect class="tok" x="40" y="148" width="160" height="44" rx="6"/><text class="m" x="120" y="176" text-anchor="middle">필요한 지식</text>
+            <rect class="tok" x="180" y="148" width="160" height="44" rx="6"/><text class="m" x="260" y="176" text-anchor="middle">필요한 지식</text>
+            <rect class="tok" x="320" y="148" width="160" height="44" rx="6"/><text class="m" x="400" y="176" text-anchor="middle">필요한 지식</text>
+            <path class="ln a" d="M120 192 V 210 M260 192 V 210 M400 192 V 210 M120 210 H 400"/>
+            <path class="ln a" d="M260 210 V 236" marker-end="url(#ara)"/>
+            <rect class="tok good" x="140" y="240" width="240" height="44" rx="6"/><text class="w" x="260" y="268" text-anchor="middle">직접 검증</text>
+          </g>
+          <defs>
+            <marker id="ara" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#1f4fd1"/></marker>
+          </defs>
+        </svg>
+      </div>
+      <p class="lead">문제를 정의하고, 가설을 세우고, 모자란 지식은 그때 모델에게서 끌어옵니다.<br />직접 움직여 검증한 결과가 다시 다음 윈도우의 좋은 토큰이 됩니다.</p>
+    </main>
+    <div class="footer"><span>problem → hypothesis → verify</span><span>09 / 12</span></div>
+  </section>
+
+  <!-- 10 · Meat proxy -->
+  <section class="slide">
+    <div class="topline"><span>Meat proxy</span><span>meatproxy.me</span></div>
+    <main>
+      <div class="kicker">세 번째 부류에는 이름이 있습니다</div>
+      <h2>질문을 AI에 넘기고<br />답을 그대로 돌려주는 사람</h2>
+      <div class="chain">
+        <span>질문한 사람</span><span class="arrow">→</span>
+        <span class="you">당신<small>adds nothing but latency</small></span><span class="arrow">→</span>
+        <span>AI</span><span class="arrow">→</span>
+        <span class="you">당신</span><span class="arrow">→</span>
+        <span>질문한 사람</span>
+      </div>
+      <p class="lead">읽지 않고, 확인하지 않고, 자기 생각을 더하지 않습니다.<br />이 단계가 존재할 이유가 없습니다.</p>
+      <p class="note">meatproxy.me · “A meat proxy forwards AI answers, adding nothing but latency.”</p>
+    </main>
+    <div class="footer"><span>them → you → ai</span><span>10 / 12</span></div>
+  </section>
+
+  <!-- 11 · Everyone else -->
+  <section class="slide">
+    <div class="topline"><span>Everyone else</span><span></span></div>
+    <main>
+      <div class="kicker">그래서</div>
+      <h2>적당한 모델로 남들과 같은 질문을 던지는 사람은<br />모델 가격이 0으로 수렴할 때<br />함께 0으로 수렴합니다</h2>
+    </main>
+    <div class="footer"><span>price → 0</span><span>11 / 12</span></div>
+  </section>
+
+  <!-- 12 · Closing -->
+  <section class="slide end">
+    <div class="topline"><span>Closing</span><span></span></div>
+    <main>
+      <div class="end-grid">
+        <div>
+          <h1>자본이 없다면,<br />문제를 고르는 눈과<br />실행하는 손을 키워야 합니다.</h1>
+          <p class="lead">고맙습니다.</p>
+        </div>
+        <img src="./assets/q00-bow.png" alt="인사하는 Q00 캐릭터" />
+      </div>
+    </main>
+    <div class="footer"><span>github.com/Q00</span><span>12 / 12</span></div>
+  </section>
+
+</div>
+<div class="progress" id="progress"></div>
+
+<script>
+  const slides = Array.from(document.querySelectorAll(".slide"));
+  const progress = document.getElementById("progress");
+  let index = 0;
+
+  function show(next) {
+    if (next < 0 || next >= slides.length || next === index) return;
+    slides[index].classList.remove("active");
+    slides[index].classList.add("out");
+    index = next;
+    slides[index].classList.remove("out");
+    slides[index].classList.add("active");
+    progress.style.width = `${((index + 1) / slides.length) * 100}%`;
+    history.replaceState(null, "", `#${index + 1}`);
+  }
+
+  function move(delta) { show(index + delta); }
+
+  window.addEventListener("keydown", (event) => {
+    if (["ArrowRight", "ArrowDown", " ", "PageDown"].includes(event.key)) {
+      event.preventDefault();
+      move(1);
+    }
+    if (["ArrowLeft", "ArrowUp", "PageUp"].includes(event.key)) {
+      event.preventDefault();
+      move(-1);
+    }
+    if (event.key === "Home") show(0);
+    if (event.key === "End") show(slides.length - 1);
+  });
+
+  let touchStart = null;
+  window.addEventListener("touchstart", (event) => {
+    touchStart = event.changedTouches[0].clientX;
+  }, { passive: true });
+  window.addEventListener("touchend", (event) => {
+    if (touchStart === null) return;
+    const dx = event.changedTouches[0].clientX - touchStart;
+    if (Math.abs(dx) > 48) move(dx < 0 ? 1 : -1);
+    touchStart = null;
+  }, { passive: true });
+
+  const hashIndex = Number(window.location.hash.replace("#", "")) - 1;
+  if (Number.isInteger(hashIndex) && hashIndex >= 0 && hashIndex < slides.length) {
+    slides[0].classList.remove("active");
+    index = hashIndex;
+    slides[index].classList.add("active");
+  }
+  progress.style.width = `${((index + 1) / slides.length) * 100}%`;
+</script>
+</body>
+</html>

@@ -1,0 +1,900 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>믿을 수 있는 AI 시스템, 4C 프레임워크</title>
+<meta name="description" content="Ouroboros v0.39.0 · 4C 프레임워크와 암묵지 하네스 실습" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Noto+Sans+KR:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+<style>
+  :root {
+    --paper: #f7f4ed;
+    --ink: #171717;
+    --muted: #6b665d;
+    --faint: #a39b8e;
+    --line: #ddd6ca;
+    --charcoal: #20242b;
+    --blue: #2864d8;
+    --green: #17885d;
+    --amber: #b66b12;
+    --red: #b73d4a;
+    --violet: #7146b8;
+    --panel: rgba(255, 252, 246, 0.82);
+    --mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, monospace;
+    --sans: "Noto Sans KR", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  }
+
+  * { box-sizing: border-box; }
+  html, body { margin: 0; width: 100%; height: 100%; overflow: hidden; }
+  body, .slide * {
+    word-break: keep-all;
+    overflow-wrap: break-word;
+    line-break: strict;
+  }
+  h1, h2, h3, .lead { text-wrap: balance; }
+  .nb { white-space: nowrap; }
+  body {
+    background:
+      linear-gradient(90deg, rgba(23, 23, 23, 0.04) 1px, transparent 1px),
+      linear-gradient(rgba(23, 23, 23, 0.035) 1px, transparent 1px),
+      var(--paper);
+    background-size: 48px 48px;
+    color: var(--ink);
+    font-family: var(--sans);
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+
+  body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    background:
+      radial-gradient(circle at 16% 18%, rgba(40, 100, 216, 0.10), transparent 28%),
+      radial-gradient(circle at 82% 24%, rgba(23, 136, 93, 0.10), transparent 26%),
+      radial-gradient(circle at 78% 82%, rgba(182, 107, 18, 0.10), transparent 30%);
+  }
+
+  .deck { position: relative; width: 100vw; height: 100vh; overflow: hidden; }
+  .slide {
+    position: absolute; inset: 0;
+    display: grid; grid-template-rows: auto 1fr auto;
+    gap: 42px; padding: 56px 72px 46px;
+    opacity: 0; transform: translateX(28px);
+    transition: opacity 360ms ease, transform 360ms ease;
+    pointer-events: none;
+  }
+  .slide.active { opacity: 1; transform: translateX(0); pointer-events: auto; }
+  .slide.out { opacity: 0; transform: translateX(-28px); }
+
+  .topline, .footer, .kicker, .tag, .small, .source, .code, .svg-label { font-family: var(--mono); }
+  .topline {
+    display: flex; justify-content: space-between; gap: 24px;
+    color: var(--muted); font-size: 13px;
+    letter-spacing: 0.08em; text-transform: uppercase;
+  }
+  .footer {
+    display: flex; align-items: center; justify-content: space-between;
+    color: var(--faint); font-size: 12px; letter-spacing: 0.06em;
+  }
+  .progress {
+    position: fixed; left: 0; bottom: 0; height: 4px; width: 0;
+    background: linear-gradient(90deg, var(--blue), var(--green), var(--amber));
+    z-index: 10; transition: width 240ms ease;
+  }
+
+  main { min-height: 0; display: flex; flex-direction: column; justify-content: center; position: relative; }
+  h1, h2, h3, p { margin: 0; }
+  h1 {
+    max-width: 1180px;
+    font-size: clamp(44px, 6.4vw, 92px);
+    line-height: 1.02; font-weight: 800;
+  }
+  h2 {
+    max-width: 1080px;
+    font-size: clamp(42px, 5.4vw, 70px);
+    line-height: 1.04; font-weight: 800;
+  }
+  h3 { font-size: clamp(26px, 3.0vw, 40px); line-height: 1.14; font-weight: 800; }
+
+  .kicker {
+    margin-bottom: 20px; color: var(--blue);
+    font-size: 14px; font-weight: 600;
+    letter-spacing: 0.16em; text-transform: uppercase;
+  }
+  .lead {
+    margin-top: 28px; max-width: 920px; color: var(--muted);
+    font-size: clamp(22px, 2.4vw, 34px);
+    line-height: 1.42; font-weight: 500;
+  }
+
+  .grid-4 {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 16px; margin-top: 34px;
+  }
+  .grid-3 {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 18px; margin-top: 34px;
+  }
+  .grid-2 {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 22px; margin-top: 34px;
+  }
+
+  .card {
+    border: 1px solid var(--line);
+    border-radius: 8px; padding: 24px;
+    background: var(--panel);
+    box-shadow: 0 18px 50px rgba(41, 34, 23, 0.08);
+  }
+  .card h3 { font-size: 28px; }
+  .card p, li {
+    color: var(--muted);
+    font-size: 19px; line-height: 1.55;
+  }
+  .card p { margin-top: 12px; }
+  ul { margin: 18px 0 0; padding-left: 1.1em; }
+  li + li { margin-top: 10px; }
+
+  .plain-list { list-style: none; padding: 0; margin: 18px 0 0; }
+  .plain-list li { position: relative; padding-left: 20px; color: var(--muted); }
+  .plain-list li::before {
+    content: ""; position: absolute; left: 0; top: 0.82em;
+    width: 9px; height: 2px; background: currentColor;
+  }
+
+  .tag {
+    display: inline-flex; align-items: center; gap: 8px;
+    width: fit-content; margin-bottom: 16px;
+    border: 1px solid currentColor; border-radius: 999px;
+    padding: 6px 10px; font-size: 12px; font-weight: 600;
+    letter-spacing: 0.08em; text-transform: uppercase;
+  }
+  .blue { color: var(--blue); }
+  .green { color: var(--green); }
+  .amber { color: var(--amber); }
+  .red { color: var(--red); }
+  .violet { color: var(--violet); }
+
+  .panel {
+    border: 1px solid var(--line); border-radius: 8px;
+    background: rgba(255, 252, 246, 0.72); padding: 26px;
+  }
+
+  .code {
+    margin-top: 28px;
+    border: 1px solid #353a42; border-radius: 8px;
+    background: var(--charcoal); color: #e9edf2; padding: 24px;
+    font-size: clamp(16px, 1.5vw, 21px);
+    line-height: 1.55; white-space: pre-wrap;
+  }
+  code {
+    font-family: var(--mono);
+    font-size: 0.92em;
+    background: rgba(40, 100, 216, 0.08);
+    border: 1px solid rgba(40, 100, 216, 0.18);
+    border-radius: 4px;
+    padding: 1px 6px;
+    color: var(--ink);
+  }
+
+  .source { margin-top: 22px; color: var(--muted); font-size: 14px; line-height: 1.6; }
+
+  .cover-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 460px;
+    gap: 48px; align-items: end;
+  }
+
+  .portrait {
+    display: grid;
+    grid-template-columns: 110px 1fr;
+    gap: 22px; align-items: center;
+    margin-top: 32px; max-width: 620px;
+  }
+  .portrait img {
+    width: 110px; height: 110px;
+    border-radius: 50%; object-fit: cover;
+    border: 1px solid var(--line);
+  }
+
+  .qr { display: flex; gap: 26px; align-items: center; margin-top: 34px; }
+  .qr img {
+    width: 150px; height: 150px;
+    border: 1px solid var(--line); border-radius: 8px;
+    background: white; padding: 8px;
+  }
+  .small { color: var(--muted); font-size: 15px; line-height: 1.6; }
+
+  .compare-board {
+    display: grid;
+    grid-template-columns: 1fr 1px 1fr;
+    gap: 36px; margin-top: 34px;
+    align-items: stretch;
+  }
+  .divider-line { background: var(--ink); opacity: 0.4; }
+
+  .quote {
+    max-width: 980px;
+    font-size: clamp(34px, 4.4vw, 64px);
+    line-height: 1.18; font-weight: 800;
+  }
+  .attribution {
+    margin-top: 24px; color: var(--muted);
+    font-family: var(--mono); font-size: 14px;
+    letter-spacing: 0.08em;
+  }
+
+  .flow {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 14px; margin-top: 34px;
+  }
+  .step {
+    min-height: 180px;
+    border: 1px solid var(--line); border-radius: 8px;
+    padding: 20px; background: rgba(255, 252, 246, 0.72);
+  }
+  .step .num {
+    font-family: var(--mono); color: var(--faint);
+    font-size: 12px; letter-spacing: 0.16em; text-transform: uppercase;
+  }
+  .step strong { display: block; margin-top: 8px; font-size: 24px; line-height: 1.2; }
+  .step span {
+    display: block; margin-top: 12px;
+    color: var(--muted); font-size: 17px; line-height: 1.45;
+  }
+
+  .matrix-4c {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    grid-template-rows: repeat(2, 1fr);
+    gap: 18px; margin-top: 34px;
+  }
+  .cell {
+    border: 1px solid var(--line);
+    border-radius: 8px; padding: 26px;
+    background: rgba(255, 252, 246, 0.82);
+    box-shadow: 0 18px 50px rgba(41, 34, 23, 0.06);
+  }
+  .cell .letter {
+    font-family: var(--mono);
+    font-size: clamp(48px, 5vw, 72px);
+    font-weight: 800; line-height: 1;
+  }
+  .cell h3 { margin-top: 6px; font-size: 30px; }
+  .cell p { margin-top: 12px; color: var(--muted); font-size: 19px; line-height: 1.5; }
+
+  .stack {
+    display: grid; gap: 12px; margin-top: 30px;
+  }
+  .layer {
+    display: grid;
+    grid-template-columns: 200px 1fr 200px;
+    gap: 24px; align-items: center;
+    border: 1px solid var(--line); border-radius: 8px;
+    padding: 18px 22px;
+    background: rgba(255, 252, 246, 0.72);
+  }
+  .layer strong { font-family: var(--mono); font-size: 22px; }
+  .layer span { color: var(--muted); font-size: 19px; line-height: 1.45; }
+  .layer em {
+    font-family: var(--mono); font-style: normal;
+    font-size: 14px; color: var(--faint);
+    text-align: right;
+    letter-spacing: 0.08em; text-transform: uppercase;
+  }
+
+  .receipt {
+    border: 1px solid var(--ink); border-radius: 8px;
+    background: #fffdf8; padding: 26px;
+    font-family: var(--mono);
+    box-shadow: 0 24px 70px rgba(41, 34, 23, 0.12);
+  }
+  .receipt .line {
+    display: flex; justify-content: space-between; gap: 18px;
+    padding: 13px 0; border-bottom: 1px solid var(--line);
+    color: var(--muted); font-size: 15px;
+  }
+  .receipt .line:last-child { border-bottom: 0; }
+  .receipt strong { color: var(--ink); }
+
+  .incident {
+    display: grid;
+    grid-template-columns: 0.88fr 1.12fr;
+    gap: 44px; align-items: center;
+  }
+
+  .pair {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 28px; margin-top: 30px;
+  }
+  .pair .panel h3 { font-size: 26px; margin-bottom: 12px; }
+  .pair .panel p { color: var(--muted); font-size: 19px; line-height: 1.5; }
+
+  .checklist {
+    margin-top: 24px;
+    border: 1px solid var(--line); border-radius: 8px;
+    background: rgba(255, 252, 246, 0.78); padding: 22px;
+  }
+  .checklist li {
+    list-style: none; position: relative; padding-left: 32px;
+    color: var(--ink); font-size: 19px;
+  }
+  .checklist li + li { margin-top: 12px; }
+  .checklist li::before {
+    content: "□"; position: absolute; left: 0; top: 0;
+    font-family: var(--mono); color: var(--blue);
+    font-size: 22px; font-weight: 600;
+  }
+
+  @media (max-width: 900px) {
+    .slide { padding: 34px 24px 32px; gap: 18px; }
+    .cover-grid, .grid-2, .grid-3, .grid-4, .flow, .matrix-4c,
+    .compare-board, .incident, .pair { grid-template-columns: 1fr; }
+    .layer { grid-template-columns: 1fr; }
+    .divider-line { display: none; }
+    .portrait { grid-template-columns: 72px 1fr; }
+    .portrait img { width: 72px; height: 72px; }
+  }
+</style>
+</head>
+<body>
+<div class="deck" id="deck">
+
+  <!-- 01 Cover -->
+  <section class="slide active">
+    <div class="topline"><span>Fastcampus seminar</span><span>Ouroboros v0.39.0</span></div>
+    <main>
+      <div class="cover-grid">
+        <div>
+          <div class="kicker">Harness A to Z</div>
+          <h1>믿을 수 있는 AI 시스템,<br />4C 프레임워크</h1>
+          <p class="lead">확률을 결정으로 바꾸는 네 개의 경계 — <br />Contract · Context · Control · Confidence</p>
+        </div>
+        <div>
+          <div class="portrait" style="grid-template-columns:220px 1fr;gap:28px">
+            <img src="./assets/speaker.jpeg" alt="Jaegyu Lee" style="width:220px;height:220px" />
+            <p class="small" style="font-size:22px;line-height:1.55">Jaegyu Lee · Q00<br />Ouroboros maintainer</p>
+          </div>
+          <div class="qr" style="margin-top:40px;gap:28px">
+            <img src="./assets/linkedin-qr.png" alt="LinkedIn QR" style="width:240px;height:240px" />
+            <p class="small" style="font-size:22px;line-height:1.55">LinkedIn<br />세션 후에<br />이어서 얘기해요</p>
+          </div>
+        </div>
+      </div>
+    </main>
+    <div class="footer"><span>fastcampus.co.kr/data_online_harnessa2z</span><span>01</span></div>
+  </section>
+
+  <!-- 02 Opening question -->
+  <section class="slide">
+    <div class="topline"><span>Opening</span><span>Reasoner vs villain</span></div>
+    <main>
+      <div class="kicker">오늘의 질문</div>
+      <h2 class="quote">훌륭한 추론 엔진이,<br />왜 프로덕션의 빌런이 될까?</h2>
+      <p class="lead">통제되지 않은 LLM은 야생의 모델입니다.<br />4C Stack은 이 모델을 엔지니어링 도구로 가두는 하네스의 설계도입니다.</p>
+    </main>
+    <div class="footer"><span>야생의 모델 → 가두는 하네스</span><span>02</span></div>
+  </section>
+
+  <!-- 03 Done report problem -->
+  <section class="slide">
+    <div class="topline"><span>Problem</span><span>Self-report failure</span></div>
+    <main>
+      <div class="incident">
+        <div>
+          <div class="kicker">The bug</div>
+          <h2>에이전트가 done이라 말해도,<br />그건 증거가 아닙니다</h2>
+          <p class="lead">에이전트는 done이라고 말합니다.<br />그 말을 그대로 믿으면, 환각이 시스템에 스며듭니다.</p>
+        </div>
+        <div class="receipt">
+          <div class="line"><span>agent says</span><strong>done</strong></div>
+          <div class="line"><span>changed files</span><strong>unknown</strong></div>
+          <div class="line"><span>test output</span><strong>not bound</strong></div>
+          <div class="line"><span>AC verdict</span><strong>self-reported</strong></div>
+          <div class="line"><span>system action</span><strong class="red">reject</strong></div>
+        </div>
+      </div>
+    </main>
+    <div class="footer"><span>증거 없는 완료는 입력일 뿐</span><span>03</span></div>
+  </section>
+
+  <!-- 04 v0.39.0 / Trace Guard -->
+  <section class="slide">
+    <div class="topline"><span>Release</span><span>v0.39.0</span></div>
+    <main>
+      <div class="kicker">Ouroboros v0.39.0 · <span style="color:var(--violet)">positioned at C₄ Confidence</span></div>
+      <h2>Trace Guard —<br />체인 위의 결정론 게이트</h2>
+      <p class="lead">상위 에이전트의 모든 주장은 실제 증거에 묶입니다.<br />증거가 없는 주장은 통과하지 못합니다 — 결정론 검증의 자리.</p>
+      <div class="grid-3">
+        <div class="card">
+          <span class="tag blue">Before</span>
+          <h3>자기 보고</h3>
+          <p>완료 텍스트가 곧 결과가 되는 구조 — 환각이 그대로 새어 들어옵니다.</p>
+        </div>
+        <div class="card">
+          <span class="tag amber">Gate</span>
+          <h3>Trace Guard</h3>
+          <p>실행 체인 위에 결정론 검사기를 둡니다 — 증거가 있으면 통과, 없으면 차단.</p>
+        </div>
+        <div class="card">
+          <span class="tag green">After</span>
+          <h3>검증된 결과</h3>
+          <p>확률적 출력이 신뢰할 만한 결과물로 바뀝니다 — 같은 입력은 같은 판정.</p>
+        </div>
+      </div>
+    </main>
+    <div class="footer"><span>github.com/Q00/ouroboros · v0.39.0</span><span>04</span></div>
+  </section>
+
+  <!-- 05 Why 4C -->
+  <section class="slide">
+    <div class="topline"><span>Framework</span><span>Why four boundaries</span></div>
+    <main>
+      <div class="kicker">왜 네 개의 경계인가</div>
+      <h2>신뢰는 한 군데서<br />만들어지지 않습니다</h2>
+      <p class="lead">약속을 했어도 상황이 어긋나면 무너지고,<br />상황을 맞춰도 강제 장치가 없으면 다시 어긋납니다.<br />네 자리 모두에서 경계를 세워야 결과를 믿을 수 있습니다.</p>
+    </main>
+    <div class="footer"><span>4C = 네 개의 분리된 경계</span><span>05</span></div>
+  </section>
+
+  <!-- 06 4C matrix -->
+  <section class="slide">
+    <div class="topline"><span>4C Stack</span><span>At a glance</span></div>
+    <main>
+      <div class="kicker">한눈에 보는 4C</div>
+      <h2>4C Stack Framework</h2>
+      <div class="matrix-4c">
+        <div class="cell">
+          <div class="letter blue">C₁</div>
+          <h3>Contract — 무엇을 할 것인가</h3>
+          <p>에이전트가 수행할 Task의 범위를 획정하는 최소한의 약속.</p>
+        </div>
+        <div class="cell">
+          <div class="letter green">C₂</div>
+          <h3>Context — 무엇을 알고 있는가</h3>
+          <p>정보 선별, 상태 관리, 세션 관리 — Context Bloat을 막고 필요한 데이터만 주입.</p>
+        </div>
+        <div class="cell">
+          <div class="letter amber">C₃</div>
+          <h3>Control — 어떻게 움직일 것인가</h3>
+          <p>Socratic Reasoning · 단계별 검증으로 실행 흐름을 제어하고, 엉뚱한 길을 막습니다.</p>
+        </div>
+        <div class="cell">
+          <div class="letter violet">C₄</div>
+          <h3>Confidence — 위임이 가능한가</h3>
+          <p>모델을 결정론으로 검증해 같은 입력은 같은 판정. 통과하지 못하면 Control로 되돌립니다.</p>
+        </div>
+      </div>
+    </main>
+    <div class="footer"><span>The 4C stack</span><span>06</span></div>
+  </section>
+
+  <!-- 07 Contract -->
+  <section class="slide">
+    <div class="topline"><span>C₁ Contract</span><span>What to do</span></div>
+    <main>
+      <div class="kicker">C₁ — Contract · 무엇을 할 것인가</div>
+      <h2>Task의 범위 —<br />최소한의 약속이 먼저</h2>
+      <p class="lead">에이전트가 무엇을 끝내야 하는지 미리 정해두지 않으면,<br />범위가 계속 부풀고 끝나는 시점도 사라집니다.</p>
+      <div class="grid-2">
+        <div class="card">
+          <span class="tag red">Without</span>
+          <h3>"퍼즐 게임 만들어줘"</h3>
+          <ul class="plain-list">
+            <li>엔진은 누가 고르는가</li>
+            <li>출시 주기는 얼마인가</li>
+            <li>성공의 기준은 무엇인가</li>
+          </ul>
+        </div>
+        <div class="card">
+          <span class="tag green">With contract</span>
+          <h3>Seed: 목표 + 제약 + AC</h3>
+          <ul class="plain-list">
+            <li>주 1회 모바일 앱 출시</li>
+            <li>4주간 매출 10만원 기준 관측</li>
+            <li>실패 사유는 다음 사이클에 반영</li>
+          </ul>
+        </div>
+      </div>
+      <p class="source">Source: Symposium README · Mobile puzzle game seed example.</p>
+    </main>
+    <div class="footer"><span>Goal · Constraints · Acceptance criteria</span><span>07</span></div>
+  </section>
+
+  <!-- 08 Context -->
+  <section class="slide">
+    <div class="topline"><span>C₂ Context</span><span>What it knows</span></div>
+    <main>
+      <div class="kicker">C₂ — Context · 무엇을 알고 있는가</div>
+      <h2>정보 선별 ·<br />Context Bloat 방지</h2>
+      <p class="lead">모델에 정말 필요한 데이터만 골라서 주입합니다.<br />상태 관리, 세션 관리로 맥락이 부풀지 않게 잡아둡니다.</p>
+      <div class="grid-2">
+        <div class="card">
+          <span class="tag red">Bloat</span>
+          <h3>전부 다 넣기</h3>
+          <ul class="plain-list">
+            <li>긴 대화 이력 전체</li>
+            <li>관계없는 문서까지 RAG</li>
+            <li>이전 세션 잔재가 그대로</li>
+          </ul>
+        </div>
+        <div class="card">
+          <span class="tag green">Selected</span>
+          <h3>필요한 만큼만</h3>
+          <ul class="plain-list">
+            <li>Task에 묶인 정보만 추출</li>
+            <li>상태는 외부 저장소에 분리</li>
+            <li>세션 경계로 잔재 제거</li>
+          </ul>
+        </div>
+      </div>
+      <p class="source">덜 넣을수록 추론은 더 명확해집니다.</p>
+    </main>
+    <div class="footer"><span>Selection · State · Session</span><span>08</span></div>
+  </section>
+
+  <!-- 09 Control -->
+  <section class="slide">
+    <div class="topline"><span>C₃ Control</span><span>How it moves</span></div>
+    <main>
+      <div class="kicker">C₃ — Control · 어떻게 움직일 것인가</div>
+      <h2 style="font-size:clamp(32px,4.4vw,58px);white-space:nowrap">엉뚱한 길로 빠지지 않게 흐름을 잡는다</h2>
+      <p class="lead">Socratic Reasoning으로 의도를 좁히고,<br />단계별 검증으로 실행 흐름을 한 칸씩 통과시킵니다.</p>
+      <div class="grid-3">
+        <div class="card">
+          <span class="tag blue">Socratic</span>
+          <h3>의도를 좁힌다</h3>
+          <p>코드 작성에 앞서 wonder → reflect → refine으로 의도의 빈칸을 먼저 채웁니다.</p>
+        </div>
+        <div class="card">
+          <span class="tag green">Step gate</span>
+          <h3>단계별 검증</h3>
+          <p>한 단계가 통과해야 다음 단계로 — Trace Guard가 결정론 게이트 역할.</p>
+        </div>
+        <div class="card">
+          <span class="tag amber">Tool envelope</span>
+          <h3>행동 범위 제한</h3>
+          <p>Task profile별로 쓸 수 있는 도구의 모양과 호출 형식이 정해집니다.</p>
+        </div>
+      </div>
+    </main>
+    <div class="footer"><span>Reasoning + Gate + Envelope</span><span>09</span></div>
+  </section>
+
+  <!-- 10 Confidence -->
+  <section class="slide">
+    <div class="topline"><span>C₄ Confidence</span><span>Are we sure</span></div>
+    <main>
+      <div class="kicker">C₄ — Confidence · 위임이 가능한가</div>
+      <h2>결정론으로 검증해야<br />모델에 위임할 수 있다</h2>
+      <p class="lead">사람의 눈으로 매번 확인해야 한다면 위임이 아닙니다.<br />같은 입력에 같은 판정이 나오는 결정론 검증이 있어야, 모델을 안심하고 맡길 수 있습니다.</p>
+      <div class="pair">
+        <div class="panel">
+          <h3 class="blue">Deterministic check</h3>
+          <p>증거 → 규칙 기반 검증기 → PASS / FAIL. 호출자마다 결과가 달라지지 않습니다.</p>
+        </div>
+        <div class="panel">
+          <h3 class="green">Delegation</h3>
+          <p>검증이 결정론이라 사람이 매번 들여다보지 않아도 됨 — 그래서 비로소 위임이 됩니다.</p>
+        </div>
+      </div>
+      <p class="source">검증을 통과하지 못하면 Control로 되돌려 수정 — Confidence → Control 루프로 4C Stack이 닫힙니다.</p>
+    </main>
+    <div class="footer"><span>Deterministic check → Delegation</span><span>10</span></div>
+  </section>
+
+  <!-- 11 4C stack visual -->
+  <section class="slide">
+    <div class="topline"><span>4C Stack</span><span>How it stacks</span></div>
+    <main>
+      <div class="kicker">층층이 쌓아 보면</div>
+      <h2 style="font-size:clamp(32px,4.4vw,58px);white-space:nowrap">무엇을 / 무엇을 / 어떻게 / 위임 가능한가</h2>
+      <div class="stack">
+        <div class="layer"><strong class="blue">C₁ Contract</strong><span>무엇을 할 것인가 — Task 범위와 최소 약속</span><em>What to do</em></div>
+        <div class="layer"><strong class="green">C₂ Context</strong><span>무엇을 알고 있는가 — 정보 선별 · 상태 · 세션</span><em>What it knows</em></div>
+        <div class="layer"><strong class="amber">C₃ Control</strong><span>어떻게 움직일 것인가 — Socratic 추론 · 단계 검증</span><em>How it moves</em></div>
+        <div class="layer"><strong class="violet">C₄ Confidence</strong><span>위임이 가능한가 — 결정론 검증 · Trace Guard · Control로 피드백</span><em>Can we delegate</em></div>
+      </div>
+      <p class="source">Trace Guard는 C₄ Confidence 자리에 놓인 결정론 검증기 — 통과하지 못한 결과는 Control로 다시 돌려보냅니다.</p>
+    </main>
+    <div class="footer"><span>Confidence → Control 피드백 루프</span><span>11</span></div>
+  </section>
+
+  <!-- 12 What is a harness -->
+  <section class="slide">
+    <div class="topline"><span>Harness</span><span>Definition</span></div>
+    <main>
+      <div class="kicker">하네스란</div>
+      <h2>4C를 코드로<br />엮어내는 장치</h2>
+      <p class="lead">하네스는 프롬프트가 아닙니다.<br />4C 경계를 실행 시점에 강제하는 작은 운영체제입니다.</p>
+      <div class="compare-board">
+        <div class="card">
+          <span class="tag red">프롬프트 루프</span>
+          <h3>대화 = 상태</h3>
+          <ul class="plain-list">
+            <li>긴 배경 설명</li>
+            <li>암묵적 선호</li>
+            <li>재시작하면 사라지는 의도</li>
+          </ul>
+        </div>
+        <div class="divider-line"></div>
+        <div class="card">
+          <span class="tag green">하네스 루프</span>
+          <h3>계약 = 상태</h3>
+          <ul class="plain-list">
+            <li>Seed Contract</li>
+            <li>Typed evidence</li>
+            <li>Verifier gate · replay</li>
+          </ul>
+        </div>
+      </div>
+    </main>
+    <div class="footer"><span>Prompt ≠ Harness</span><span>12</span></div>
+  </section>
+
+  <!-- 13 Tacit knowledge -->
+  <section class="slide">
+    <div class="topline"><span>Tacit knowledge</span><span>Polanyi</span></div>
+    <main>
+      <div class="kicker">암묵지 문제</div>
+      <h2 class="quote">"우리는 말로 표현할 수 있는 것보다<br />더 많은 것을 알고 있다."</h2>
+      <p class="attribution">— Michael Polanyi, <em>The Tacit Dimension</em> (1966)</p>
+      <p class="lead" style="margin-top:36px">사용자의 머리에 있고, 프롬프트에는 없는 지식 —<br />이걸 꺼내지 못하면 모델은 자기 사전으로 빈칸을 채웁니다.</p>
+    </main>
+    <div class="footer"><span>머릿속에만 머무는 지식</span><span>13</span></div>
+  </section>
+
+  <!-- 14 Symposium -->
+  <section class="slide">
+    <div class="topline"><span>Symposium</span><span>Socratic harness</span></div>
+    <main>
+      <div class="kicker">오늘 함께 쓸 도구</div>
+      <h2>Symposium —<br />암묵지를 꺼내는 하네스</h2>
+      <p class="lead">Ouroboros의 인터뷰 레이어를 따로 떼어낸 작은 스킬 팩.<br />모호한 요청을 완결된 Seed로 다듬습니다.</p>
+      <div class="grid-3">
+        <div class="card">
+          <span class="tag blue">Wonder</span>
+          <h3>의미 넓히기</h3>
+          <p>그 단어가 또 무엇을 뜻할 수 있는지 살펴봅니다.</p>
+        </div>
+        <div class="card">
+          <span class="tag green">Reflect · Refine</span>
+          <h3>차이 좁히기</h3>
+          <p>모델의 해석과 사용자의 의도가 어디서 갈라지는지 비춥니다.</p>
+        </div>
+        <div class="card">
+          <span class="tag amber">Restate</span>
+          <h3>한 문장으로 마무리</h3>
+          <p>다른 사람이 그대로 실행할 수 있는 목표 한 줄로 마칩니다.</p>
+        </div>
+      </div>
+      <p class="source">Source: github.com/Q00/Symposium · MIT.</p>
+    </main>
+    <div class="footer"><span>Vague request → closed Seed</span><span>14</span></div>
+  </section>
+
+  <!-- 15 socrates loop -->
+  <section class="slide">
+    <div class="topline"><span>socrates</span><span>Interview loop</span></div>
+    <main>
+      <div class="kicker">암묵지를 꺼내는 4단계</div>
+      <h2 style="font-size:clamp(32px,4.4vw,58px);white-space:nowrap">wonder → reflect → refine → restate</h2>
+      <div class="flow">
+        <div class="step">
+          <span class="num">01 · wonder</span>
+          <strong>의미 펼치기</strong>
+          <span>요청 뒤에 숨은 단어가 또 무엇을 뜻할 수 있는지 살펴봅니다.</span>
+        </div>
+        <div class="step">
+          <span class="num">02 · reflect</span>
+          <strong>차이 비추기</strong>
+          <span>모델의 해석과 사용자의 의도가 어디서 갈라지는지 비교합니다.</span>
+        </div>
+        <div class="step">
+          <span class="num">03 · refine</span>
+          <strong>합치기</strong>
+          <span>드러난 차이를 한 사용자 승인된 공유 의미로 합칩니다.</span>
+        </div>
+        <div class="step">
+          <span class="num">04 · restate</span>
+          <strong>한 줄로 마무리</strong>
+          <span>공유 의미를 다른 사람이 그대로 실행할 수 있는 목표 한 줄로 다듬습니다.</span>
+        </div>
+      </div>
+      <p class="source">머릿속에만 있던 전제가 한 단계씩 표면으로 — 그렇게 모호한 요청이 Seed로 닫힙니다.</p>
+    </main>
+    <div class="footer"><span>Seed = Goal + Constraints + AC</span><span>15</span></div>
+  </section>
+
+  <!-- 16 Symposium decomposed — code-level mapping -->
+  <section class="slide">
+    <div class="topline"><span>Case study · 1/2</span><span>Symposium · where 4C lives</span></div>
+    <main>
+      <div class="kicker">Symposium 코드를 4C로 분해해 보기</div>
+      <h2>이미 만들어진 하네스 —<br />어디에 4C가 살아 있나</h2>
+      <div class="grid-2" style="margin-top:24px;gap:18px">
+        <div class="card">
+          <span class="tag blue">C₁ Contract</span>
+          <h3>Seed Gate · 3슬롯 YAML</h3>
+          <ul class="plain-list">
+            <li><code>socrates.md</code> top-level <code>## Seed</code></li>
+            <li>3슬롯: <code>goal · constraints · acceptance_criteria</code></li>
+            <li>슬롯 누락 시 다음 단계 차단</li>
+            <li>5-cycle 후에도 비면 <code>empty</code>로 마킹</li>
+          </ul>
+        </div>
+        <div class="card">
+          <span class="tag green">C₂ Context</span>
+          <h3>scratch 파일 3분할</h3>
+          <ul class="plain-list">
+            <li><code>socrates.md</code> — 현재 Seed/Ontology</li>
+            <li><code>evolve-step.md</code> — 감사 누적</li>
+            <li><code>interview-harness.md</code> — 이전 스냅샷</li>
+            <li>"canonical 최신 1개만 유지" 룰로 Bloat 차단</li>
+          </ul>
+        </div>
+        <div class="card">
+          <span class="tag amber">C₃ Control</span>
+          <h3>sub-skill 호출 + 휴먼 게이트</h3>
+          <ul class="plain-list">
+            <li>wonder → reflect → refine → restate</li>
+            <li>sub-skill 호출, 인라인 금지</li>
+            <li>5-cycle hard cap (safety valve)</li>
+            <li>auto-adopt 금지 · boundary 동치 user confirm</li>
+          </ul>
+        </div>
+        <div class="card">
+          <span class="tag violet">C₄ Confidence</span>
+          <h3>결정론 수렴 공식</h3>
+          <ul class="plain-list">
+            <li>idea 0/1 + boundary 0/1 + properties Jaccard</li>
+            <li>평균 ≥ <strong>0.85</strong> → 수렴</li>
+            <li><code>stop_reason: convergence</code> / <code>safety_valve</code></li>
+            <li>사람이 매번 안 봐도 됨 → 위임 성립</li>
+          </ul>
+        </div>
+      </div>
+    </main>
+    <div class="footer"><span>Schema · State split · Gates · Deterministic threshold</span><span>16</span></div>
+  </section>
+
+  <!-- 17 Implementation patterns — replicate in your system -->
+  <section class="slide">
+    <div class="topline"><span>Case study · 2/2</span><span>Replicate the pattern</span></div>
+    <main>
+      <div class="kicker">우리 시스템에 어떻게 옮길까</div>
+      <h2>네 가지 패턴 —<br />4C를 직접 구현하는 법</h2>
+      <div class="grid-2" style="margin-top:24px;gap:18px">
+        <div class="card">
+          <span class="tag blue">Contract 패턴</span>
+          <h3>스키마로 외부화</h3>
+          <ul class="plain-list">
+            <li>"끝의 기준"을 YAML/JSON 스키마로 선언</li>
+            <li>자유 텍스트 금지, 필수 슬롯 명시</li>
+            <li>슬롯 미충족 → 게이트 차단</li>
+            <li>모름은 <code>empty</code>로 표기 (추측 금지)</li>
+          </ul>
+        </div>
+        <div class="card">
+          <span class="tag green">Context 패턴</span>
+          <h3>State 파일을 갈라라</h3>
+          <ul class="plain-list">
+            <li>"지금 사실" · "어떻게 왔는가" · "이전 비교 대상" 분리</li>
+            <li>canonical 최신은 항상 1개</li>
+            <li>나머지는 append-only 로그</li>
+            <li>세션 경계로 잔재 제거</li>
+          </ul>
+        </div>
+        <div class="card">
+          <span class="tag amber">Control 패턴</span>
+          <h3>단계 호출 + 안전밸브</h3>
+          <ul class="plain-list">
+            <li>단계를 sub-skill/함수로 분해해 호출</li>
+            <li>cycle 상한을 코드 레벨로 명시</li>
+            <li>사람 결정 지점 명시</li>
+            <li>auto-adopt 금지 규칙을 lint처럼 강제</li>
+          </ul>
+        </div>
+        <div class="card">
+          <span class="tag violet">Confidence 패턴</span>
+          <h3>수렴 공식 + verdict</h3>
+          <ul class="plain-list">
+            <li>판정을 결정론 공식으로 환산</li>
+            <li>임계값과 비교해 PASS/FAIL 결정</li>
+            <li><code>stop_reason</code> 같은 verdict 라벨을 출력에 포함</li>
+            <li>후속 시스템이 사람 없이도 분기 가능</li>
+          </ul>
+        </div>
+      </div>
+    </main>
+    <div class="footer"><span>Schema → State → Gates → Verdict</span><span>17</span></div>
+  </section>
+
+  <!-- 18 Takeaway -->
+  <section class="slide">
+    <div class="topline"><span>Takeaway</span><span>Close the loop</span></div>
+    <main>
+      <div class="kicker">Takeaway</div>
+      <h2 style="font-size:clamp(34px,4.6vw,60px)">야생의 모델 → 엔지니어링 도구로</h2>
+      <p class="lead" style="max-width:1080px">Contract로 할 일을 정하고, Context로 알 것만 주입하고,<br />Control로 흐름을 잡고, Confidence로 결정론 검증을 걸어 위임을 허락합니다.</p>
+      <div class="grid-2" style="margin-top:36px;gap:36px;align-items:start">
+        <div class="panel" style="display:flex;flex-direction:column;align-items:center;gap:18px;padding:24px">
+          <img src="./assets/ouroboros-repo-qr.png" alt="Ouroboros repository QR" style="width:280px;height:280px;border:1px solid var(--line);border-radius:8px;background:white;padding:10px" />
+          <div style="text-align:center">
+            <h3 style="font-size:30px">Ouroboros</h3>
+            <p class="small" style="margin-top:10px;font-size:17px">github.com/Q00/ouroboros<br /><span class="nb">Symposium · github.com/Q00/Symposium</span></p>
+          </div>
+        </div>
+        <div class="panel" style="display:flex;flex-direction:column;align-items:center;gap:18px;padding:24px">
+          <img src="./assets/fastcampus-qr.png" alt="Fastcampus seminar QR" style="width:280px;height:280px;border:1px solid var(--line);border-radius:8px;background:white;padding:10px" />
+          <div style="text-align:center">
+            <h3 style="font-size:30px">Fastcampus</h3>
+            <p class="small" style="margin-top:10px;font-size:17px">Harness A to Z<br /><span class="nb">fastcampus.co.kr/data_online_harnessa2z</span></p>
+          </div>
+        </div>
+      </div>
+    </main>
+    <div class="footer"><span>Thank you</span><span>18</span></div>
+  </section>
+
+</div>
+<div class="progress" id="progress"></div>
+<script>
+  const slides = Array.from(document.querySelectorAll(".slide"));
+  const progress = document.getElementById("progress");
+  let index = 0;
+
+  function show(next) {
+    if (next < 0 || next >= slides.length || next === index) return;
+    slides[index].classList.remove("active");
+    slides[index].classList.add("out");
+    index = next;
+    slides[index].classList.remove("out");
+    slides[index].classList.add("active");
+    progress.style.width = `${((index + 1) / slides.length) * 100}%`;
+    history.replaceState(null, "", `#${index + 1}`);
+  }
+
+  function move(delta) { show(index + delta); }
+
+  window.addEventListener("keydown", (event) => {
+    if (["ArrowRight", "ArrowDown", " ", "PageDown"].includes(event.key)) {
+      event.preventDefault(); move(1);
+    }
+    if (["ArrowLeft", "ArrowUp", "PageUp"].includes(event.key)) {
+      event.preventDefault(); move(-1);
+    }
+    if (event.key === "Home") show(0);
+    if (event.key === "End") show(slides.length - 1);
+  });
+
+  let touchStart = null;
+  window.addEventListener("touchstart", (event) => {
+    touchStart = event.changedTouches[0].clientX;
+  }, { passive: true });
+  window.addEventListener("touchend", (event) => {
+    if (touchStart === null) return;
+    const dx = event.changedTouches[0].clientX - touchStart;
+    if (Math.abs(dx) > 48) move(dx < 0 ? 1 : -1);
+    touchStart = null;
+  }, { passive: true });
+
+  const hashIndex = Number(window.location.hash.replace("#", "")) - 1;
+  if (Number.isInteger(hashIndex) && hashIndex >= 0 && hashIndex < slides.length) {
+    slides[0].classList.remove("active");
+    index = hashIndex;
+    slides[index].classList.add("active");
+  }
+  progress.style.width = `${((index + 1) / slides.length) * 100}%`;
+</script>
+</body>
+</html>

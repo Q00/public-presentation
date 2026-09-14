@@ -1,0 +1,465 @@
+% ======================================================================
+%  우로보로스 Welcome · 초보지만 AI는 잘하고 싶어
+%  OOO WELCOME · 로컬호스트Web3 · 2026-08-23 (일) 15:00 · 약 20 min
+%  빌드: xelatex -interaction=nonstopmode ouroboros-welcome-localhost.tex (2회)
+%  샘플: aws-kiro-ouroboros.tex 매크로 기반 + 웰컴용 파스텔 변형
+% ======================================================================
+\documentclass[11pt,aspectratio=169]{beamer}
+
+% ---------- 폰트 ----------
+\usepackage{fontspec}
+\usepackage{xeCJK}
+\setmainfont{Pretendard}
+\setsansfont{Pretendard}
+\setmonofont{IBM Plex Mono}
+\setCJKmainfont{Pretendard}
+\setCJKsansfont{Pretendard}
+\setCJKmonofont{Apple SD Gothic Neo}
+\xeCJKsetup{CJKspace=true, CJKecglue={\hskip 0.06em plus 0.03em}, CJKglue={\penalty10000\hskip0pt plus 0.08\baselineskip}}
+\xeCJKDeclareCharClass{Default}{"00B7, "2013, "2014, "201C, "201D}
+
+\newfontfamily\HeadLat{Pretendard Black}
+\newCJKfontfamily\HeadKor{Pretendard Black}
+\newfontfamily\PullLat{Pretendard ExtraBold}
+\newCJKfontfamily\PullKor{Pretendard ExtraBold}
+\newcommand{\HeadFont}{\HeadLat\HeadKor}
+\newcommand{\PullFont}{\PullLat\PullKor}
+
+% ---------- 팔레트 (화이트 + 네이비 + 코랄 + 파스텔) ----------
+\definecolor{cPaper}{HTML}{FFFFFF}
+\definecolor{cInk}{HTML}{121212}
+\definecolor{cGray}{HTML}{474747}
+\definecolor{cFaint}{HTML}{9C9C9C}
+\definecolor{cLine}{HTML}{E5E5E5}
+\definecolor{cAcc}{HTML}{E0492E}
+\definecolor{cDark}{HTML}{1C1E21}
+\definecolor{cGreen}{HTML}{14237A}
+\definecolor{cMint}{HTML}{C2D1F7}
+% 웰컴용 파스텔
+\definecolor{cSky}{HTML}{5B8DEF}
+\definecolor{cSoftSky}{HTML}{EAF1FD}
+\definecolor{cSoftCoral}{HTML}{FDEDEA}
+\definecolor{cSoftSun}{HTML}{FFF4D6}
+\definecolor{cSoftLeaf}{HTML}{E8F6EC}
+\definecolor{cLeaf}{HTML}{2E9E5B}
+
+% ---------- beamer 기본 ----------
+\usepackage{tikz}
+\usetikzlibrary{calc}
+\usepackage{graphicx}
+\usepackage{array}
+\usepackage{tabularx}
+\usepackage{colortbl}
+\usepackage{booktabs}
+\setbeamertemplate{navigation symbols}{}
+\setbeamertemplate{footline}{}
+\setbeamertemplate{frametitle}{}
+\setbeamertemplate{itemize items}{\textcolor{cAcc}{--}}
+\setbeamercolor{background canvas}{bg=cPaper}
+\setbeamercolor{normal text}{fg=cInk}
+\setbeamersize{text margin left=10.5mm, text margin right=10.5mm}
+\linespread{1.0}
+\emergencystretch=3em
+
+% ---------- 타이포 매크로 ----------
+\newenvironment{eslide}[2]{%
+  \begin{frame}[t,environment=eslide]%
+  \fontsize{6.5}{8.5}\selectfont
+  \vspace*{2.5mm}
+  \minipage[c][200pt][c]{\textwidth}
+  \fontsize{6.5}{8.5}\selectfont
+}{%
+  \endminipage
+  \end{frame}%
+}
+\newenvironment{gslide}{%
+  \setbeamercolor{background canvas}{bg=cGreen}%
+  \begin{frame}[c,environment=gslide]%
+}{%
+  \end{frame}%
+}
+\newcommand{\divslide}[3]{%
+  \begin{minipage}{0.94\textwidth}
+    {\PullFont\fontsize{10}{12}\selectfont\color{cMint}#1\par}\vspace{5mm}
+    {\HeadFont\fontsize{25}{32}\selectfont\color{white}\raggedright#2\par}\vspace{5.5mm}
+    {\fontsize{8.5}{13.5}\selectfont\color{cMint}\raggedright#3\par}
+  \end{minipage}}
+
+\newcommand{\kick}[1]{{\bfseries\fontsize{7}{9}\selectfont\color{cAcc}#1}}
+\newcommand{\kickn}[1]{{\bfseries\fontsize{7}{9}\selectfont\color{cGray}#1}}
+\newcommand{\hTwo}[1]{{\par\HeadFont\fontsize{16.5}{21}\selectfont\color{cInk}\raggedright#1\par}}
+\newcommand{\eacc}[1]{\textcolor{cAcc}{#1}}
+\newcommand{\esky}[1]{\textcolor{cSky}{#1}}
+\newcommand{\lead}[1]{{\par\fontsize{8}{12.4}\selectfont\color{cGray}\raggedright#1\par}}
+\newcommand{\notep}[1]{{\par\fontsize{6.4}{9.2}\selectfont\color{cGray}\raggedright{\color{cAcc}$\rightarrow$\ }#1\par}}
+\newcommand{\srcp}[1]{\par\noindent\begin{minipage}{\linewidth}{\fontsize{5.4}{7.4}\selectfont\color{cFaint}\raggedright #1\par}\end{minipage}\par}
+\newcommand{\accmark}{{\color{cAcc}\rule{14mm}{0.8pt}}\par\vspace{4mm}}
+
+\newcommand{\entry}[4]{%
+  \begin{minipage}[t]{#1}\raggedright
+    {\color{cInk}\rule{\linewidth}{0.55pt}\par}\vspace{1.7mm}
+    {\bfseries\fontsize{5.4}{7}\selectfont\color{cAcc}#2\par}\vspace{1.6mm}
+    {\PullFont\fontsize{8.6}{10.8}\selectfont\color{cInk}#3\par}\vspace{1.4mm}
+    {\fontsize{6.3}{9.3}\selectfont\color{cGray}#4\par}
+  \end{minipage}}
+
+\newcommand{\li}[1]{{\fontsize{7}{11.2}\selectfont\color{cGray}\raggedright\hangindent=4.2mm\hangafter=1{\color{cAcc}\rule[0.28em]{2.6mm}{0.5pt}}\hspace{1.6mm}#1\par}}
+
+\newcommand{\agrow}[4]{%
+  \begin{minipage}[t]{0.09\textwidth}
+    {\HeadFont\fontsize{11.5}{13}\selectfont\color{cAcc}#1\par}
+  \end{minipage}%
+  \begin{minipage}[t]{0.9\textwidth}\raggedright
+    {\PullFont\fontsize{8.6}{10.6}\selectfont\color{cInk}#3\par}\vspace{0.6mm}
+    {\fontsize{6.5}{9}\selectfont\color{cGray}#4\par}
+  \end{minipage}\par\vspace{0.5mm}
+  {\color{cLine}\rule{\textwidth}{0.3pt}\par}\vspace{0.55mm}}
+
+% ---------- 귀여운 로봇 (tikz pic) ----------
+% 사용법: \def\roboC{cAcc}\pic at (x,y) {robo};  (색은 \roboC로 지정)
+\newcommand{\roboC}{cSky}
+% 파라미터(#1) 있는 스타일은 프레임 안에서 정의하면 깨지므로 여기서 정의
+\tikzset{
+  chip/.style={draw=#1, fill=white, line width=0.7pt, rounded corners=2.4mm, inner xsep=4mm, inner ysep=2.6mm},
+  card/.style={draw=#1, fill=white, line width=0.7pt, rounded corners=2.4mm, inner sep=0mm},
+  stage/.style={draw=#1, fill=white, line width=0.8pt, rounded corners=2.6mm, inner sep=0mm},
+  cyc/.style={draw=#1, fill=white, line width=0.7pt, rounded corners=1.8mm, inner xsep=2.4mm, inner ysep=1.6mm},
+  win/.style={draw=#1, fill=white, line width=0.6pt, rounded corners=1.8mm},
+}
+\tikzset{
+  robo/.pic={
+    \draw[fill=white, draw=\roboC, line width=0.7pt, rounded corners=1.6mm] (-4,-3.4) rectangle (4,3.4);
+    \draw[\roboC, line width=0.7pt] (0,3.4) -- (0,4.6);
+    \fill[\roboC] (0,5.1) circle (0.75);
+    \fill[\roboC] (-1.7,0.7) circle (0.62);
+    \fill[\roboC] (1.7,0.7) circle (0.62);
+    \draw[\roboC, line width=0.7pt] (-1.5,-1.1) .. controls (0,-2.2) .. (1.5,-1.1);
+  }
+}
+
+\graphicspath{{./assets/}}
+\setlength{\fboxsep}{2.2mm}
+\setlength{\fboxrule}{0.3pt}
+
+
+
+\begin{document}
+
+% 01 · 표지
+\begin{gslide}
+\begin{minipage}[c]{0.52\textwidth}
+  {\PullFont\fontsize{9}{11}\selectfont\color{cMint}OOO WELCOME No. 2\par}\vspace{4mm}
+  {\HeadFont\fontsize{25}{32}\selectfont\color{white}Bring AI Into\\Your Real Work\par}\vspace{4mm}
+  {\fontsize{8.5}{13}\selectfont\color{cMint}탑다운 접근법으로 요구를 정리하고,\\인터뷰로 AI를 사용해보세요.\par}\vspace{7mm}
+  {\PullFont\fontsize{8.5}{11}\selectfont\color{white}이재규 (JQ Lee)\par}\vspace{1mm}
+  {\fontsize{7}{10.5}\selectfont\color{cMint}ZEP Tech Lead · Ouroboros maintainer\\github.com/Q00/ouroboros\par}
+\end{minipage}\hfill
+\begin{minipage}[c]{0.42\textwidth}
+  {\centering\setlength{\fboxsep}{1.2mm}\fcolorbox{cMint}{white}{\includegraphics[width=\dimexpr\linewidth-2\fboxsep-2\fboxrule\relax]{welcome2/oowelcome2.png}}\par}
+\end{minipage}
+\end{gslide}
+
+% 02 · 첫 행사
+\begin{eslide}{Welcome No. 1}{what happened last time}
+\kick{OOO WELCOME No. 1 · 지난 행사}\par\vspace{2.5mm}
+\hTwo{처음 온 참가자도 결과물을 완성했습니다.}
+\vspace{3mm}
+\begin{minipage}[c]{0.48\textwidth}
+  {\centering\setlength{\fboxsep}{1mm}\fcolorbox{cLine}{white}{\includegraphics[width=\linewidth]{welcome2/ooo.jpg}}\par}
+\end{minipage}\hfill
+\begin{minipage}[c]{0.47\textwidth}
+  \lead{파이썬이 없어도 설치부터 시작했습니다.\\인터뷰로 각자의 결과물을 만들었습니다.}
+\end{minipage}\par
+\vspace{2mm}
+\end{eslide}
+
+% 03 · 무엇을 만들었나
+\begin{eslide}{First outcomes}{what participants took home}
+\kick{지난 행사에서 나온 결과}\par\vspace{2.5mm}
+\hTwo{첫 행사에서 참가자가 만든 것}
+\vspace{3mm}
+\entry{0.3\textwidth}{게임}{게임}{인터뷰 후 게임을 완성했습니다.}\hfill
+\entry{0.3\textwidth}{화장품 플랫폼}{설문과 추천}{설문과 화장품 추천을 연결했습니다.}\hfill
+\entry{0.3\textwidth}{첫 설치}{Claude Code}{Claude Code를 처음 설치하고 자기 문제를 설명했습니다.}\par
+\vspace{4mm}
+
+\end{eslide}
+
+% 04 · No. 2
+\begin{gslide}
+\begin{minipage}{0.92\textwidth}
+  {\PullFont\fontsize{9}{11}\selectfont\color{cMint}OOO WELCOME No. 2\par}\vspace{5mm}
+  {\HeadFont\fontsize{25}{32}\selectfont\color{white}인터뷰를 직접 실행합니다\par}\vspace{5mm}
+  {\fontsize{9}{14}\selectfont\color{cMint}첫 행사에서 만든 경험을, 이번에는 인터뷰의 구조로 설명합니다.\par}
+\end{minipage}
+\end{gslide}
+
+% 05 · 세계 지도
+\begin{eslide}{Users}{a map of Ouroboros}
+\kick{사용 현황 · 발표자 제공 수치}\par\vspace{2.5mm}
+{\par\HeadFont\fontsize{14.5}{18}\selectfont\color{cInk}\raggedright 사용자 분포\par}
+\vspace{2mm}
+{\centering\includegraphics[width=0.60\textwidth]{welcome2/ouroboros-world-map.png}\par}
+\vspace{1mm}
+\begin{minipage}{0.96\textwidth}
+  {\PullFont\fontsize{8.5}{10}\selectfont\color{cInk}한국 약 2,500명\hfill 중국 약 300명\hfill 미국 약 200명\par}
+  
+\end{minipage}
+\end{eslide}
+
+% 06 · DAU WAU
+\begin{eslide}{Usage}{daily and weekly activity}
+\kick{POSTHOG · 익명 사용 지표}\par\vspace{2.2mm}
+\hTwo{활성 사용자}
+\vspace{2.5mm}
+\begin{center}
+  {\HeadFont\fontsize{17}{20}\selectfont\color{cAcc}DAU ~1,000\hspace{18mm}\color{cSky}WAU ~1,600\par}
+  \vspace{2mm}
+  {\centering\includegraphics[height=34mm]{welcome2/ouroboros-wau.png}\par}
+\end{center}
+\vspace{2mm}
+
+
+\end{eslide}
+
+% 07 · agent intelligence
+\begin{gslide}
+\begin{minipage}{0.92\textwidth}
+  {\PullFont\fontsize{9}{11}\selectfont\color{cMint}에이전트의 변화\par}\vspace{5mm}
+  {\HeadFont\fontsize{24}{31}\selectfont\color{white}에이전트 성능과 요구사항\par}\vspace{5mm}
+  {\fontsize{9}{14}\selectfont\color{cMint}요구사항이 실행 결과를 좌우합니다.\par}
+\end{minipage}
+\end{gslide}
+
+% 08 · boundary
+\begin{eslide}{Two doors}{the boundary for an agent}
+\kick{작업 경계}\par\vspace{2.5mm}
+\hTwo{에이전트의 입력과 실행을 설계합니다}
+\vspace{4mm}
+\agrow{1}{}{앞문 · 소크라틱 인터뷰}{의도를 확정합니다.}
+\agrow{2}{}{운동장 · 실행 환경}{권한의 범위를 정합니다.}
+\agrow{3}{}{뒷문 · 검증 루프}{결과와 근거를 대조합니다.}
+\vspace{2mm}
+\end{eslide}
+
+% 09 · LLM context
+\begin{eslide}{Context}{what the model can see}
+\kick{LLM · 맥락과 다음 토큰}\par\vspace{2.5mm}
+\hTwo{맥락이 다음 행동을 바꿉니다}
+\vspace{3mm}
+\lead{인터뷰는 목표와 조건을 모델의 입력에 추가합니다.}
+\vspace{3mm}
+{\centering\begin{tikzpicture}[x=1mm,y=1mm]
+  \node[stage=cGray, minimum width=31mm, minimum height=18mm] at (-45,0) {};
+  \node at (-45,4) {{\PullFont\fontsize{7}{9}\selectfont\color{cInk}내가 아는 말}};
+  \node at (-45,-3) {{\fontsize{5.5}{7}\selectfont\color{cGray}목표 · 불편 · 사례}};
+  \draw[->,cAcc,line width=.8pt] (-27,0)--(-17,0);
+  \node[stage=cSky, fill=cSoftSky, minimum width=35mm, minimum height=18mm] at (0,0) {};
+  \node at (0,4) {{\PullFont\fontsize{7}{9}\selectfont\color{cSky}인터뷰에서 확인한 조건}};
+  \node at (0,-3) {{\fontsize{5.5}{7}\selectfont\color{cGray}조건 · 용어 · 예외}};
+  \draw[->,cAcc,line width=.8pt] (18,0)--(28,0);
+  \node[stage=cAcc, fill=cSoftCoral, minimum width=31mm, minimum height=18mm] at (45,0) {};
+  \node at (45,4) {{\PullFont\fontsize{7}{9}\selectfont\color{cAcc}실행 가능한 요구사항}};
+  \node at (45,-3) {{\fontsize{5.5}{7}\selectfont\color{cGray}목표 · 조건 · 예외}};
+\end{tikzpicture}\par}
+\vspace{3.5mm}
+\end{eslide}
+
+% 10 · domain gap
+\begin{eslide}{Domain gap}{when I do not know the words}
+\kick{용어}\par\vspace{2.5mm}
+\hTwo{영상 편집 요구를 일상어로 설명합니다}
+\vspace{3mm}
+\begin{minipage}{0.96\textwidth}
+  {\PullFont\fontsize{9.5}{12}\selectfont\color{cInk}"말 없는 부분을 줄여줘"\par}\vspace{2mm}
+  {\PullFont\fontsize{9.5}{12}\selectfont\color{cInk}"세로 영상으로 바꿔줘"\par}\vspace{2mm}
+  {\PullFont\fontsize{9.5}{12}\selectfont\color{cInk}"말에 맞춰 자막을 넣어줘"\par}
+\end{minipage}
+\vspace{4mm}
+\lead{도메인 용어를 몰라도 원하는 기능을 찾을 수 있습니다.}
+\end{eslide}
+
+% 11 · terminology
+\begin{eslide}{Interview}{from plain language to terms}
+\kick{인터뷰}\par\vspace{2.3mm}
+\hTwo{인터뷰에서 요구사항을 실행 가능한 용어로 정리합니다}
+\vspace{3mm}
+\begin{tabularx}{\textwidth}{@{}p{0.39\textwidth}X@{}}
+{\bfseries\fontsize{6.8}{8.5}\selectfont\color{cGray}일상어} & {\bfseries\fontsize{6.8}{8.5}\selectfont\color{cAcc}인터뷰에서 확인할 표현}\\[1.8mm]\midrule
+{\fontsize{7}{10}\selectfont 무음인 부분을 줄여줘} & {\fontsize{7}{10}\selectfont 무음 구간 감지 · 트리밍}\\[2.2mm]\midrule
+{\fontsize{7}{10}\selectfont 세로 영상으로 바꿔줘} & {\fontsize{7}{10}\selectfont 9:16 리프레이밍 · 피사체 추적}\\[2.2mm]\midrule
+{\fontsize{7}{10}\selectfont 말에 맞춰 자막을 넣어줘} & {\fontsize{7}{10}\selectfont 음성 인식 · 타임코드 자막}\\
+\end{tabularx}
+\vspace{3mm}
+\end{eslide}
+
+% 12 · video demo
+\begin{eslide}{Live demo}{the interview in action}
+\kick{인터뷰 실행}\par\vspace{2.2mm}
+\hTwo{인터뷰는 아는 말에서 시작합니다}
+\vspace{3mm}
+\begin{minipage}[c]{0.47\textwidth}
+  {\fontsize{7.5}{11}\selectfont\color{cGray}실제 영상에서 시작한 요청\par}\vspace{2mm}
+  {\ttfamily\fontsize{7}{10}\selectfont\color{cInk}Build an agentic video harness\\which generates shorts or long form\\from raw video\par}\vspace{3mm}
+  
+\end{minipage}\hfill
+\begin{minipage}[c]{0.49\textwidth}
+  {\centering\setlength{\fboxsep}{1mm}\fcolorbox{cDark}{cDark}{\href{run:welcome2/ouroboros-hero2.mp4}{\includegraphics[width=\linewidth]{welcome2/video-01.png}}}\par}
+  \centering\par
+\end{minipage}\par
+\vspace{2mm}
+\lead{영상 편집 용어를 몰라도, 원하는 결과를 말하는 데서 시작합니다.}
+\end{eslide}
+
+% 13 · interview output
+\begin{eslide}{Interview output}{what the questions uncover}
+\kick{요구사항}\par\vspace{2.4mm}
+\hTwo{질문으로 요구사항을 정리합니다}
+\vspace{3mm}
+\entry{0.3\textwidth}{범위}{짧은 영상인가, 긴 형식인가}{만들 결과의 길이와 대상 채널을 고릅니다.}\hfill
+\entry{0.3\textwidth}{품질}{무엇이 좋아야 하는가}{편집 기준, 자막, 화면 비율을 확인합니다.}\hfill
+\entry{0.3\textwidth}{중단 조건}{언제 멈추는가}{게시 전 검토, 실패 시 중단, 재시도 조건을 적습니다.}\par
+\vspace{3mm}
+\lead{범위와 품질을 먼저 정하면, 검증할 대상도 분명해집니다.}
+\end{eslide}
+
+% 14 · language resolution
+\begin{eslide}{Resolution}{beginner and expert}
+\kick{인터뷰의 효과}\par\vspace{2.4mm}
+\hTwo{초보는 용어를 찾고, 전문가는 조건을 구체화합니다}
+\vspace{3mm}
+\entry{0.44\textwidth}{초보}{필요한 용어를 찾습니다}{"세로로"에서 시작해 화면 비율과 피사체 위치를 정합니다.}\hfill
+\entry{0.44\textwidth}{전문가}{조건을 세분화합니다}{예외, 실패 기준, 성능 예산까지 확인해 요구에 넣습니다.}\par
+\vspace{5mm}
+
+\vspace{3mm}
+\end{eslide}
+
+% 15 · DSPy
+\begin{eslide}{DSPy analogy}{criteria first}
+\kick{DSPy와 Ouroboros}\par\vspace{2.4mm}
+\hTwo{기준과 질문을 먼저 만듭니다}
+\vspace{3mm}
+\entry{0.43\textwidth}{DSPy}{예시와 평가 기준을 주면\\프롬프트와 프로그램을 최적화}{기준을 평가 함수로 만들고, 더 나은 프롬프트를 찾습니다.}\hfill
+\entry{0.43\textwidth}{Ouroboros Interview}{내 말과 질문을 거쳐\\목표·제약·완료 조건을 구체화}{말을 질문으로 풀어 목표와 조건을 기록합니다.}\par
+\vspace{3mm}
+\lead{사람이 정하는 것은 결과의 기준입니다.}
+\end{eslide}
+
+% 16 · seed
+\begin{eslide}{Seed}{the interview leaves a seed}
+\kick{인터뷰 결과}\par\vspace{2.3mm}
+\hTwo{인터뷰 결과를 Seed로 남깁니다}
+\vspace{3mm}
+\begin{tikzpicture}[x=1mm,y=1mm]
+  \draw[draw=cGray,fill=white,rounded corners=2mm,line width=.6pt] (-62,-18) rectangle (62,18);
+  \node[anchor=west] at (-56,12) {{\bfseries\fontsize{6.6}{8}\selectfont\color{cAcc}SEED}};
+  \node[anchor=west] at (-56,5) {{\ttfamily\fontsize{6}{8}\selectfont\color{cInk}goal: raw video to publishable short}};
+  \node[anchor=west] at (-56,-1) {{\ttfamily\fontsize{6}{8}\selectfont\color{cInk}constraints: 9:16 · captions · human review}};
+  \node[anchor=west] at (-56,-7) {{\ttfamily\fontsize{6}{8}\selectfont\color{cInk}done when: file exists · checks pass · evidence saved}};
+\end{tikzpicture}
+\vspace{2mm}
+\end{eslide}
+
+% 17 · back door
+\begin{gslide}
+\begin{minipage}{0.92\textwidth}
+  {\PullFont\fontsize{9}{11}\selectfont\color{cMint}검증 루프\par}\vspace{5mm}
+  {\HeadFont\fontsize{24}{31}\selectfont\color{white}"완료했습니다" 다음에\\실행 근거가 필요합니다\par}\vspace{5mm}
+  {\fontsize{9}{14}\selectfont\color{cMint}산출물과 실행 기록으로 보고를 확인합니다.\par}
+\end{minipage}
+\end{gslide}
+
+% 18 · verification
+\begin{eslide}{Verification}{claim and evidence}
+\kick{검증}\par\vspace{2.2mm}
+\hTwo{보고와 근거를 대조합니다}
+\vspace{3mm}
+\begin{tabularx}{\textwidth}{@{}p{0.36\textwidth}X@{}}
+{\bfseries\fontsize{6.8}{8.5}\selectfont\color{cGray}에이전트의 보고} & {\bfseries\fontsize{6.8}{8.5}\selectfont\color{cLeaf}확인할 근거}\\[1.8mm]\midrule
+{\fontsize{7}{10}\selectfont "영상이 만들어졌습니다"} & {\fontsize{7}{10}\selectfont 파일 존재 · 재생 가능 · 길이와 화면 비율}\\[2.2mm]\midrule
+{\fontsize{7}{10}\selectfont "자막을 넣었습니다"} & {\fontsize{7}{10}\selectfont 자막 트랙 · 타임코드 · 샘플 구간 확인}\\[2.2mm]\midrule
+{\fontsize{7}{10}\selectfont "검사를 통과했습니다"} & {\fontsize{7}{10}\selectfont 실행 명령 · 종료 코드 · 로그와 산출물}\\
+\end{tabularx}
+\vspace{4mm}
+\end{eslide}
+
+% 19 · agent analysis
+\begin{eslide}{Agent analysis}{learning from behavior}
+\kick{분석 대상}\par\vspace{2.3mm}
+\hTwo{결과와 실행 기록을 함께 봅니다}
+\vspace{3mm}
+\agrow{1}{}{행동 기록}{도구 호출과 파일 변경을 기록합니다.}
+\agrow{2}{}{기준 대조}{완료 조건과 산출물을 맞춥니다.}
+\agrow{3}{}{다음 개선}{실패를 다음 질문과 체크리스트에 반영합니다.}
+\vspace{3mm}
+\lead{에이전트의 행동을 분석하면 다음 seed가 구체해집니다.}
+\end{eslide}
+
+% 20 · loop
+\begin{eslide}{Full loop}{interview to evidence}
+\kick{전체 흐름}\par\vspace{2.2mm}
+\hTwo{인터뷰부터 검증까지의 흐름}
+\vspace{4mm}
+{\centering\begin{tikzpicture}[x=1mm,y=1mm]
+  \node[cyc=cAcc] (a) at (-45,12) {\PullFont\fontsize{6.2}{8}\selectfont 인터뷰};
+  \node[cyc=cSky] (b) at (0,18) {\PullFont\fontsize{6.2}{8}\selectfont seed};
+  \node[cyc=cInk] (c) at (45,12) {\PullFont\fontsize{6.2}{8}\selectfont 계약};
+  \node[cyc=cSky] (d) at (45,-8) {\PullFont\fontsize{6.2}{8}\selectfont 실행};
+  \node[cyc=cLeaf] (e) at (0,-16) {\PullFont\fontsize{6.2}{8}\selectfont 검증};
+  \node[cyc=cAcc] (f) at (-45,-8) {\PullFont\fontsize{6.2}{8}\selectfont 개선};
+  \draw[->,cGray,line width=.6pt] (a)--(b)--(c)--(d)--(e)--(f)--(a);
+\end{tikzpicture}\par}
+\vspace{3mm}
+\end{eslide}
+
+% 21 · install
+\begin{eslide}{Start}{the first commands}
+\kick{설치}\par\vspace{2.3mm}
+\hTwo{설치 후 인터뷰 실행}
+\vspace{3mm}
+\begin{tikzpicture}[x=1mm,y=1mm]
+  \draw[fill=cDark,draw=cDark,rounded corners=2mm] (-62,5) rectangle (62,22);
+  \node[anchor=west] at (-56,17) {{\ttfamily\fontsize{4.9}{6.4}\selectfont\color{white}curl -fsSL https://raw.githubusercontent.com/Q00/ouroboros/main/scripts/install.sh}};
+  \node[anchor=west] at (-56,10) {{\ttfamily\fontsize{4.9}{6.4}\selectfont\color{white}  | OUROBOROS\_INSTALL\_REF=readme bash}};
+  \draw[fill=cDark,draw=cDark,rounded corners=2mm] (-62,-14) rectangle (62,3);
+  \node[anchor=west] at (-56,-3) {{\ttfamily\fontsize{4.9}{6.4}\selectfont\color{white}irm https://raw.githubusercontent.com/Q00/ouroboros/main/scripts/install.ps1 | iex}};
+  \draw[fill=cSoftSky,draw=cSky,rounded corners=2mm] (-62,-31) rectangle (62,-16);
+  \node[anchor=west] at (-56,-26) {{\ttfamily\fontsize{5.2}{6.8}\selectfont\color{cInk}ooo interview "내가 만들고 싶은 것"}};
+\end{tikzpicture}
+\vspace{2mm}
+\end{eslide}
+
+% 22 · workshop
+\begin{eslide}{Workshop}{what to bring home today}
+\kick{워크숍 결과}\par\vspace{2.3mm}
+\hTwo{작동하는 결과}
+\vspace{3mm}
+\agrow{1}{}{하고 싶은 일을 한 문장으로}{아는 말로 시작합니다.}
+\agrow{2}{}{필요한 조건을 질문으로 확인하기}{인터뷰에서 필요한 조건을 확인합니다.}
+\agrow{3}{}{seed와 실행 결과 대조}{seed의 조건과 실행 결과를 대조합니다.}
+\vspace{2mm}
+\end{eslide}
+
+% 23 · feedback
+\begin{eslide}{Feedback}{help us close the loop}
+\kick{피드백}\par\vspace{2.3mm}
+\hTwo{다음 인터뷰를 위한 피드백}
+\vspace{3mm}
+\entry{0.3\textwidth}{질문}{어떤 질문에서 막혔나요?}{막힌 질문을 알려주세요.}\hfill
+\entry{0.3\textwidth}{결과}{기대한 결과와 실제 결과가 어떻게 달랐나요?}{기대한 결과와 실제 결과를 알려주세요.}\hfill
+\entry{0.3\textwidth}{공유}{무엇을 만들었나요?}{만든 것을 보여주세요.}\par
+\vspace{5mm}
+\end{eslide}
+
+% 24 · close
+\begin{gslide}
+\begin{minipage}{0.92\textwidth}
+  {\PullFont\fontsize{9}{11}\selectfont\color{cMint}OOO WELCOME No. 2 · OUROBOROS\par}\vspace{6mm}
+  {\HeadFont\fontsize{26}{33}\selectfont\color{white}탑다운 접근법으로 요구를 정리하고,\\인터뷰로 AI를 사용해보세요\par}\vspace{6mm}
+  {\fontsize{8.5}{13}\selectfont\color{cMint}요구사항과 검증 근거가 남는 결과를 만듭니다.\par}\vspace{7mm}
+  {\PullFont\fontsize{8.5}{11}\selectfont\color{white}github.com/Q00/ouroboros\par}
+\end{minipage}
+\end{gslide}
+
+\end{document}

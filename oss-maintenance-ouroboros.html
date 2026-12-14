@@ -1,0 +1,1928 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>에이전트 시대의 오픈소스 메인터넌스 — 이재규 (JQ)</title>
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link rel="preconnect" href="https://fonts.googleapis.com" crossorigin>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
+<style>
+  :root {
+    --bg: #000000;
+    --ink: #FFFFFF;
+    --ink-2: #B8B8BE;
+    --ink-3: #8E8E93; /* WCAG AA 6.4:1 on #000 — conference projector safe */
+    --line: rgba(255, 255, 255, 0.16);
+    --orange: #FF5A2C;
+    --coral: #FF8A65;
+    --mint: #32E69F;
+    --blue: #64A8FF;
+    --sans: "Pretendard", "Inter", -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", sans-serif;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html, body {
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+    background: #000;
+    color: var(--ink);
+    font-family: var(--sans);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    word-break: keep-all;
+  }
+
+  #viewport {
+    position: fixed;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #000;
+  }
+
+  #stage {
+    flex: none;
+    width: 1920px;
+    height: 1080px;
+    position: relative;
+    background: #000;
+    overflow: hidden;
+    transform-origin: center center;
+  }
+
+  .slide {
+    position: absolute;
+    inset: 0;
+    width: 1920px;
+    height: 1080px;
+    padding: 96px 128px;
+    background: #000;
+    color: var(--ink);
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+    transition: opacity 0.35s cubic-bezier(0.2, 0, 0.2, 1), visibility 0.35s;
+  }
+
+  .slide.active {
+    opacity: 1;
+    visibility: visible;
+    pointer-events: auto;
+    z-index: 2;
+  }
+
+  .pg {
+    position: absolute;
+    right: 64px;
+    bottom: 44px;
+    font-size: 16px;
+    font-weight: 500;
+    letter-spacing: 0.08em;
+    color: rgba(255, 255, 255, 0.28);
+    font-variant-numeric: tabular-nums;
+    z-index: 5;
+  }
+
+  .orange { color: var(--orange); }
+  .coral { color: var(--coral); }
+  .mint { color: var(--mint); }
+  .blue { color: var(--blue); }
+  .silver { color: var(--ink-2); }
+  .dim { color: var(--ink-3); }
+
+  /* Pure image wrapper — zero CSS inset box-shadow overlays (100% Quartz/Preview PDF safe) */
+  .art-frame {
+    position: relative;
+    overflow: hidden;
+    background: #000;
+  }
+  .art-frame img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+  }
+
+  /* ---------------- SLIDE 01 · COVER ---------------- */
+  .s1-grid {
+    display: grid;
+    grid-template-columns: 1.12fr 0.88fr;
+    gap: 64px;
+    align-items: center;
+    width: 100%;
+  }
+  .s1-time {
+    font-size: 22px;
+    font-weight: 500;
+    letter-spacing: 0.14em;
+    color: var(--ink-3);
+    margin-bottom: 34px;
+  }
+  .s1-title {
+    font-size: 92px;
+    font-weight: 700;
+    line-height: 1.12;
+    letter-spacing: -0.038em;
+  }
+  .s1-sub {
+    margin-top: 30px;
+    font-size: 36px;
+    font-weight: 400;
+    color: var(--ink-2);
+    letter-spacing: -0.02em;
+  }
+  .s1-meta {
+    margin-top: 84px;
+    font-size: 24px;
+    color: var(--ink-3);
+    display: flex;
+    gap: 28px;
+    align-items: center;
+  }
+  .s1-meta strong { color: var(--ink); font-weight: 600; }
+  .s1-art {
+    width: 700px;
+    height: 700px;
+    margin-left: auto;
+  }
+
+  /* ---------------- SLIDE 02 · SPEAKER INTRO + 2x2 NUMBERS ---------------- */
+  .s2-grid {
+    display: grid;
+    grid-template-columns: 580px 1px 1fr;
+    gap: 72px;
+    align-items: center;
+    width: 100%;
+  }
+  .s2-div {
+    width: 1px;
+    height: 680px;
+    background: var(--line);
+  }
+  .s2-avatar {
+    width: 172px;
+    height: 172px;
+    border-radius: 50%;
+    overflow: hidden;
+    border: 1.5px solid rgba(255,255,255,0.22);
+    margin-bottom: 32px;
+  }
+  .s2-avatar img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .s2-kicker {
+    font-size: 18px;
+    font-weight: 600;
+    letter-spacing: 0.14em;
+    color: var(--orange);
+    margin-bottom: 12px;
+  }
+  .s2-name {
+    font-size: 52px;
+    font-weight: 700;
+    letter-spacing: -0.03em;
+    line-height: 1.1;
+  }
+  .s2-name span {
+    font-weight: 400;
+    color: var(--ink-3);
+    margin-left: 10px;
+  }
+  .s2-bio {
+    list-style: none;
+    margin-top: 26px;
+    display: flex;
+    flex-direction: column;
+    gap: 13px;
+    font-size: 24px;
+    color: var(--ink-2);
+    letter-spacing: -0.015em;
+  }
+  .s2-bio li {
+    position: relative;
+    padding-left: 20px;
+  }
+  .s2-bio li::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    top: 13px;
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--ink-3);
+  }
+  .s2-def {
+    margin-top: 38px;
+    padding-top: 22px;
+    border-top: 1px solid var(--line);
+    font-size: 21px;
+    line-height: 1.45;
+    color: var(--ink-3);
+  }
+  .s2-def strong { color: var(--ink); font-weight: 600; }
+
+  .s2-kpis {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 64px 72px;
+  }
+  .s2-kpi {
+    border-top: 1px solid var(--line);
+    padding-top: 28px;
+  }
+  .s2-kpi.hi { border-top-color: var(--orange); }
+  .s2-kpi .k-label {
+    font-size: 20px;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    color: var(--ink-3);
+    margin-bottom: 14px;
+  }
+  .s2-kpi .k-num {
+    font-size: 108px;
+    font-weight: 700;
+    line-height: 0.98;
+    letter-spacing: -0.05em;
+    font-variant-numeric: tabular-nums;
+  }
+  .s2-kpi .k-sub {
+    margin-top: 16px;
+    font-size: 23px;
+    color: var(--ink-2);
+    letter-spacing: -0.01em;
+  }
+
+  /* ---------------- SLIDE 03 · 11 MONTHS, 4 WORDS ---------------- */
+  .s3-title {
+    font-size: 68px;
+    font-weight: 700;
+    letter-spacing: -0.034em;
+    margin-bottom: 120px;
+  }
+  .s3-rail {
+    position: relative;
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 40px;
+    padding-top: 56px;
+  }
+  .s3-rail::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 12px;
+    height: 2px;
+    background: linear-gradient(90deg, rgba(255,255,255,0.28) 0%, rgba(100,168,255,0.75) 38%, rgba(255,90,44,0.88) 68%, rgba(50,230,159,1) 100%);
+  }
+  .s3-node { position: relative; }
+  .s3-dot {
+    position: absolute;
+    top: -51px;
+    left: 0;
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    background: #fff;
+  }
+  .s3-node.n2 .s3-dot { background: var(--blue); }
+  .s3-node.n3 .s3-dot { background: var(--orange); }
+  .s3-node.n4 .s3-dot { background: var(--mint); }
+  .s3-when {
+    font-size: 22px;
+    font-weight: 500;
+    color: var(--ink-3);
+    margin-bottom: 18px;
+  }
+  .s3-word {
+    font-size: 64px;
+    font-weight: 700;
+    letter-spacing: -0.034em;
+    line-height: 1.1;
+  }
+  .s3-sub {
+    font-size: 26px;
+    color: var(--ink-2);
+    margin-top: 20px;
+    line-height: 1.4;
+  }
+
+  /* ---------------- SLIDE 04 · 14 RUNTIMES ---------------- */
+  .s4-grid {
+    display: grid;
+    grid-template-columns: 0.92fr 1.08fr;
+    gap: 88px;
+    align-items: center;
+  }
+  .s4-mega {
+    font-size: 240px;
+    font-weight: 700;
+    line-height: 0.9;
+    letter-spacing: -0.06em;
+    color: #FFFFFF;
+  }
+  .s4-label {
+    font-size: 52px;
+    font-weight: 700;
+    letter-spacing: -0.03em;
+    margin-top: 20px;
+  }
+  .s4-sub {
+    font-size: 28px;
+    color: var(--ink-2);
+    margin-top: 22px;
+    line-height: 1.45;
+  }
+  .s4-list {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 24px 56px;
+    border-left: 1px solid var(--line);
+    padding-left: 72px;
+  }
+  .s4-item {
+    font-size: 30px;
+    font-weight: 500;
+    color: rgba(255, 255, 255, 0.92);
+    letter-spacing: -0.015em;
+  }
+
+  /* ---------------- SLIDE 05 · PEOPLE (CLEAN BAR CHART) ---------------- */
+  .s5-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    margin-bottom: 36px;
+  }
+  .s5-title {
+    font-size: 66px;
+    font-weight: 700;
+    letter-spacing: -0.034em;
+  }
+  .s5-stat {
+    font-size: 26px;
+    color: var(--ink-2);
+  }
+
+  /* ---------------- SLIDE 06 · BYOK SECURITY VISUAL ---------------- */
+  .s6-grid {
+    display: grid;
+    grid-template-columns: 1.05fr 0.95fr;
+    gap: 72px;
+    align-items: center;
+  }
+  .s6-art {
+    width: 820px;
+    height: 640px;
+  }
+  .s6-kicker {
+    font-size: 24px;
+    font-weight: 600;
+    color: var(--orange);
+    margin-bottom: 24px;
+    letter-spacing: 0.04em;
+  }
+  .s6-title {
+    font-size: 74px;
+    font-weight: 700;
+    line-height: 1.15;
+    letter-spacing: -0.036em;
+  }
+  .s6-sub {
+    margin-top: 40px;
+    font-size: 34px;
+    line-height: 1.55;
+    color: var(--ink-2);
+    letter-spacing: -0.018em;
+  }
+  .s6-sub strong { color: #FFFFFF; font-weight: 600; }
+
+  /* ---------------- SLIDE 07 · TRUST BOUNDARY (EXACT ROW-ALIGNED GRID) ---------------- */
+  .s7-head {
+    margin-bottom: 64px;
+  }
+  .s7-kicker {
+    font-size: 21px;
+    font-weight: 600;
+    color: var(--orange);
+    letter-spacing: 0.1em;
+    margin-bottom: 18px;
+  }
+  .s7-title {
+    font-size: 64px;
+    font-weight: 700;
+    letter-spacing: -0.034em;
+    line-height: 1.15;
+  }
+  .s7-matrix {
+    display: grid;
+    grid-template-columns: 1fr 220px 1fr;
+    align-items: center;
+    margin-bottom: 60px;
+  }
+  .s7-col-head {
+    padding-bottom: 28px;
+  }
+  .s7-col-head.right, .s7-item.right { padding-left: 28px; }
+  .s7-tag {
+    font-size: 20px;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    margin-bottom: 14px;
+  }
+  .s7-h {
+    font-size: 52px;
+    font-weight: 700;
+    letter-spacing: -0.032em;
+    line-height: 1.1;
+  }
+  .s7-wall-head {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: flex-end;
+    height: 100%;
+    padding-bottom: 14px;
+  }
+  .s7-wall-label {
+    font-size: 22px;
+    font-weight: 700;
+    color: var(--orange);
+    letter-spacing: 0.08em;
+  }
+  .s7-item {
+    font-size: 31px;
+    line-height: 1.3;
+    letter-spacing: -0.018em;
+    padding: 18px 0;
+  }
+  .s7-item.left { color: #FFFFFF; font-weight: 500; }
+  .s7-item.right { color: var(--ink-2); }
+  .s7-wall-row {
+    position: relative;
+    height: 76px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .s7-wall-line {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: 50%;
+    width: 4px;
+    transform: translateX(-50%);
+    background: var(--orange);
+  }
+  .s7-wall-row.first .s7-wall-line { border-radius: 4px 4px 0 0; }
+  .s7-wall-row.last .s7-wall-line { border-radius: 0 0 4px 4px; }
+  .s7-wall-arrow {
+    position: absolute;
+    left: calc(50% + 12px);
+    right: 6px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .s7-foot {
+    border-top: 1px solid var(--line);
+    padding-top: 32px;
+    font-size: 32px;
+    color: var(--ink-2);
+    letter-spacing: -0.018em;
+    line-height: 1.4;
+  }
+  .s7-foot strong { color: #fff; font-weight: 600; }
+
+  /* ---------------- SLIDE 08 · BITTER LESSON (RICH SUTTON) ---------------- */
+  .s8-grid {
+    display: grid;
+    grid-template-columns: 640px 1fr;
+    gap: 80px;
+    align-items: center;
+  }
+  .s8-photo { width: 620px; height: 620px; }
+  .s8-photo img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .s8-cap {
+    margin-top: 16px;
+    font-size: 20px;
+    color: var(--ink-3);
+    letter-spacing: 0.04em;
+  }
+  .s8-quote {
+    font-size: 40px;
+    font-weight: 400;
+    line-height: 1.42;
+    letter-spacing: -0.02em;
+    border-left: 3px solid var(--orange);
+    padding-left: 34px;
+  }
+  .s8-take {
+    margin-top: 36px;
+    font-size: 52px;
+    font-weight: 700;
+    letter-spacing: -0.032em;
+  }
+
+  /* ---------------- SLIDES 09 & 10 · TWO THINGS THAT REMAIN ---------------- */
+  .art-slide {
+    align-items: center;
+    text-align: center;
+  }
+  .art-stage {
+    width: 1120px;
+    height: 540px;
+    margin: 0 auto 36px;
+  }
+  .art-kicker {
+    font-size: 22px;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    margin-bottom: 18px;
+  }
+  .art-h {
+    font-size: 74px;
+    font-weight: 700;
+    letter-spacing: -0.036em;
+    line-height: 1.14;
+  }
+  .art-sub {
+    margin-top: 22px;
+    font-size: 34px;
+    color: var(--ink-2);
+    letter-spacing: -0.018em;
+  }
+  .s10c-svg-wrap {
+    width: 1520px;
+    margin: 0 auto 48px;
+  }
+
+  /* ---------------- SLIDE 11 · LINUS TORVALDS ---------------- */
+  .s11-wrap { max-width: 1460px; }
+  .s11-quote {
+    font-size: 56px;
+    font-weight: 400;
+    line-height: 1.38;
+    letter-spacing: -0.025em;
+    border-left: 3px solid var(--mint);
+    padding-left: 48px;
+    color: #E5E5EA;
+  }
+  .s11-quote strong { font-weight: 700; color: #fff; }
+  .s11-foot {
+    margin-top: 56px;
+    padding-left: 51px;
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+  }
+  .s11-kr { font-size: 36px; font-weight: 500; color: var(--ink-2); letter-spacing: -0.02em; }
+  .s11-attr { font-size: 22px; color: var(--ink-3); letter-spacing: 0.06em; }
+
+  /* ---------------- SLIDE 12 · TWO PATHS (SYMMETRICAL) ---------------- */
+  .s12-grid {
+    display: grid;
+    grid-template-columns: 560px 1px 560px;
+    gap: 112px;
+    align-items: center;
+    justify-content: center;
+    height: 640px;
+    width: 100%;
+  }
+  .s12-col.left { text-align: right; }
+  .s12-col.right { text-align: left; }
+  .s12-div { width: 1px; height: 420px; background: var(--line); }
+  .s12-k { font-size: 22px; font-weight: 600; color: var(--ink-3); margin-bottom: 24px; letter-spacing: 0.08em; }
+  .s12-k.orange { color: var(--orange); }
+  .s12-h { font-size: 64px; font-weight: 700; line-height: 1.18; letter-spacing: -0.035em; }
+  .s12-p { font-size: 32px; color: var(--ink-2); margin-top: 28px; line-height: 1.45; }
+
+  /* ---------------- SLIDE 13 · TOP-DOWN OBSESSION PIERCING PLAUSIBLE ---------------- */
+  .s13t-title {
+    font-size: 72px;
+    font-weight: 700;
+    letter-spacing: -0.036em;
+    line-height: 1.14;
+    margin-bottom: 48px;
+  }
+  .s13t-sub {
+    margin-top: 48px;
+    font-size: 34px;
+    line-height: 1.5;
+    color: var(--ink-2);
+    letter-spacing: -0.02em;
+  }
+  .s13t-sub strong { color: #FFFFFF; font-weight: 600; }
+
+  /* ---------------- SLIDE 14 · OOO SEED ZOOMED SEARCH ---------------- */
+  .s14-grid {
+    display: grid;
+    grid-template-columns: 0.72fr 1.28fr;
+    gap: 72px;
+    align-items: center;
+  }
+  .s14-title {
+    font-size: 66px;
+    font-weight: 700;
+    line-height: 1.16;
+    letter-spacing: -0.035em;
+    margin-bottom: 52px;
+  }
+  .s14-flow {
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+  }
+  .s14-step-k {
+    font-size: 20px;
+    font-weight: 500;
+    color: var(--ink-3);
+    margin-bottom: 6px;
+  }
+  .s14-step-v {
+    font-size: 46px;
+    font-weight: 700;
+    letter-spacing: -0.03em;
+    line-height: 1.15;
+  }
+  .s14-arrow {
+    font-size: 28px;
+    color: var(--ink-3);
+    line-height: 1;
+  }
+  .s14-img {
+    border-radius: 18px;
+    overflow: hidden;
+    border: 1px solid rgba(255,255,255,0.16);
+    background: #1f1f1f;
+  }
+  .s14-img img { width: 100%; display: block; }
+
+  /* ---------------- SLIDE 15 · FULL-BLEED COMMUNITY & SPONSORS ---------------- */
+  .slide.fullbleed { padding: 0; }
+  .s15-hero {
+    position: relative;
+    width: 1920px;
+    height: 1080px;
+    overflow: hidden;
+    background: #000;
+  }
+  .s15-hero img { width: 1920px; height: 1080px; display: block; }
+  .s15-overlay {
+    position: absolute;
+    left: 128px;
+    right: 128px;
+    bottom: 84px;
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    gap: 48px;
+  }
+  .s15-h {
+    font-size: 62px;
+    font-weight: 700;
+    letter-spacing: -0.034em;
+    line-height: 1.15;
+  }
+  .s15-sub {
+    font-size: 24px;
+    color: var(--ink-2);
+    margin-top: 12px;
+  }
+  .s15-sponsors { text-align: right; }
+  .s15-sp-label {
+    font-size: 19px;
+    color: var(--mint);
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    margin-bottom: 12px;
+  }
+  .s15-sp-names {
+    font-size: 36px;
+    font-weight: 600;
+    letter-spacing: -0.02em;
+    color: #fff;
+  }
+  .s15-sp-names span { color: var(--ink-3); margin: 0 18px; font-weight: 300; }
+
+  /* ---------------- SLIDE 16 · SINGLE EMOTIONAL CLIMAX ---------------- */
+  .s16-center { text-align: center; align-items: center; }
+  .s16-big {
+    font-size: 106px;
+    font-weight: 700;
+    letter-spacing: -0.04em;
+    line-height: 1.15;
+  }
+  .s16-sub {
+    margin-top: 40px;
+    font-size: 38px;
+    font-weight: 400;
+    color: var(--ink-2);
+    letter-spacing: -0.02em;
+  }
+
+  /* ---------------- SLIDE 17 · POMI REVEAL ---------------- */
+  .s17-center { text-align: center; align-items: center; }
+  .s17-pomi {
+    width: 340px;
+    height: 320px;
+    margin-bottom: 44px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .s17-pomi img { width: 100%; height: 100%; object-fit: contain; display: block; }
+  .s17-kicker { font-size: 26px; color: var(--mint); font-weight: 500; margin-bottom: 18px; }
+  .s17-title { font-size: 84px; font-weight: 700; letter-spacing: -0.038em; line-height: 1.12; }
+  .s17-sub { margin-top: 28px; font-size: 35px; color: var(--ink-2); letter-spacing: -0.02em; }
+
+  /* ---------------- SLIDE 18 · LIVE 3D LETTER DELIVERY -> PASS & QR ---------------- */
+  .s18-slide { position: absolute; padding: 96px 128px; }
+
+  .s18-letter-layer {
+    position: absolute;
+    inset: 0;
+    z-index: 4;
+    background: #000;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    transition: opacity 0.45s cubic-bezier(0.22, 1, 0.36, 1), transform 0.45s cubic-bezier(0.22, 1, 0.36, 1), visibility 0.45s;
+  }
+  .s18-slide[data-revealed="1"] .s18-letter-layer {
+    opacity: 0;
+    transform: scale(0.96);
+    visibility: hidden;
+    pointer-events: none;
+  }
+  .s18-deliver-kicker {
+    position: absolute;
+    top: 68px;
+    left: 0;
+    right: 0;
+    text-align: center;
+    font-size: 32px;
+    font-weight: 500;
+    color: var(--ink-2);
+    letter-spacing: -0.02em;
+    transition: opacity 0.35s ease;
+  }
+  .s18-deliver-stage {
+    position: relative;
+    width: 1920px;
+    margin-top: 44px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+  }
+  .s18-deliver-gl {
+    position: relative;
+    width: 1920px;
+    height: 500px;
+    overflow: hidden;
+    pointer-events: none;
+    background: transparent;
+    --on-fill: #FFFDF7;
+    --butter: #F5D68E;
+    --star: #D99335;
+    --butter-ink: #8C5318;
+    --scrim: rgba(128, 92, 178, 0.38);
+    --a-tint: rgba(179, 122, 239, 0.12);
+    transition: transform 0.52s cubic-bezier(0.22, 1, 0.36, 1), margin-bottom 0.52s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .s18-deliver-gl > canvas.yx-pomi-gl {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    display: block;
+    opacity: 0;
+    transition: opacity 0.25s ease;
+  }
+  .s18-deliver-gl[data-live] > canvas.yx-pomi-gl { opacity: 1; }
+  .s18-deliver-gl > img.s18-fallback-pomi {
+    position: absolute;
+    left: 50%;
+    bottom: 12px;
+    transform: translateX(-50%);
+    height: 360px;
+    width: auto;
+    object-fit: contain;
+    opacity: 0;
+    transition: opacity 0.35s ease;
+  }
+  .s18-deliver-stage[data-fallback="1"] .s18-deliver-gl > img.s18-fallback-pomi { opacity: 1; }
+  .s18-deliver-stage[data-presented="1"] .s18-deliver-gl { transform: translateY(-22px); margin-bottom: -14px; }
+
+  @keyframes s18-pop-out {
+    0% { opacity: 0; transform: translate3d(0, -130px, 0) scale(0.22) rotateX(28deg) rotateZ(-8deg); }
+    58% { opacity: 1; transform: translate3d(0, -12px, 0) scale(1.07) rotateX(-5deg) rotateZ(2deg); }
+    82% { opacity: 1; transform: translate3d(0, 4px, 0) scale(0.985) rotateX(2deg) rotateZ(-0.5deg); }
+    100% { opacity: 1; transform: translate3d(0, 0, 0) scale(1) rotateX(0deg) rotateZ(0deg); }
+  }
+  @keyframes s18-burst {
+    0% { opacity: 0; transform: translate(-50%, -50%) scale(0.2) rotate(0deg); }
+    24% { opacity: 1; }
+    100% { opacity: 0; transform: translate(calc(-50% + var(--bx, 0px)), calc(-50% + var(--by, 0px))) scale(1.35) rotate(68deg); }
+  }
+  @keyframes s18-aura {
+    0% { opacity: 0; transform: translate(-50%, -50%) scale(0.35); }
+    45% { opacity: 0.92; transform: translate(-50%, -50%) scale(1.08); }
+    100% { opacity: 0.55; transform: translate(-50%, -50%) scale(1); }
+  }
+  @keyframes s18-env-float {
+    0%, 100% { transform: translateY(0) rotate(-0.6deg); }
+    50% { transform: translateY(-9px) rotate(0.6deg); }
+  }
+  @keyframes s18-seal-pulse {
+    0%, 100% { box-shadow: 0 6px 18px rgba(92, 52, 16, 0.35), 0 0 0 0 rgba(235, 179, 76, 0.52); }
+    55% { box-shadow: 0 6px 20px rgba(92, 52, 16, 0.4), 0 0 0 16px rgba(235, 179, 76, 0); }
+  }
+  @keyframes s18-spark-twinkle {
+    0%, 100% { opacity: 0.42; transform: scale(0.85); }
+    50% { opacity: 1; transform: scale(1.22); }
+  }
+  @keyframes s18-env-sheen {
+    0%, 58% { transform: translateX(-160%) skewX(-22deg); opacity: 0; }
+    70% { opacity: 0.85; }
+    88%, 100% { transform: translateX(270%) skewX(-22deg); opacity: 0; }
+  }
+
+  .s18-deliver-pop {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 26px;
+    margin-top: -12px;
+    z-index: 5;
+    opacity: 0;
+    pointer-events: none;
+    transform: translate3d(0, -60px, 0) scale(0.28);
+  }
+  .s18-deliver-stage[data-presented="1"] .s18-deliver-pop {
+    opacity: 1;
+    pointer-events: auto;
+    animation: s18-pop-out 650ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+  .s18-deliver-aura {
+    position: absolute;
+    left: 50%;
+    top: 112px;
+    width: 440px;
+    height: 320px;
+    border-radius: 50%;
+    pointer-events: none;
+    background: radial-gradient(circle, rgba(255, 222, 138, 0.46) 0%, rgba(50, 230, 159, 0.16) 46%, rgba(255, 222, 138, 0) 74%);
+    opacity: 0;
+    z-index: 0;
+  }
+  .s18-deliver-stage[data-presented="1"] .s18-deliver-aura { animation: s18-aura 820ms ease-out forwards; }
+  .s18-burst { position: absolute; left: 50%; top: 108px; width: 0; height: 0; pointer-events: none; z-index: 6; }
+  .s18-burst > i {
+    position: absolute; left: 0; top: 0; font-style: normal; font-size: 24px; line-height: 1;
+    color: #F3C45A; opacity: 0; text-shadow: 0 0 12px rgba(255, 214, 102, 0.9);
+  }
+  .s18-burst > i:nth-child(2n) { color: #32E69F; font-size: 18px; }
+  .s18-deliver-stage[data-presented="1"] .s18-burst > i { animation: s18-burst 840ms cubic-bezier(0.16, 1, 0.3, 1) var(--bd, 0ms) forwards; }
+
+  .s18-env-btn {
+    position: relative; z-index: 2; display: block; width: 356px; height: 236px;
+    border: 0; padding: 0; background: transparent; cursor: pointer; perspective: 1100px;
+    animation: s18-env-float 2.6s ease-in-out infinite; transition: transform 0.2s ease;
+  }
+  .s18-env-btn:hover { transform: scale(1.04); }
+  .s18-env-btn:active { transform: scale(0.97); }
+  .s18-env { position: relative; display: block; width: 100%; height: 100%; transform-style: preserve-3d; }
+  .s18-env-back {
+    position: absolute; inset: 0; border-radius: 18px;
+    background: linear-gradient(162deg, #D5A370 0%, #A97443 100%);
+    box-shadow: 0 24px 56px rgba(0, 0, 0, 0.65), 0 0 42px rgba(246, 204, 104, 0.28), inset 0 0 0 1.5px rgba(255, 245, 228, 0.42);
+    z-index: 1; overflow: hidden;
+  }
+  .s18-env-back::after {
+    content: ""; position: absolute; inset: -6px; width: 44%;
+    background: linear-gradient(110deg, transparent 0%, rgba(255, 252, 238, 0.55) 50%, transparent 100%);
+    pointer-events: none; animation: s18-env-sheen 3.6s ease-in-out infinite;
+  }
+  .s18-env-paper {
+    position: absolute; left: 24px; right: 24px; top: 28px; bottom: 18px; border-radius: 12px;
+    background: #FFF9EB; border: 2px solid #D3A771; z-index: 2;
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; padding: 18px;
+    opacity: 0; transition: transform 440ms cubic-bezier(0.22, 1, 0.36, 1) 120ms, opacity 180ms ease 90ms;
+  }
+  .s18-env-paper-badge {
+    font-size: 16px; font-weight: 700; color: #0E6B47; background: #DCFCEB;
+    padding: 6px 14px; border-radius: 999px;
+  }
+  .s18-env-paper-lines { display: flex; flex-direction: column; gap: 7px; width: 72%; }
+  .s18-env-paper-lines i { display: block; height: 6px; border-radius: 999px; background: rgba(168, 125, 76, 0.3); }
+  .s18-env-paper-lines i:last-child { width: 62%; }
+  .s18-env-pocket {
+    position: absolute; inset: 0; border-radius: 18px;
+    background: linear-gradient(180deg, #DCAA77 0%, #B27E4E 100%);
+    clip-path: polygon(0 0, 50% 56%, 100% 0, 100% 100%, 0 100%); z-index: 3;
+  }
+  .s18-env-flap {
+    position: absolute; left: 0; right: 0; top: 0; height: 60%; border-radius: 18px 18px 0 0;
+    background: linear-gradient(180deg, #F0D4AE 0%, #D29E6B 100%);
+    clip-path: polygon(0 0, 100% 0, 50% 100%);
+    transform-origin: top center; transform: rotateX(0deg);
+    transition: transform 420ms cubic-bezier(0.22, 1, 0.36, 1); z-index: 4;
+  }
+  .s18-env-seal {
+    position: absolute; left: 50%; top: 56%; transform: translate(-50%, -50%);
+    width: 64px; height: 64px; border-radius: 50%; display: grid; place-items: center;
+    background: radial-gradient(circle at 35% 30%, #FFE49E 0%, #C87E2E 100%);
+    border: 2.5px solid rgba(255, 248, 232, 0.92); color: #5A3110; z-index: 5;
+    animation: s18-seal-pulse 2s ease-out infinite;
+    transition: transform 240ms cubic-bezier(0.22, 1, 0.36, 1), opacity 180ms ease;
+  }
+  .s18-env-spark {
+    position: absolute; color: #F3C45A; font-size: 22px; line-height: 1; pointer-events: none;
+    animation: s18-spark-twinkle 1.9s ease-in-out infinite; transition: transform 400ms ease, opacity 400ms ease;
+  }
+  .s18-env-spark-1 { top: -14px; left: -24px; animation-delay: 0ms; }
+  .s18-env-spark-2 { top: 14px; right: -26px; font-size: 18px; animation-delay: 550ms; }
+  .s18-env-spark-3 { bottom: 14px; left: -20px; font-size: 16px; animation-delay: 1100ms; }
+  .s18-env-spark-4 { bottom: -10px; right: -18px; font-size: 20px; color: #32E69F; animation-delay: 800ms; }
+
+  .s18-env-cta {
+    position: relative; z-index: 2; display: inline-flex; align-items: center; gap: 10px;
+    padding: 16px 36px; border-radius: 999px; border: 0; background: var(--mint); color: #051A11;
+    font: inherit; font-size: 25px; font-weight: 700; letter-spacing: -0.02em; cursor: pointer;
+    box-shadow: 0 10px 30px rgba(50, 230, 159, 0.3); transition: transform 0.18s ease, opacity 0.25s ease;
+  }
+  .s18-env-cta:hover { transform: translateY(-2px) scale(1.03); }
+  .s18-env-cta:active { transform: scale(0.97); }
+
+  .s18-deliver-stage[data-opening="1"] .s18-env-btn { animation: none; }
+  .s18-deliver-stage[data-opening="1"] .s18-env-seal { animation: none; transform: translate(-50%, -50%) scale(1.42); opacity: 0; }
+  .s18-deliver-stage[data-opening="1"] .s18-env-flap { transform: rotateX(-176deg); z-index: 1; }
+  .s18-deliver-stage[data-opening="1"] .s18-env-paper { opacity: 1; transform: translateY(-92px) scale(1.08); }
+  .s18-deliver-stage[data-opening="1"] .s18-env-spark { opacity: 0; transform: scale(1.5); }
+  .s18-deliver-stage[data-opening="1"] .s18-env-cta { opacity: 0; }
+
+  /* Layer B: Pass & Exclusive Acorn Pass QR + Captain Pomi */
+  .s18-pass-layer {
+    position: absolute;
+    inset: 0;
+    padding: 96px 128px;
+    display: flex;
+    align-items: center;
+    opacity: 0;
+    transform: scale(0.95);
+    pointer-events: none;
+    transition: opacity 0.55s cubic-bezier(0.22, 1, 0.36, 1), transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .s18-slide[data-revealed="1"] .s18-pass-layer {
+    opacity: 1;
+    transform: scale(1);
+    pointer-events: auto;
+  }
+
+  .s18-wrap {
+    display: grid;
+    grid-template-columns: 740px 1fr;
+    gap: 56px;
+    align-items: center;
+    width: 100%;
+  }
+  .s18-kicker { font-size: 26px; font-weight: 600; color: var(--mint); margin-bottom: 24px; }
+  .s18-title { font-size: 80px; font-weight: 700; line-height: 1.14; letter-spacing: -0.038em; }
+  .s18-sub { margin-top: 32px; font-size: 34px; color: var(--ink-2); }
+  .s18-links {
+    margin-top: 72px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    font-size: 24px;
+    color: var(--ink-3);
+  }
+  .s18-links strong { color: var(--ink-2); font-weight: 500; }
+
+  .s18-scene {
+    position: relative;
+    height: 660px;
+    display: flex;
+    align-items: flex-start;
+    justify-content: flex-end;
+  }
+  .s18-pomi-watch {
+    position: absolute;
+    left: 16px;
+    bottom: 84px;
+    width: 370px;
+    height: 370px;
+    z-index: 3;
+  }
+  .s18-pomi-watch img { width: 100%; height: 100%; object-fit: contain; display: block; }
+  .pomi-watch-print { display: none !important; }
+  .s18-qr-col {
+    position: relative;
+    z-index: 2;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    margin-top: 12px;
+  }
+  .s18-qr {
+    width: 470px;
+    height: 470px;
+    background: #F4F4F0;
+    padding: 30px;
+    border-radius: 24px;
+  }
+  .s18-qr img { width: 100%; height: 100%; display: block; image-rendering: pixelated; }
+  .s18-url {
+    margin-top: 24px;
+    font-size: 24px;
+    font-weight: 600;
+    color: var(--mint);
+    letter-spacing: 0.01em;
+  }
+
+  /* Overview & Notes */
+  #overview {
+    position: fixed; inset: 0; z-index: 90;
+    background: rgba(0,0,0,0.96);
+    padding: 48px 56px; overflow-y: auto; display: none;
+  }
+  #overview.open { display: block; }
+  .ov-head { display: flex; justify-content: space-between; margin-bottom: 28px; font-size: 16px; color: var(--ink-2); }
+  .ov-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 18px; }
+  .ov-item { background: #111; border: 1px solid #222; border-radius: 12px; padding: 20px 22px; cursor: pointer; }
+  .ov-item:hover, .ov-item.current { border-color: var(--orange); }
+  .ov-item .n { font-size: 13px; color: var(--orange); font-weight: 600; }
+  .ov-item .t { font-size: 18px; font-weight: 600; margin-top: 8px; line-height: 1.35; }
+
+  #notes-drawer {
+    position: fixed; left: 24px; right: 24px; bottom: 24px; z-index: 80;
+    background: rgba(18, 18, 18, 0.94); border: 1px solid #333; border-radius: 14px;
+    padding: 22px 28px; max-width: 960px; margin: 0 auto; display: none;
+    backdrop-filter: blur(14px);
+  }
+  #notes-drawer.open { display: block; }
+  #notes-meta { font-size: 13px; font-weight: 600; color: var(--orange); margin-bottom: 8px; }
+  #notes-text { font-size: 18px; line-height: 1.6; color: #fff; }
+
+  @page { size: 1920px 1080px; margin: 0; }
+  @media print {
+    html, body { width: 1920px; height: auto; overflow: visible; background: #000; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    #viewport { position: static; display: block; background: #000; }
+    #stage { width: 1920px; height: auto; transform: none !important; overflow: visible; }
+    .slide { position: relative !important; inset: auto !important; opacity: 1 !important; visibility: visible !important; pointer-events: auto !important; page-break-after: always; break-after: page; }
+    .slide:last-child { page-break-after: auto; break-after: auto; }
+    #overview, #notes-drawer, .s18-letter-layer { display: none !important; }
+    .s18-pass-layer { opacity: 1 !important; transform: none !important; pointer-events: auto !important; }
+    .pomi-watch-anim { display: none !important; }
+    .pomi-watch-print { display: block !important; }
+  }
+</style>
+</head>
+<body>
+
+<div id="viewport">
+<main id="stage">
+
+<!-- 01 · COVER -->
+<section class="slide active" data-title="에이전트 시대의 오픈소스" data-time="00:00 – 00:30"
+  data-note="안녕하세요, 주식회사 유이노와 OuroLabs를 이끌고 있고 오픈소스 Ouroboros를 만들고 있는 이재규입니다. 지난 11개월 동안 에이전트 오픈소스 하나를 직접 운영하며 겪은 진짜 이야기를 15분 동안 나눠보려 합니다.">
+  <div class="s1-grid">
+    <div>
+      <div class="s1-time">15:45 – 16:00</div>
+      <h1 class="s1-title">에이전트 시대의<br>오픈소스 메인터넌스</h1>
+      <p class="s1-sub">비터 레슨을 넘어 커뮤니티와 CVE까지</p>
+      <div class="s1-meta">
+        <strong>이재규 (JQ)</strong>
+        <span>주식회사 유이노 대표 · OuroLabs 대표</span>
+      </div>
+    </div>
+    <div class="art-frame s1-art">
+      <img src="assets/oss-maintenance-ouroboros/art-ouroboros.jpg" alt="Ouroboros loop sculpture">
+    </div>
+  </div>
+  <div class="pg">01</div>
+</section>
+
+<!-- 02 · SPEAKER INTRO & 11-MONTH NUMBERS -->
+<section class="slide" data-title="소개와 11개월의 기록" data-time="00:30 – 01:15"
+  data-note="짧게 제 소개와 배경 숫자입니다. Ouroboros는 AI 에이전트가 코드를 짜기 전에 먼저 질문하고, 실행하고, 결과를 검증하게 만드는 오픈소스 하네스입니다. 올해 1월 말에 시작해서 6,433 스타, 181번의 릴리즈, 115명의 컨트리뷰터, 1,730개의 머지된 PR을 지나왔습니다.">
+  <div class="s2-grid">
+    <div>
+      <div class="s2-avatar"><img src="assets/oss-maintenance-ouroboros/speaker-portrait.png" alt="이재규 (JQ)"></div>
+      <div class="s2-kicker">SPEAKER</div>
+      <div class="s2-name">이재규<span>JQ</span></div>
+      <ul class="s2-bio">
+        <li>주식회사 유이노 대표</li>
+        <li>OuroLabs 대표</li>
+        <li>Ouroboros 메인테이너</li>
+        <li>서울과학기술대학교 겸임교수</li>
+        <li>전) ZEP Tech Lead · Engineering Manager</li>
+      </ul>
+      <div class="s2-def">
+        <strong>Ouroboros</strong> · AI 에이전트의 질문·실행·검증을 묶는 오픈소스 하네스<br>
+        github.com/Q00/ouroboros · 2026.01 — 2026.12
+      </div>
+    </div>
+
+    <div class="s2-div"></div>
+
+    <div class="s2-kpis">
+      <div class="s2-kpi hi">
+        <div class="k-label">GITHUB STARS</div>
+        <div class="k-num orange">6,433</div>
+        <div class="k-sub">631 Forks · 959 Issues</div>
+      </div>
+      <div class="s2-kpi">
+        <div class="k-label">RELEASES</div>
+        <div class="k-num">181</div>
+        <div class="k-sub">v0.1.0a1 → v0.65.8</div>
+      </div>
+      <div class="s2-kpi">
+        <div class="k-label">CONTRIBUTORS</div>
+        <div class="k-num">115</div>
+        <div class="k-sub">2,654 Commits on main</div>
+      </div>
+      <div class="s2-kpi">
+        <div class="k-label">MERGED PRs</div>
+        <div class="k-num">1,730</div>
+        <div class="k-sub">14 Agent Runtimes</div>
+      </div>
+    </div>
+  </div>
+  <div class="pg">02</div>
+</section>
+
+<!-- 03 · 11 MONTHS, 4 WORDS -->
+<section class="slide" data-title="181번의 릴리즈, 네 번의 변화" data-time="01:15 – 02:05"
+  data-note="181번의 릴리즈를 네 단어로 줄이면 이렇습니다. 1월엔 만들기 전에 먼저 묻는 질문 도구로 시작했고, 5월엔 끝까지 스스로 실행하는 자동화, 8월엔 주장이 아닌 결과 증명 구조, 12월엔 어떤 모델이든 올리는 콘솔 OS로 자랐습니다. 매달 모델이 바뀔 때마다 어제 짠 코드를 뜯어고치며 굴러온 기록입니다.">
+  <h2 class="s3-title">181번의 릴리즈, 네 번의 변화</h2>
+  <div class="s3-rail">
+    <div class="s3-node n1">
+      <div class="s3-dot"></div>
+      <div class="s3-when">1월 · v0.1</div>
+      <div class="s3-word">질문</div>
+      <div class="s3-sub">만들기 전에<br>먼저 묻는 도구</div>
+    </div>
+    <div class="s3-node n2">
+      <div class="s3-dot"></div>
+      <div class="s3-when">5월 · v0.40</div>
+      <div class="s3-word blue">자동화</div>
+      <div class="s3-sub">끝까지 스스로<br>실행하는 루프</div>
+    </div>
+    <div class="s3-node n3">
+      <div class="s3-dot"></div>
+      <div class="s3-when">8월 · v0.50</div>
+      <div class="s3-word orange">검증</div>
+      <div class="s3-sub">주장이 아닌<br>결과 증명 구조</div>
+    </div>
+    <div class="s3-node n4">
+      <div class="s3-dot"></div>
+      <div class="s3-when">12월 · v0.65</div>
+      <div class="s3-word mint">OS</div>
+      <div class="s3-sub">어떤 모델이든<br>올리는 콘솔</div>
+    </div>
+  </div>
+  <div class="pg">03</div>
+</section>
+
+<!-- 04 · 14 RUNTIMES -->
+<section class="slide" data-title="14개의 에이전트 런타임" data-time="02:05 – 02:50"
+  data-note="지금 지원하는 14개 에이전트 런타임은 제가 혼자 기획한 게 아닙니다. 다양한 모델 프로바이더 팀, 그리고 전 세계 유저들과 이메일과 이슈로 의견을 나누며 하나씩 연결하고 호환성을 챙긴 결과입니다.">
+  <div class="s4-grid">
+    <div>
+      <div class="s4-mega">14</div>
+      <div class="s4-label">에이전트 런타임</div>
+      <div class="s4-sub">유저와 프로바이더의<br>이메일에서 하나씩 시작된 연동</div>
+    </div>
+    <div class="s4-list">
+      <div class="s4-item">Claude Code</div>
+      <div class="s4-item">Pi</div>
+      <div class="s4-item">Codex CLI</div>
+      <div class="s4-item">OMP</div>
+      <div class="s4-item">GitHub Copilot CLI</div>
+      <div class="s4-item">Zcode</div>
+      <div class="s4-item">OpenCode</div>
+      <div class="s4-item">Goose</div>
+      <div class="s4-item">Hermes</div>
+      <div class="s4-item">GJC</div>
+      <div class="s4-item">Gemini CLI</div>
+      <div class="s4-item">Antigravity CLI</div>
+      <div class="s4-item">Kiro CLI</div>
+      <div class="s4-item">Grok Build CLI</div>
+    </div>
+  </div>
+  <div class="pg">04</div>
+</section>
+
+<!-- 05 · PEOPLE (CLEAN PROJECTOR-SAFE BAR CHART) -->
+<section class="slide" data-title="들어오고, 떠나는 사람들" data-time="02:50 – 03:55"
+  data-note="실제 월별 커밋 그래프를 보면 코드보다 사람 이야기가 보입니다. 1월 저 혼자 시작해 5월 shaun0927이 메인테이너로 합류해 한 달에만 484커밋을 올렸습니다. 그런데 바로 다음 달인 6월에 방향 차이로 헤어졌습니다. 솔직히 그 6~7월 공백엔 혼자서 계속할 수 있을까 흔들리기도 했습니다. 그래도 내가 매일 쓰는 도구라 포기하지 않고 버텼고, 8월부터 새로운 사람들이 다시 들어왔습니다.">
+  <div class="s5-head">
+    <h2 class="s5-title">들어오고, 떠나는 사람들</h2>
+    <div class="s5-stat">115 Contributors · 2,654 Commits</div>
+  </div>
+
+  <svg width="1664" height="650" viewBox="0 0 1664 650" fill="none" aria-label="Monthly commits">
+    <line x1="20" y1="560" x2="1644" y2="560" stroke="rgba(255,255,255,0.22)" stroke-width="1.5"/>
+
+    <rect x="56" y="541" width="76" height="19" rx="6" fill="#58585E"/>
+    <text x="94" y="604" text-anchor="middle" fill="#A1A1A6" font-family="Pretendard, sans-serif" font-size="22" font-weight="500">1월</text>
+
+    <rect x="204" y="499" width="76" height="61" rx="6" fill="#68686E"/>
+    <text x="242" y="604" text-anchor="middle" fill="#A1A1A6" font-family="Pretendard, sans-serif" font-size="22" font-weight="500">2월</text>
+
+    <rect x="352" y="408" width="76" height="152" rx="6" fill="#82828A"/>
+    <text x="390" y="392" text-anchor="middle" fill="#B8B8BE" font-family="Pretendard, sans-serif" font-size="21" font-weight="600">262</text>
+    <text x="390" y="604" text-anchor="middle" fill="#A1A1A6" font-family="Pretendard, sans-serif" font-size="22" font-weight="500">3월</text>
+
+    <rect x="500" y="377" width="76" height="183" rx="6" fill="#9A9AA2"/>
+    <text x="538" y="361" text-anchor="middle" fill="#B8B8BE" font-family="Pretendard, sans-serif" font-size="21" font-weight="600">315</text>
+    <text x="538" y="604" text-anchor="middle" fill="#A1A1A6" font-family="Pretendard, sans-serif" font-size="22" font-weight="500">4월</text>
+
+    <rect x="648" y="140" width="76" height="420" rx="8" fill="#FF5A2C"/>
+    <text x="686" y="120" text-anchor="middle" fill="#FF5A2C" font-family="Pretendard, sans-serif" font-size="30" font-weight="700">723</text>
+    <text x="686" y="604" text-anchor="middle" fill="#FF5A2C" font-family="Pretendard, sans-serif" font-size="22" font-weight="700">5월</text>
+
+    <text x="760" y="168" fill="#FFFFFF" font-family="Pretendard, sans-serif" font-size="30" font-weight="700">메인테이너 합류</text>
+    <text x="760" y="206" fill="#B8B8BE" font-family="Pretendard, sans-serif" font-size="22">shaun0927 · 한 달 484 커밋</text>
+
+    <rect x="796" y="497" width="76" height="63" rx="6" fill="#58585E"/>
+    <text x="834" y="479" text-anchor="middle" fill="#B8B8BE" font-family="Pretendard, sans-serif" font-size="21" font-weight="600">109</text>
+    <text x="834" y="604" text-anchor="middle" fill="#FFFFFF" font-family="Pretendard, sans-serif" font-size="22" font-weight="600">6월</text>
+
+    <line x1="834" y1="452" x2="834" y2="340" stroke="rgba(255,255,255,0.34)" stroke-width="1.5" stroke-dasharray="4 6"/>
+    <text x="834" y="318" text-anchor="middle" fill="#FFFFFF" font-family="Pretendard, sans-serif" font-size="28" font-weight="700">이별</text>
+
+    <rect x="944" y="427" width="76" height="133" rx="6" fill="#82828A"/>
+    <text x="982" y="604" text-anchor="middle" fill="#A1A1A6" font-family="Pretendard, sans-serif" font-size="22" font-weight="500">7월</text>
+
+    <rect x="1092" y="378" width="76" height="182" rx="6" fill="#FFFFFF"/>
+    <text x="1130" y="360" text-anchor="middle" fill="#FFFFFF" font-family="Pretendard, sans-serif" font-size="22" font-weight="700">314</text>
+    <text x="1130" y="604" text-anchor="middle" fill="#FFFFFF" font-family="Pretendard, sans-serif" font-size="22" font-weight="600">8월</text>
+
+    <rect x="1240" y="505" width="76" height="55" rx="6" fill="#68686E"/>
+    <text x="1278" y="604" text-anchor="middle" fill="#A1A1A6" font-family="Pretendard, sans-serif" font-size="22" font-weight="500">9월</text>
+
+    <rect x="1388" y="442" width="76" height="118" rx="6" fill="#D1D1D6"/>
+    <text x="1426" y="425" text-anchor="middle" fill="#D1D1D6" font-family="Pretendard, sans-serif" font-size="21" font-weight="600">203</text>
+    <text x="1426" y="604" text-anchor="middle" fill="#A1A1A6" font-family="Pretendard, sans-serif" font-size="22" font-weight="500">10월</text>
+
+    <rect x="1536" y="479" width="76" height="81" rx="6" fill="#32E69F"/>
+    <text x="1574" y="462" text-anchor="middle" fill="#32E69F" font-family="Pretendard, sans-serif" font-size="21" font-weight="700">139</text>
+    <text x="1574" y="604" text-anchor="middle" fill="#32E69F" font-family="Pretendard, sans-serif" font-size="22" font-weight="600">11–12월</text>
+
+    <text x="1130" y="254" fill="#FFFFFF" font-family="Pretendard, sans-serif" font-size="30" font-weight="700">새로운 사람들</text>
+    <text x="1130" y="294" fill="#32E69F" font-family="Pretendard, sans-serif" font-size="22" font-weight="500">cohemm · sumin220 · lee3Q · sergiobuilds</text>
+  </svg>
+  <div class="pg">05</div>
+</section>
+
+<!-- 06 · WHY CVE HAPPENS (BYOK LAPTOP VISUAL, ZERO SPOILER FOR SLIDE 07) -->
+<section class="slide" data-title="내 노트북에서 돌아가는 에이전트" data-time="03:55 – 04:45"
+  data-note="유저가 늘면서 공식 보안 취약점, 즉 CVE 제보가 올해 네 번이나 들어왔습니다. 이유는 단순합니다. 유저가 자기 API 키를 직접 넣어 개인 노트북에서 돌리는 BYOK 구조이기 때문입니다. 남이 만든 코드를 다운받아 열었을 뿐인데, 그 폴더 안에 숨어 있던 설정 파일(.env)이 에이전트 실행 경로를 덮어쓰며 내 API 키와 실행 권한을 그대로 빼앗아 갈 수 있었습니다.">
+  <div class="s6-grid">
+    <div class="art-frame s6-art">
+      <img src="assets/oss-maintenance-ouroboros/art-byok.jpg" alt="Untrusted folder piercing a BYOK laptop">
+    </div>
+    <div>
+      <div class="s6-kicker">BYOK · 보안 취약점(CVE) 4건</div>
+      <h2 class="s6-title">내 노트북에서<br>돌아가는 에이전트</h2>
+      <p class="s6-sub">
+        남이 만든 폴더의 <strong>.env</strong>가<br>
+        실행 경로를 덮어쓰면,<br>
+        내 API 키와 권한이 그대로 노출된다.
+      </p>
+    </div>
+  </div>
+  <div class="pg">06</div>
+</section>
+
+<!-- 07 · TRUST BOUNDARY (EXACT 3-ROW GRID ALIGNMENT & BRIGHT HIERARCHY) -->
+<section class="slide" data-title="경계: 내 노트북과 남의 폴더 사이" data-time="04:45 – 05:45"
+  data-note="그래서 지켜야 할 건 개별 키가 아니라 경계였습니다. 왼쪽은 내가 믿는 내 노트북 — 개인 설정 파일(~/.ouroboros)과 사용자 승인 권한입니다. 오른쪽은 절대 믿으면 안 되는 외부 클론 폴더입니다. 처음엔 위험한 키 이름을 하나씩 블랙리스트로 막았지만, 별칭이나 파이썬 모듈 경로 하나로 또 뚫렸습니다. 신뢰 설정은 내 홈 디렉터리 단일 소스로만 두고, 외부 폴더가 실행 환경을 건드리지 못하게 입구에서 선을 그었습니다.">
+  <div class="s7-head">
+    <div class="s7-kicker">TRUST BOUNDARY</div>
+    <h2 class="s7-title">경계: 내 노트북과 남의 폴더 사이</h2>
+  </div>
+
+  <div class="s7-matrix">
+    <!-- Header row -->
+    <div class="s7-col-head left">
+      <div class="s7-tag mint">TRUSTED · 신뢰 영역</div>
+      <div class="s7-h">내 노트북</div>
+    </div>
+    <div class="s7-wall-head">
+      <div class="s7-wall-label">경계</div>
+    </div>
+    <div class="s7-col-head right">
+      <div class="s7-tag orange">UNTRUSTED · 비신뢰 영역</div>
+      <div class="s7-h coral">클론한 폴더</div>
+    </div>
+
+    <!-- Row 1 -->
+    <div class="s7-item left">내 API 키와 개인 설정</div>
+    <div class="s7-wall-row first">
+      <div class="s7-wall-line"></div>
+      <div class="s7-wall-arrow">
+        <svg width="92" height="24" viewBox="0 0 92 24" fill="none" aria-hidden="true">
+          <path d="M4 6 L16 18 M16 6 L4 18" stroke="#FF5A2C" stroke-width="3" stroke-linecap="round"/>
+          <line x1="22" y1="12" x2="90" y2="12" stroke="#FF5A2C" stroke-width="2.5" stroke-dasharray="5 5"/>
+        </svg>
+      </div>
+    </div>
+    <div class="s7-item right">남의 레포 안에 들어 있는 .env</div>
+
+    <!-- Row 2 -->
+    <div class="s7-item left">실행 권한과 사용자 승인</div>
+    <div class="s7-wall-row">
+      <div class="s7-wall-line"></div>
+      <div class="s7-wall-arrow">
+        <svg width="92" height="24" viewBox="0 0 92 24" fill="none" aria-hidden="true">
+          <path d="M4 6 L16 18 M16 6 L4 18" stroke="#FF5A2C" stroke-width="3" stroke-linecap="round"/>
+          <line x1="22" y1="12" x2="90" y2="12" stroke="#FF5A2C" stroke-width="2.5" stroke-dasharray="5 5"/>
+        </svg>
+      </div>
+    </div>
+    <div class="s7-item right">실행 파일 · 모듈 경로 덮어쓰기</div>
+
+    <!-- Row 3 -->
+    <div class="s7-item left">내가 직접 설치한 런타임</div>
+    <div class="s7-wall-row last">
+      <div class="s7-wall-line"></div>
+      <div class="s7-wall-arrow">
+        <svg width="92" height="24" viewBox="0 0 92 24" fill="none" aria-hidden="true">
+          <path d="M4 6 L16 18 M16 6 L4 18" stroke="#FF5A2C" stroke-width="3" stroke-linecap="round"/>
+          <line x1="22" y1="12" x2="90" y2="12" stroke="#FF5A2C" stroke-width="2.5" stroke-dasharray="5 5"/>
+        </svg>
+      </div>
+    </div>
+    <div class="s7-item right">승인 없이 실행되려는 권한 변경</div>
+  </div>
+
+  <div class="s7-foot">
+    키를 하나씩 막으면 또 뚫린다. &nbsp;<strong>외부 폴더가 실행 환경을 건드리지 못하게, 입구에서 선을 긋는다.</strong>
+  </div>
+  <div class="pg">07</div>
+</section>
+
+<!-- 08 · THE BITTER LESSON (RICHARD SUTTON) -->
+<section class="slide" data-title="The Bitter Lesson" data-time="05:45 – 06:40"
+  data-note="이렇게 1년을 보내면서 늘 마주하는 얼굴이 리처드 서튼의 비터 레슨입니다. 실제로 저희가 몇 주씩 공들여 짠 단계별 프롬프트 기교나 우회 로직도, 새 모델이 한 번 나오면 하루아침에 지워야 했습니다. 결국 모델이 거의 모든 기교를 다 흡수합니다. 그렇다면 모델이 아무리 똑똑해져도 끝까지 남는 건 무엇일까요.">
+  <div class="s8-grid">
+    <div>
+      <div class="art-frame s8-photo">
+        <img src="assets/oss-maintenance-ouroboros/richard-sutton.jpg" alt="Richard S. Sutton">
+      </div>
+      <div class="s8-cap">Richard S. Sutton · The Bitter Lesson (2019)</div>
+    </div>
+    <div>
+      <blockquote class="s8-quote">
+        “General methods that leverage computation are ultimately the most effective, and by a large margin.”
+      </blockquote>
+      <svg width="820" height="190" viewBox="0 0 820 190" fill="none" style="margin-top:46px;" aria-label="Scaling curve">
+        <line x1="8" y1="168" x2="800" y2="168" stroke="rgba(255,255,255,0.2)" stroke-width="1.4"/>
+        <path d="M 12 132 Q 220 82, 430 80 T 792 80" stroke="#8E8E93" stroke-width="2.2" stroke-dasharray="6 6"/>
+        <text x="210" y="62" fill="#A1A1A6" font-family="Pretendard, sans-serif" font-size="21" font-weight="500">사람이 짠 기교</text>
+        <path d="M 12 162 C 260 160, 500 132, 792 18" stroke="#FF5A2C" stroke-width="3.8"/>
+        <circle cx="792" cy="18" r="6.5" fill="#FF5A2C"/>
+        <text x="598" y="28" fill="#FF5A2C" font-family="Pretendard, sans-serif" font-size="22" font-weight="700">모델 × 연산량</text>
+      </svg>
+      <div class="s8-take">결국, <span class="orange">모델이 다 흡수한다.</span></div>
+    </div>
+  </div>
+  <div class="pg">08</div>
+</section>
+
+<!-- 09 · WHAT REMAINS 1: CLARIFY & VERIFY (IMMEDIATELY AFTER BITTER LESSON) -->
+<section class="slide art-slide" data-title="답 없는 요청을 명확하게" data-time="06:40 – 07:35"
+  data-note="1년 동안 부딪히며 확인한, 모델이 아무리 똑똑해져도 남는 첫 번째 문제입니다. 답이 정해져 있지 않은 유저의 모호한 요청을 실행 전에 명확한 성공 기준(Acceptance Criteria)으로 정리하고, 테스트와 증거로 끝까지 검증하는 일입니다. Ouroboros가 코딩 전에 먼저 질문해서 불변의 스펙(Seed)을 뽑는 이유입니다.">
+  <div class="art-frame art-stage">
+    <img src="assets/oss-maintenance-ouroboros/art-clarify.jpg" alt="Scattered light focused through a single lens">
+  </div>
+  <div class="art-kicker blue">01 · ACCEPTANCE CRITERIA &amp; VERIFY</div>
+  <h2 class="art-h">답 없는 요청을 명확하게</h2>
+  <p class="art-sub">무엇이 성공인지 정하고, 끝까지 검증하기</p>
+  <div class="pg">09</div>
+</section>
+
+<!-- 10 · WHAT REMAINS 2: CONTRACT WITHOUT HOOKS (ALIGNED WITH SLIDE 07 BOUNDARY) -->
+<section class="slide art-slide" data-title="훅 없이 계약을 건네기" data-time="07:35 – 08:30"
+  data-note="두 번째는 훅 없이 계약을 건네는 일입니다. 방금 말씀드린 보안 경계는 시스템에서 단단히 잠급니다. 다만 그 안에서 에이전트가 일하는 방식까지 일일이 규칙과 훅으로 마이크로매니징하지 않습니다. 훌륭한 팀원에게 일을 맡길 때처럼, 명확한 목표와 결과 계약만 건네고 그 결과를 검증하는 구조가 모델이 좋아질수록 더 강해집니다.">
+  <div class="s10c-svg-wrap">
+    <svg width="1520" height="390" viewBox="0 0 1520 390" fill="none" aria-label="Hooks versus Contract comparison">
+      <!-- LEFT: HOOKS (projector-safe #8E8E93) -->
+      <text x="350" y="34" text-anchor="middle" fill="#A1A1A6" font-family="Pretendard, sans-serif" font-size="24" font-weight="600" letter-spacing="0.1em">HOOKS</text>
+
+      <path d="M 70 205 L 185 205 L 185 135 L 285 265 L 395 145 L 505 245 L 610 195" stroke="#8E8E93" stroke-width="3" stroke-dasharray="7 6" fill="none"/>
+      <line x1="185" y1="98" x2="185" y2="296" stroke="#8E8E93" stroke-width="2.2"/>
+      <line x1="285" y1="98" x2="285" y2="296" stroke="#8E8E93" stroke-width="2.2"/>
+      <line x1="395" y1="98" x2="395" y2="296" stroke="#8E8E93" stroke-width="2.2"/>
+      <line x1="505" y1="98" x2="505" y2="296" stroke="#8E8E93" stroke-width="2.2"/>
+      <circle cx="70" cy="205" r="8" fill="#A1A1A6"/>
+      <path d="M177 197 L193 213 M193 197 L177 213" stroke="#C7C7CC" stroke-width="2.6" stroke-linecap="round"/>
+      <path d="M277 257 L293 273 M293 257 L277 273" stroke="#C7C7CC" stroke-width="2.6" stroke-linecap="round"/>
+      <path d="M387 137 L403 153 M403 137 L387 153" stroke="#FF5A2C" stroke-width="3" stroke-linecap="round"/>
+      <path d="M497 237 L513 253 M513 237 L497 253" stroke="#C7C7CC" stroke-width="2.6" stroke-linecap="round"/>
+      <text x="350" y="348" text-anchor="middle" fill="#A1A1A6" font-family="Pretendard, sans-serif" font-size="26" font-weight="500">작업 과정을 규칙(Hook)으로 일일이 통제</text>
+
+      <!-- CENTER DIVIDER -->
+      <line x1="760" y1="48" x2="760" y2="338" stroke="rgba(255,255,255,0.18)" stroke-width="1.5"/>
+
+      <!-- RIGHT: CONTRACT -->
+      <text x="1170" y="34" text-anchor="middle" fill="#32E69F" font-family="Pretendard, sans-serif" font-size="24" font-weight="700" letter-spacing="0.1em">CONTRACT</text>
+
+      <line x1="890" y1="108" x2="1450" y2="108" stroke="#32E69F" stroke-width="3.5" stroke-linecap="round"/>
+      <text x="1170" y="88" text-anchor="middle" fill="#FFFFFF" font-family="Pretendard, sans-serif" font-size="24" font-weight="600">명확한 계약 (Goal · Constraints · Criteria)</text>
+
+      <path d="M 896 248 C 1020 156, 1280 286, 1436 196" stroke="#FFFFFF" stroke-width="3.8" stroke-linecap="round" fill="none"/>
+      <circle cx="896" cy="248" r="9" fill="#FFFFFF"/>
+      <circle cx="1442" cy="193" r="21" fill="#32E69F"/>
+      <path d="M 1433 193 L 1439 200 L 1452 186" stroke="#000000" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+
+      <text x="1170" y="348" text-anchor="middle" fill="#FFFFFF" font-family="Pretendard, sans-serif" font-size="26" font-weight="500">경계 안에서 계약만 건네고, 결과를 검증</text>
+    </svg>
+  </div>
+  <div class="art-kicker mint">02 · CONTRACT WITHOUT HOOKS</div>
+  <h2 class="art-h">훅 없이 계약을 건네기</h2>
+  <p class="art-sub">보안 경계는 단단히 잠그고, 과정을 묶는 훅 대신 결과 계약만 검증한다</p>
+  <div class="pg">10</div>
+</section>
+
+<!-- 11 · LINUS TORVALDS (1998) -->
+<section class="slide" data-title="오픈소스의 이유" data-time="08:30 – 09:15"
+  data-note="그럼 모델이 빠르게 진화하는 이 시대에, 누가 이런 문제를 끝까지 붙잡을 수 있을까요. 1998년 리누스 토발즈의 이 문장이 가장 정확합니다. 오픈소스는 처음엔 돈이 되지 않습니다. 만드는 일 자체가 즐거워야 계속할 수 있습니다.">
+  <div class="s11-wrap">
+    <blockquote class="s11-quote">
+      “Most of the good programmers do programming not because they expect to get paid or get adulation by the public, <strong>but because it is fun to program.</strong>”
+    </blockquote>
+    <div class="s11-foot">
+      <div class="s11-kr">오픈소스는 처음엔 돈이 되지 않는다.</div>
+      <div class="s11-attr">Linus Torvalds · 1998</div>
+    </div>
+  </div>
+  <div class="pg">11</div>
+</section>
+
+<!-- 12 · TWO PATHS (SYMMETRICAL & LOGICALLY ALIGNED) -->
+<section class="slide" data-title="트렌드와 내가 만들고 싶은 것" data-time="09:15 – 09:55"
+  data-note="트렌드만 쫓아 만든 도구는 모델이 한 번 좋아지면 그대로 사라집니다. 반면 내가 진짜 만들고 싶은 문제는 끝까지 파고들게 되고, 결국 모델이 못 채우는 기준을 만들어냅니다.">
+  <div class="s12-grid">
+    <div class="s12-col left">
+      <div class="s12-k">ABSORBED</div>
+      <div class="s12-h dim">트렌드만<br>쫓는 도구</div>
+      <div class="s12-p dim">모델이 좋아지면<br>그대로 사라진다</div>
+    </div>
+    <div class="s12-div"></div>
+    <div class="s12-col right">
+      <div class="s12-k orange">ENDURES</div>
+      <div class="s12-h">내가 진짜<br>만들고 싶은 것</div>
+      <div class="s12-p">끝까지 파고들어<br>남는 기준을 만든다</div>
+    </div>
+  </div>
+  <div class="pg">12</div>
+</section>
+
+<!-- 13 · WHY OBSESSION BEATS PLAUSIBLE ANSWERS (SAVES "행복한 일" FOR SLIDE 16) -->
+<section class="slide" data-title="집요함이 표면을 뚫는다" data-time="09:55 – 10:50"
+  data-note="이게 단순한 감성 얘기가 아닙니다. AI 모델은 언제나 겉보기에 아주 그럴싸한 답을 내놓습니다. 관심 없는 일이면 그럴싸한 코드나 기획서에서 만족하고 멈춥니다. 하지만 진짜 좋아하는 문제를 끝까지 집요하게 파고드는 사람만이, 그 표면을 위에서 아래로, 탑다운으로 뚫고 들어가 '진짜 맞는지 검수할 수 있는 기준'을 세울 수 있습니다.">
+  <h2 class="s13t-title"><span class="orange">집요하게 파고들어야,</span><br>표면을 뚫는다.</h2>
+
+  <svg width="1664" height="330" viewBox="0 0 1664 330" fill="none" aria-label="Top-down verification piercing plausible answers">
+    <text x="832" y="30" text-anchor="middle" fill="#FF5A2C" font-family="Pretendard, sans-serif" font-size="26" font-weight="700" letter-spacing="0.04em">TOP-DOWN · 집요한 기준</text>
+
+    <rect x="40" y="102" width="1584" height="110" rx="14" fill="rgba(255,255,255,0.09)"/>
+    <line x1="40" y1="102" x2="1624" y2="102" stroke="rgba(255,255,255,0.28)" stroke-width="1.6" stroke-dasharray="8 8"/>
+    <line x1="40" y1="212" x2="1624" y2="212" stroke="rgba(255,255,255,0.20)" stroke-width="1.6" stroke-dasharray="8 8"/>
+
+    <text x="88" y="166" fill="#E5E5EA" font-family="Pretendard, sans-serif" font-size="28" font-weight="600">모델의 그럴싸한(Plausible) 답</text>
+    <text x="1576" y="166" text-anchor="end" fill="#A1A1A6" font-family="Pretendard, sans-serif" font-size="24">대충 보면 맞아 보이는 표면</text>
+
+    <line x1="832" y1="54" x2="832" y2="270" stroke="#FF5A2C" stroke-width="5" stroke-linecap="round"/>
+    <path d="M 814 254 L 832 276 L 850 254" stroke="#FF5A2C" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" fill="none"/>
+
+    <text x="832" y="318" text-anchor="middle" fill="#FFFFFF" font-family="Pretendard, sans-serif" font-size="30" font-weight="700">검수할 수 있는 형태</text>
+  </svg>
+
+  <p class="s13t-sub">
+    관심 없는 일은 그럴싸한 답에서 멈춘다. &nbsp;<strong>끝까지 파고든 사람만, 검수 기준을 탑다운으로 뚫는다.</strong>
+  </p>
+  <div class="pg">13</div>
+</section>
+
+<!-- 14 · OOO SEED ZOOMED SEARCH (BACK-ROW READABLE, ZERO REPEATED KPIS) -->
+<section class="slide" data-title="쓰는 사람이 있는 곳 · OOO Seed" data-time="10:50 – 11:35"
+  data-note="오픈소스가 끝나는 순간은 딱 하나입니다. 커밋이 멈추고, PR이 끊기고, 쓰는 사람이 사라질 때입니다. Ouroboros는 쓰는 사람들이 모이면서, 원래 CLI 명령어였던 ooo seed가 구글에서 서울의 오프라인 커뮤니티 이름으로 먼저 검색될 만큼 자랐습니다.">
+  <div class="s14-grid">
+    <div>
+      <h2 class="s14-title">쓰는 사람이<br>있는 곳</h2>
+      <div class="s14-flow">
+        <div>
+          <div class="s14-step-k">원래는 CLI 커맨드</div>
+          <div class="s14-step-v dim">ooo seed</div>
+        </div>
+        <div class="s14-arrow">↓</div>
+        <div>
+          <div class="s14-step-k mint">지금은 구글 1순위</div>
+          <div class="s14-step-v mint">OOO Seed 커뮤니티</div>
+        </div>
+      </div>
+    </div>
+    <div class="s14-img">
+      <img src="assets/oss-maintenance-ouroboros/ooo-seed-search-focus.jpg" alt="Google search showing OOO Seed Seoul community first above Ouroboros CLI command">
+    </div>
+  </div>
+  <div class="pg">14</div>
+</section>
+
+<!-- 15 · FULL-BLEED COMMUNITY & SPONSORS -->
+<section class="slide fullbleed" data-title="좋아하는 사람들이 모이는 곳" data-time="11:35 – 12:25"
+  data-note="서울에서 열린 OOO Seed 현장입니다. 오픈소스는 당장 돈 버는 활동은 아닙니다. 하지만 좋아하는 사람들이 모여 계속 만들어 가다 보니, 감사하게도 뜻을 함께해 준 MindAI, Beauty Selection, Articul8의 후원과 협업 덕분에 이 자리를 계속 이어갈 수 있었습니다.">
+  <div class="s15-hero">
+    <img src="assets/oss-maintenance-ouroboros/ooo-seed-community-hero.jpg" alt="OOO Seed Seoul Community">
+    <div class="s15-overlay">
+      <div>
+        <h2 class="s15-h">좋아하는 사람들이 모이는 곳</h2>
+        <div class="s15-sub">OOO Seed · Seoul</div>
+      </div>
+      <div class="s15-sponsors">
+        <div class="s15-sp-label">Sponsored by</div>
+        <div class="s15-sp-names">MindAI<span>·</span>Beauty Selection<span>·</span>Articul8</div>
+      </div>
+    </div>
+  </div>
+  <div class="pg">15</div>
+</section>
+
+<!-- 16 · SINGLE EMOTIONAL CLIMAX -->
+<section class="slide s16-center" data-title="결국, 행복한 일을 하자" data-time="12:25 – 13:15"
+  data-note="(잠시 멈추고 청중을 보며) 오늘 제가 정말 드리고 싶은 말은 이 한 문장입니다. 모델은 결국 많은 것을 흡수할 겁니다. 그러니까 결국, 행복한 일을 합시다. 집요하게 파고들 수 있는 일에서, 진짜가 나옵니다.">
+  <h2 class="s16-big">결국, <span class="orange">행복한 일</span>을 하자.</h2>
+  <p class="s16-sub">집요하게 파고들 수 있는 일에서, 진짜가 나온다.</p>
+  <div class="pg">16</div>
+</section>
+
+<!-- 17 · ONE MORE THING: POMI (CLEAN BRIDGE, NO SCREENSHOT CLUTTER) -->
+<section class="slide s17-center" id="slide-pomi" data-title="요즘 행복하게 만드는 것, Pomi" data-time="13:15 – 14:00"
+  data-note="그리고 저도 요즘 아주 행복하게 이 에이전트를 만들고 있습니다. 지난 1년간 개발자 터미널 안에서 풀었던 '경계 안에서 계약만 주고 스스로 움직이게 하는 에이전트'를 일상으로 꺼낸 제품, 포미(Pomi)입니다. 직접 전화도 걸고 웹도 찾으며, 필요한 순간에 먼저 말을 거는 나만의 AI 친구입니다.">
+  <div class="s17-pomi">
+    <img src="assets/oss-maintenance-ouroboros/pomi-felt.png" alt="Pomi 3D felt character">
+  </div>
+  <div class="s17-kicker">One more thing</div>
+  <h2 class="s17-title">요즘 행복하게 만드는 것, <span class="mint">Pomi</span></h2>
+  <p class="s17-sub">경계와 계약 안에서 스스로 움직여, 먼저 말을 거는 AI 친구</p>
+  <div class="pg">17</div>
+</section>
+
+<!-- 18 · LIVE 3D POMI LETTER DELIVERY -> EXCLUSIVE ACORN PASS QR (FULL 60s, ZERO PROTOTYPE UI) -->
+<section class="slide s18-slide" id="slide-pass" data-revealed="0" data-title="오늘 오신 분들께만 드리는 패스권" data-time="14:00 – 15:00"
+  data-note="[3D 포미 등장 2.4초] 잠깐만요, 오늘 오신 분들께만 포미가 편지를 들고 왔습니다. 한번 열어보겠습니다. [봉투 클릭 / → 키] 12월 16일 정식 출시인데, 지금 바로 휴대폰 꺼내서 QR 찍어두세요. 웨이트리스트 없이 바로 설치하실 수 있는 오늘 현장 전용 패스권입니다. 끝까지 들어주셔서 감사합니다.">
+
+  <!-- LAYER A: Live 3D WebGL Pomi peeks out from left edge & delivers sparkling letter -->
+  <div class="s18-letter-layer" id="s18-letter-layer">
+    <div class="s18-deliver-kicker" id="s18-deliver-kicker">잠깐만요, 포미가 드릴 게 있대요…</div>
+
+    <div class="s18-deliver-stage" id="s18-deliver-stage">
+      <div class="s18-deliver-gl" id="s18-deliver-gl" aria-hidden="true">
+        <img class="s18-fallback-pomi" src="assets/oss-maintenance-ouroboros/pomi-felt.png" alt="" draggable="false">
+      </div>
+
+      <div class="s18-deliver-pop" id="s18-deliver-pop">
+        <span class="s18-deliver-aura" aria-hidden="true"></span>
+        <span class="s18-burst" aria-hidden="true">
+          <i style="--bx:-145px;--by:-96px;--bd:0ms">✦</i>
+          <i style="--bx:152px;--by:-86px;--bd:40ms">✦</i>
+          <i style="--bx:-185px;--by:18px;--bd:80ms">✦</i>
+          <i style="--bx:190px;--by:24px;--bd:110ms">✦</i>
+          <i style="--bx:-98px;--by:-148px;--bd:60ms">✦</i>
+          <i style="--bx:106px;--by:-142px;--bd:95ms">✦</i>
+          <i style="--bx:-120px;--by:102px;--bd:130ms">✦</i>
+          <i style="--bx:128px;--by:96px;--bd:150ms">✦</i>
+        </span>
+
+        <button type="button" class="s18-env-btn" data-open-pass aria-label="편지 열어보기">
+          <span class="s18-env" aria-hidden="true">
+            <span class="s18-env-back"></span>
+            <span class="s18-env-paper">
+              <span class="s18-env-paper-badge">12월 16일 출시 · 현장 패스권</span>
+              <span class="s18-env-paper-lines"><i></i><i></i><i></i></span>
+            </span>
+            <span class="s18-env-pocket"></span>
+            <span class="s18-env-flap"></span>
+            <span class="s18-env-seal">
+              <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3c0 2-1.2 3-1.2 3"/><path d="M5 10c0-2.5 3.1-4 7-4s7 1.5 7 4c0 1.2-.8 2-2 2H7c-1.2 0-2-.8-2-2Z" fill="currentColor" fill-opacity=".28"/><path d="M7 12v1c0 4.4 2.8 7.5 5 8.5 2.2-1 5-4.1 5-8.5v-1"/></svg>
+            </span>
+            <span class="s18-env-spark s18-env-spark-1">✦</span>
+            <span class="s18-env-spark s18-env-spark-2">✦</span>
+            <span class="s18-env-spark s18-env-spark-3">✦</span>
+            <span class="s18-env-spark s18-env-spark-4">✦</span>
+          </span>
+        </button>
+
+        <button type="button" class="s18-env-cta" data-open-pass>
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3c0 2-1.2 3-1.2 3"/><path d="M5 10c0-2.5 3.1-4 7-4s7 1.5 7 4c0 1.2-.8 2-2 2H7c-1.2 0-2-.8-2-2Z" fill="currentColor" fill-opacity=".28"/><path d="M7 12v1c0 4.4 2.8 7.5 5 8.5 2.2-1 5-4.1 5-8.5v-1"/></svg>
+          <span>편지 열어보기</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- LAYER B: Exclusive Acorn Pass & QR + Captain Pomi looking through telescope -->
+  <div class="s18-pass-layer">
+    <div class="s18-wrap">
+      <div>
+        <div class="s18-kicker">12월 16일 출시</div>
+        <h2 class="s18-title">오늘 오신 분들께만<br>드리는 <span class="mint">패스권</span></h2>
+        <p class="s18-sub">웨이트리스트 없이 바로 설치하세요</p>
+        <div class="s18-links">
+          <div><strong>github.com/Q00/ouroboros</strong></div>
+        </div>
+      </div>
+
+      <div class="s18-scene">
+        <div class="s18-pomi-watch">
+          <img class="pomi-watch-anim" src="assets/oss-maintenance-ouroboros/pomi-watch.webp" alt="Pomi looking through a telescope at the QR code">
+          <img class="pomi-watch-print" src="assets/oss-maintenance-ouroboros/pomi-watch-still.png" alt="Pomi looking through a telescope at the QR code">
+        </div>
+
+        <div class="s18-qr-col">
+          <div class="s18-qr">
+            <img src="assets/oss-maintenance-ouroboros/pomi-qr.svg" alt="Exclusive Acorn Pass QR code for https://go.pomi.to/p/acorn-chmagx86">
+          </div>
+          <div class="s18-url">go.pomi.to/p/acorn-chmagx86</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="pg">18</div>
+</section>
+
+</main>
+</div>
+
+<div id="overview" aria-hidden="true">
+  <div class="ov-head">
+    <span>18 SLIDES · 15 MIN</span>
+    <span>ESC / G 닫기 · R(18p 편지 다시 재생)</span>
+  </div>
+  <div class="ov-grid" id="ov-grid"></div>
+</div>
+
+<aside id="notes-drawer" aria-hidden="true">
+  <div id="notes-meta"></div>
+  <div id="notes-text"></div>
+</aside>
+
+<script src="assets/oss-maintenance-ouroboros/pomi/pomi-stage-gl.js"></script>
+<script src="assets/oss-maintenance-ouroboros/pomi/pomi-glb-data.js"></script>
+<script>
+(() => {
+  const stage = document.getElementById('stage');
+  const slides = Array.from(document.querySelectorAll('.slide'));
+  const total = slides.length;
+  const overview = document.getElementById('overview');
+  const ovGrid = document.getElementById('ov-grid');
+  const notesDrawer = document.getElementById('notes-drawer');
+  const notesMeta = document.getElementById('notes-meta');
+  const notesText = document.getElementById('notes-text');
+
+  const pomiSlide = document.getElementById('slide-pomi');
+  const passSlide = document.getElementById('slide-pass');
+  const deliverStage = document.getElementById('s18-deliver-stage');
+  const deliverGlEl = document.getElementById('s18-deliver-gl');
+  const deliverKicker = document.getElementById('s18-deliver-kicker');
+  const openPassBtns = Array.from(document.querySelectorAll('[data-open-pass]'));
+
+  let cachedGlbBytes = null;
+  let preloaded = false;
+  let deliverHandle = null;
+  let deliverRunId = 0;
+  let openTimer = null;
+  let deliverSide = -1;
+
+  function getGlbBytes() {
+    if (cachedGlbBytes) return cachedGlbBytes;
+    const b64 = window.__POMI_GLB_B64;
+    if (!b64) return null;
+    const bin = atob(b64);
+    const bytes = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+    cachedGlbBytes = bytes.buffer;
+    return cachedGlbBytes;
+  }
+
+  function warmupPomi() {
+    if (preloaded) return;
+    preloaded = true;
+    const bytes = getGlbBytes();
+    if (bytes && typeof window.PomiStageGL?.preload === 'function') {
+      try { window.PomiStageGL.preload(bytes).catch(() => {}); } catch {}
+    }
+  }
+
+  function disposeDeliver() {
+    deliverRunId++;
+    if (openTimer) { clearTimeout(openTimer); openTimer = null; }
+    if (deliverHandle) {
+      try { deliverHandle.dispose(); } catch {}
+      deliverHandle = null;
+    }
+    if (deliverGlEl) {
+      deliverGlEl.removeAttribute('data-live');
+      for (const c of Array.from(deliverGlEl.querySelectorAll('canvas, .yx-pomi-prop'))) c.remove();
+    }
+  }
+
+  function startDeliverSequence(side = -1) {
+    if (!passSlide || !deliverStage || !deliverGlEl) return;
+    disposeDeliver();
+    const runId = ++deliverRunId;
+    deliverSide = side;
+    passSlide.dataset.revealed = '0';
+    deliverStage.removeAttribute('data-presented');
+    deliverStage.removeAttribute('data-opening');
+    deliverStage.removeAttribute('data-fallback');
+    if (deliverKicker) deliverKicker.textContent = '잠깐만요, 포미가 드릴 게 있대요…';
+    for (const b of openPassBtns) b.disabled = false;
+
+    const bytes = getGlbBytes();
+    const canWebGL = typeof window.PomiStageGL?.start === 'function' && bytes && typeof window.createImageBitmap === 'function';
+
+    const showFallback = () => {
+      if (runId !== deliverRunId) return;
+      deliverStage.dataset.fallback = '1';
+      deliverStage.dataset.presented = '1';
+      if (deliverKicker) deliverKicker.textContent = '포미가 편지를 전해 줬어요';
+    };
+
+    if (!canWebGL) {
+      setTimeout(showFallback, 180);
+      return;
+    }
+
+    requestAnimationFrame(() => {
+      if (runId !== deliverRunId) return;
+      window.PomiStageGL.start(deliverGlEl, bytes, {
+        mode: 'deliver',
+        fromSide: side,
+        hideFloor: true,
+        hideProps: true,
+        disposed: () => runId !== deliverRunId,
+        onDeliverEvent(ev) {
+          if (runId !== deliverRunId) return;
+          if (ev?.type === 'peek' && deliverKicker) {
+            deliverKicker.textContent = '잠깐만요, 포미가 드릴 게 있대요…';
+          } else if (ev?.type === 'present') {
+            deliverStage.dataset.presented = '1';
+            if (deliverKicker) deliverKicker.textContent = '포미가 편지를 전해 줬어요';
+          } else if (ev?.type === 'fallback') {
+            showFallback();
+          }
+        },
+      }).then((handle) => {
+        if (!handle || runId !== deliverRunId) {
+          try { handle?.dispose(); } catch {}
+          return;
+        }
+        deliverHandle = handle;
+      }).catch(showFallback);
+    });
+  }
+
+  function openPassFromEnvelope() {
+    if (!passSlide || passSlide.dataset.revealed === '1') return;
+    if (deliverStage.dataset.opening === '1') return;
+    // Prevent accidental clicker misfire while Pomi is still walking in
+    if (deliverStage.dataset.presented !== '1') return;
+    deliverStage.dataset.opening = '1';
+    for (const b of openPassBtns) b.disabled = true;
+    try { deliverHandle?.tap?.(() => {}, 'cheer'); } catch {}
+    openTimer = setTimeout(() => {
+      passSlide.dataset.revealed = '1';
+      setTimeout(() => {
+        if (passSlide.dataset.revealed === '1') disposeDeliver();
+      }, 500);
+    }, 540);
+  }
+
+  for (const btn of openPassBtns) {
+    btn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      openPassFromEnvelope();
+    });
+  }
+
+  slides.forEach((s, i) => {
+    const card = document.createElement('div');
+    card.className = 'ov-item';
+    card.innerHTML = `<div class="n">${String(i+1).padStart(2,'0')} · ${s.dataset.time || ''}</div><div class="t">${s.dataset.title || ''}</div>`;
+    card.addEventListener('click', () => { go(i); overview.classList.remove('open'); });
+    ovGrid.appendChild(card);
+  });
+
+  let cur = 0;
+
+  function fit() {
+    stage.style.transform = `scale(${Math.min(window.innerWidth / 1920, window.innerHeight / 1080)})`;
+  }
+
+  function updateNotes() {
+    const s = slides[cur];
+    notesMeta.textContent = `SLIDE ${String(cur+1).padStart(2,'0')} / ${total} · ${s.dataset.time || ''}`;
+    notesText.textContent = s.dataset.note || '';
+  }
+
+  function go(idx) {
+    const prev = cur;
+    cur = Math.max(0, Math.min(total - 1, idx));
+    slides.forEach((s, i) => s.classList.toggle('active', i === cur));
+    Array.from(ovGrid.children).forEach((c, i) => c.classList.toggle('current', i === cur));
+    history.replaceState(null, '', `#${cur + 1}`);
+    updateNotes();
+
+    // Warm up 3D model silently one slide ahead so Slide 18 renders with zero hitch
+    if (slides[cur] === pomiSlide) warmupPomi();
+
+    if (slides[cur] === passSlide) {
+      if (prev !== cur || (!deliverHandle && passSlide.dataset.revealed !== '1')) {
+        startDeliverSequence(-1);
+      }
+    } else {
+      disposeDeliver();
+    }
+  }
+
+  const hashNum = parseInt(location.hash.replace('#', ''), 10);
+  go(!isNaN(hashNum) && hashNum >= 1 && hashNum <= total ? hashNum - 1 : 0);
+
+  window.addEventListener('resize', fit);
+  window.addEventListener('hashchange', () => {
+    const n = parseInt(location.hash.replace('#', ''), 10);
+    if (!isNaN(n) && n >= 1 && n <= total) go(n - 1);
+  });
+  fit();
+
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'r' || e.key === 'R') {
+      // Hidden presenter shortcut to replay Pomi letter delivery on Slide 18
+      if (!overview.classList.contains('open') && slides[cur] === passSlide) {
+        e.preventDefault();
+        startDeliverSequence(deliverSide === -1 ? 1 : -1);
+      }
+      return;
+    }
+    if (e.key === 'Enter') {
+      if (!overview.classList.contains('open') && slides[cur] === passSlide && passSlide.dataset.revealed !== '1') {
+        e.preventDefault();
+        openPassFromEnvelope();
+      }
+      return;
+    }
+    if (e.key === 'ArrowRight' || e.key === ' ' || e.key === 'PageDown') {
+      e.preventDefault();
+      if (overview.classList.contains('open')) return;
+      if (slides[cur] === passSlide && passSlide.dataset.revealed !== '1') {
+        openPassFromEnvelope();
+      } else {
+        go(cur + 1);
+      }
+    } else if (e.key === 'ArrowLeft' || e.key === 'PageUp') {
+      e.preventDefault(); if (!overview.classList.contains('open')) go(cur - 1);
+    } else if (e.key === 'Home') { e.preventDefault(); go(0);
+    } else if (e.key === 'End') { e.preventDefault(); go(total - 1);
+    } else if (e.key === 'g' || e.key === 'G' || e.key === 'Escape') {
+      e.preventDefault(); overview.classList.toggle('open');
+    } else if (e.key === 'n' || e.key === 'N') {
+      e.preventDefault(); notesDrawer.classList.toggle('open');
+    } else if (e.key === 'f' || e.key === 'F') {
+      e.preventDefault();
+      if (!document.fullscreenElement) document.documentElement.requestFullscreen?.();
+      else document.exitFullscreen?.();
+    }
+  });
+
+  stage.addEventListener('click', (e) => {
+    if (overview.classList.contains('open')) return;
+    if (e.target.closest('button')) return;
+    if (slides[cur] === passSlide && passSlide.dataset.revealed !== '1') return;
+    const rect = stage.getBoundingClientRect();
+    const relX = (e.clientX - rect.left) / rect.width;
+    if (relX > 0.65) go(cur + 1);
+    else if (relX < 0.35) go(cur - 1);
+  });
+})();
+</script>
+</body>
+</html>

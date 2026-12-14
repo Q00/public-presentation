@@ -630,33 +630,17 @@
     align-items: center;
   }
   .s14-title {
-    font-size: 66px;
+    font-size: 68px;
     font-weight: 700;
     line-height: 1.16;
     letter-spacing: -0.035em;
-    margin-bottom: 52px;
+    margin-bottom: 36px;
   }
-  .s14-flow {
-    display: flex;
-    flex-direction: column;
-    gap: 24px;
-  }
-  .s14-step-k {
-    font-size: 20px;
-    font-weight: 500;
-    color: var(--ink-3);
-    margin-bottom: 6px;
-  }
-  .s14-step-v {
+  .s14-sub {
     font-size: 46px;
     font-weight: 700;
     letter-spacing: -0.03em;
-    line-height: 1.15;
-  }
-  .s14-arrow {
-    font-size: 28px;
-    color: var(--ink-3);
-    line-height: 1;
+    line-height: 1.2;
   }
   .s14-img {
     border-radius: 18px;
@@ -665,6 +649,40 @@
     background: #1f1f1f;
   }
   .s14-img img { width: 100%; display: block; }
+
+  /* ---------------- SLIDE 15 · GLOBAL USERS MAP ---------------- */
+  .s15m-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    margin-bottom: 24px;
+  }
+  .s15m-title {
+    font-size: 66px;
+    font-weight: 700;
+    letter-spacing: -0.035em;
+    line-height: 1.14;
+  }
+  .s15m-cap {
+    font-size: 23px;
+    color: var(--ink-3);
+    letter-spacing: 0.02em;
+  }
+  .s15m-map {
+    width: 100%;
+    flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 0;
+  }
+  .s15m-map img {
+    width: 1520px;
+    max-width: 100%;
+    max-height: 760px;
+    object-fit: contain;
+    display: block;
+  }
 
   /* ---------------- SLIDE 15 · FULL-BLEED COMMUNITY & SPONSORS ---------------- */
   .slide.fullbleed { padding: 0; }
@@ -1521,33 +1539,36 @@
   <div class="pg">13</div>
 </section>
 
-<!-- 14 · OOO SEED ZOOMED SEARCH (BACK-ROW READABLE, ZERO REPEATED KPIS) -->
-<section class="slide" data-title="쓰는 사람이 있는 곳 · OOO Seed" data-time="10:50 – 11:35"
-  data-note="오픈소스가 끝나는 순간은 딱 하나입니다. 커밋이 멈추고, PR이 끊기고, 쓰는 사람이 사라질 때입니다. Ouroboros는 쓰는 사람들이 모이면서, 원래 CLI 명령어였던 ooo seed가 구글에서 서울의 오프라인 커뮤니티 이름으로 먼저 검색될 만큼 자랐습니다.">
+<!-- 14 · OOO SEED ZOOMED SEARCH -->
+<section class="slide" data-title="쓰는 사람이 있는 곳 · OOO Seed" data-time="10:40 – 11:15"
+  data-note="오픈소스가 끝나는 순간은 딱 하나입니다. 커밋이 멈추고, PR이 끊기고, 쓰는 사람이 사라질 때입니다. 지금 Ouroboros는 쓰는 사람들이 모이면서 OOO Seed 커뮤니티로 자랐습니다.">
   <div class="s14-grid">
     <div>
       <h2 class="s14-title">쓰는 사람이<br>있는 곳</h2>
-      <div class="s14-flow">
-        <div>
-          <div class="s14-step-k">원래는 CLI 커맨드</div>
-          <div class="s14-step-v dim">ooo seed</div>
-        </div>
-        <div class="s14-arrow">↓</div>
-        <div>
-          <div class="s14-step-k mint">지금은 구글 1순위</div>
-          <div class="s14-step-v mint">OOO Seed 커뮤니티</div>
-        </div>
-      </div>
+      <div class="s14-sub mint">OOO Seed 커뮤니티</div>
     </div>
     <div class="s14-img">
-      <img src="assets/oss-maintenance-ouroboros/ooo-seed-search-focus.jpg" alt="Google search showing OOO Seed Seoul community first above Ouroboros CLI command">
+      <img src="assets/oss-maintenance-ouroboros/ooo-seed-search-focus.jpg" alt="OOO Seed community search">
     </div>
   </div>
   <div class="pg">14</div>
 </section>
 
-<!-- 15 · FULL-BLEED COMMUNITY & SPONSORS -->
-<section class="slide fullbleed" data-title="좋아하는 사람들이 모이는 곳" data-time="11:35 – 12:25"
+<!-- 15 · GLOBAL USERS MAP -->
+<section class="slide" data-title="전 지구에서 계속 써주는 오픈소스" data-time="11:15 – 11:55"
+  data-note="한국만이 아닙니다. 실제 국가별 일간 활성 유저(DAU) 지도를 보면 미국 1,807명을 비롯해 유럽, 아시아, 남미까지 전 지구에서 매일 누군가가 이 오픈소스를 켜고 쓰고 있습니다. 쓰는 사람이 살아 있는 한, 오픈소스는 계속 갑니다.">
+  <div class="s15m-head">
+    <h2 class="s15m-title">전 지구에서 계속 써주는 오픈소스</h2>
+    <div class="s15m-cap">Users by country · Service DAU</div>
+  </div>
+  <div class="s15m-map">
+    <img src="assets/oss-maintenance-ouroboros/global-users-map.png" alt="Global users map by country showing United States 1,807 DAU and worldwide usage">
+  </div>
+  <div class="pg">15</div>
+</section>
+
+<!-- 16 · FULL-BLEED COMMUNITY & SPONSORS -->
+<section class="slide fullbleed" data-title="좋아하는 사람들이 모이는 곳" data-time="11:55 – 12:35"
   data-note="서울에서 열린 OOO Seed 현장입니다. 오픈소스는 당장 돈 버는 활동은 아닙니다. 하지만 좋아하는 사람들이 모여 계속 만들어 가다 보니, 감사하게도 뜻을 함께해 준 MindAI, Beauty Selection, Articul8의 후원과 협업 덕분에 이 자리를 계속 이어갈 수 있었습니다.">
   <div class="s15-hero">
     <img src="assets/oss-maintenance-ouroboros/ooo-seed-community-hero.jpg" alt="OOO Seed Seoul Community">
@@ -1562,19 +1583,19 @@
       </div>
     </div>
   </div>
-  <div class="pg">15</div>
-</section>
-
-<!-- 16 · SINGLE EMOTIONAL CLIMAX -->
-<section class="slide s16-center" data-title="결국, 행복한 일을 하자" data-time="12:25 – 13:15"
-  data-note="(잠시 멈추고 청중을 보며) 오늘 제가 정말 드리고 싶은 말은 이 한 문장입니다. 모델은 결국 많은 것을 흡수할 겁니다. 그러니까 결국, 행복한 일을 합시다. 집요하게 파고들 수 있는 일에서, 진짜가 나옵니다.">
-  <h2 class="s16-big">결국, <span class="orange">행복한 일</span>을 하자.</h2>
-  <p class="s16-sub">집요하게 파고들 수 있는 일에서, 진짜가 나온다.</p>
   <div class="pg">16</div>
 </section>
 
-<!-- 17 · ONE MORE THING: POMI (CLEAN BRIDGE, NO SCREENSHOT CLUTTER) -->
-<section class="slide s17-center" id="slide-pomi" data-title="요즘 행복하게 만드는 것, Pomi" data-time="13:15 – 14:00"
+<!-- 17 · SINGLE EMOTIONAL CLIMAX -->
+<section class="slide s16-center" data-title="결국, 행복한 일을 하자" data-time="12:35 – 13:20"
+  data-note="(잠시 멈추고 청중을 보며) 오늘 제가 정말 드리고 싶은 말은 이 한 문장입니다. 모델은 결국 많은 것을 흡수할 겁니다. 그러니까 결국, 행복한 일을 합시다. 집요하게 파고들 수 있는 일에서, 진짜가 나옵니다.">
+  <h2 class="s16-big">결국, <span class="orange">행복한 일</span>을 하자.</h2>
+  <p class="s16-sub">집요하게 파고들 수 있는 일에서, 진짜가 나온다.</p>
+  <div class="pg">17</div>
+</section>
+
+<!-- 18 · ONE MORE THING: POMI -->
+<section class="slide s17-center" id="slide-pomi" data-title="요즘 행복하게 만드는 것, Pomi" data-time="13:20 – 14:00"
   data-note="그리고 저도 요즘 아주 행복하게 이 에이전트를 만들고 있습니다. 지난 1년간 개발자 터미널 안에서 풀었던 '경계 안에서 계약만 주고 스스로 움직이게 하는 에이전트'를 일상으로 꺼낸 제품, 포미(Pomi)입니다. 직접 전화도 걸고 웹도 찾으며, 필요한 순간에 먼저 말을 거는 나만의 AI 친구입니다.">
   <div class="s17-pomi">
     <img src="assets/oss-maintenance-ouroboros/pomi-felt.png" alt="Pomi 3D felt character">
@@ -1582,10 +1603,10 @@
   <div class="s17-kicker">One more thing</div>
   <h2 class="s17-title">요즘 행복하게 만드는 것, <span class="mint">Pomi</span></h2>
   <p class="s17-sub">경계와 계약 안에서 스스로 움직여, 먼저 말을 거는 AI 친구</p>
-  <div class="pg">17</div>
+  <div class="pg">18</div>
 </section>
 
-<!-- 18 · LIVE 3D POMI LETTER DELIVERY -> EXCLUSIVE ACORN PASS QR (FULL 60s, ZERO PROTOTYPE UI) -->
+<!-- 19 · LIVE 3D POMI LETTER DELIVERY -> EXCLUSIVE ACORN PASS QR -->
 <section class="slide s18-slide" id="slide-pass" data-revealed="0" data-title="오늘 오신 분들께만 드리는 패스권" data-time="14:00 – 15:00"
   data-note="[3D 포미 등장 2.4초] 잠깐만요, 오늘 오신 분들께만 포미가 편지를 들고 왔습니다. 한번 열어보겠습니다. [봉투 클릭 / → 키] 12월 16일 정식 출시인데, 지금 바로 휴대폰 꺼내서 QR 찍어두세요. 웨이트리스트 없이 바로 설치하실 수 있는 오늘 현장 전용 패스권입니다. 끝까지 들어주셔서 감사합니다.">
 
@@ -1666,7 +1687,7 @@
     </div>
   </div>
 
-  <div class="pg">18</div>
+  <div class="pg">19</div>
 </section>
 
 </main>
@@ -1674,8 +1695,8 @@
 
 <div id="overview" aria-hidden="true">
   <div class="ov-head">
-    <span>18 SLIDES · 15 MIN</span>
-    <span>ESC / G 닫기 · R(18p 편지 다시 재생)</span>
+    <span>19 SLIDES · 15 MIN</span>
+    <span>ESC / G 닫기 · R(19p 편지 다시 재생)</span>
   </div>
   <div class="ov-grid" id="ov-grid"></div>
 </div>

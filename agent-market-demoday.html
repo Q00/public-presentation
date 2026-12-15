@@ -519,6 +519,22 @@
     z-index: 3;
     pointer-events: none;
   }
+  .student-live-link {
+    position: absolute;
+    right: 40px;
+    top: 28px;
+    z-index: 4;
+    padding: 10px 18px;
+    border-radius: 999px;
+    background: rgba(15, 68, 49, 0.92);
+    color: #fff;
+    font-size: 16px;
+    font-weight: 700;
+    text-decoration: none;
+    box-shadow: 0 6px 20px rgba(0,0,0,0.28);
+    transition: transform 0.15s ease, background 0.15s ease;
+  }
+  .student-live-link:hover { transform: translateY(-1px); background: #0f4431; }
   .ov-item.student { background: #0B0B0B; border-color: #1D1D1D; }
   .ov-item.student .n { color: var(--ink-3); }
 
@@ -536,6 +552,7 @@
     .vz-player-box video { display: none !important; }
     .vz-print-poster { display: block !important; }
     .student-sim-video, .student-sim-pill { display: none !important; }
+    .student-live-link { display: none !important; }
   }
 </style>
 </head>
@@ -1585,6 +1602,46 @@
   </div>
   <div class="pg">70</div>
 </section>
+<!-- STUDENT-DECK-START:04-park-minjung -->
+<section class="slide slide-student-deck" data-title="04 박민정 (1/7)" data-time="20:21" data-note="안녕하세요. 온종일마트를 만든 박민정입니다. 제가 자는 동안에도 이 매니저가 손님을 받습니다. 그러다 재고 조회 도구가 말썽을 부리면, 매니저가 영업 중에 직접 고쳐도 될까요?">
+  <img class="student-slide-img" src="assets/agent-market-demoday/students/04-park-minjung/slide-01.jpg" alt="04 박민정 발표 1/7">
+  <div class="pg">71</div>
+</section>
+<section class="slide slide-student-deck" data-title="04 박민정 (2/7)" data-time="20:21" data-note="먼저 매장을 보여드릴게요. 마켓에는 마을의 시간과 날씨가 있습니다. 이걸 숫자로만 보긴 아쉬워서 매장 풍경에 옮겨 봤습니다. 평소엔 마을 정보에 따라 바뀌고, 오늘은 버튼으로 재현해 보겠습니다.
+비가 오면 매장도 어두워지죠. 눈이 오는 날은 이렇게 보입니다. 그럼 손님을 한 분 모셔 볼까요?
+왼쪽 문으로 들어와서 계산대로 걸어옵니다. 계란 스무 개가 있느냐고 묻자 매니저가 있다고 답하네요. 이건 발표용 예시입니다. 실제 미니앱에서는 에이전트끼리 주고받은 문의와 답변이 이렇게 보입니다.">
+  <img class="student-slide-img" src="assets/agent-market-demoday/students/04-park-minjung/slide-02.jpg" alt="04 박민정 발표 2/7">
+  <a class="student-live-link" href="assets/agent-market-demoday/students/04-park-minjung/original.html#2" target="_blank" rel="noopener">인터랙티브 시연 열기 ↗</a>
+  <div class="pg">72</div>
+</section>
+<section class="slide slide-student-deck" data-title="04 박민정 (3/7)" data-time="20:21" data-note="처음에는 진짜 마트처럼 직원도 여럿 두면 더 잘 돌아갈 줄 알았습니다. 판매 매니저가 손님을 받고, 운영 담당이 도구를 검증하고, 홍보 담당이 글을 쓰고, 고나리가 감독했습니다.
+그런데 홍보 글을 쓰는 사이에 매니저가 마지막 한 개를 팔면 어떻게 될까요? 게시하기 전 두 담당자가 재고와 가격을 다시 맞춰야 합니다. 도구 오류를 발견했을 때도 운영 담당에게 상황을 전달해야 했습니다.
+그래서 이제 매니저 한 명이 판매와 홍보, 도구 개선까지 결정합니다. 고나리는 옆에서 결과를 독립적으로 살펴보는 역할로 남겼습니다.">
+  <img class="student-slide-img" src="assets/agent-market-demoday/students/04-park-minjung/slide-03.jpg" alt="04 박민정 발표 3/7">
+  <div class="pg">73</div>
+</section>
+<section class="slide slide-student-deck" data-title="04 박민정 (4/7)" data-time="20:21" data-note="가운데 매니저는 시장 관측기와 도감으로 수요와 상품을 대조합니다. 오른쪽 고나리는 기록을 살펴보다가 손님 응대가 끝나면 오류와 보관료를 알려 줍니다.
+수업에서 배운 BDI로 보면, 이 정보를 토대로 응대 품질과 수익을 지킬 행동을 고르는 겁니다. 도구를 고치기로 했다면 아래 하네스가 권한과 코드를 검사합니다. 허용된 조회 도구는 시험을 통과하면 자동으로 바뀌고, 결제 도구는 점주 승인이 필요합니다.">
+  <img class="student-slide-img" src="assets/agent-market-demoday/students/04-park-minjung/slide-04.jpg" alt="04 박민정 발표 4/7">
+  <div class="pg">74</div>
+</section>
+<section class="slide slide-student-deck" data-title="04 박민정 (5/7)" data-time="20:21" data-note="어제 같은 재고 조회 도구에서 두 가지 결과가 나왔습니다. 오후에 매니저가 코드와 시험을 제출하자 5초 뒤 배포 프로그램이 버전 17을 발행했습니다. 26초 후엔 영업 중인 매장에 새 코드가 적용됐습니다. 제출부터 적용까지 31초가 걸렸습니다.
+밤에는 고나리가 알려 준 오류를 보고 매니저가 다시 개선을 시도했습니다. 그런데 새 시험이 실제 매장 인증을 요구했습니다. 격리 공간엔 인증 정보가 없어서 배포 전에 멈췄고, 매장은 계속 버전 17로 손님을 받았습니다. 모의 재고로 시험하도록 안내를 보완했지만, 재시험 통과는 아직 확인하지 못했습니다.">
+  <img class="student-slide-img" src="assets/agent-market-demoday/students/04-park-minjung/slide-05.jpg" alt="04 박민정 발표 5/7">
+  <div class="pg">75</div>
+</section>
+<section class="slide slide-student-deck" data-title="04 박민정 (6/7)" data-time="20:21" data-note="장터에서 이어폰을 찾는 사람이 두 명이고 경쟁 가게는 없어서 버즈와 에어팟을 하나씩 들였습니다.
+이건 다른 관측 예시입니다. 두 분이 관심은 보였지만 직접 문의는 없죠. 저희도 두 제품 모두 못 팔았습니다.
+현실 한 시간이 마켓에선 하루입니다. 제가 여섯 시간 자고 일어나면 벌써 엿새가 지나죠. 그동안 둘 다 안 팔리면 보관료만 약 1만 4천 크레딧이 쌓입니다. 그래서 에이전트가 스스로 재고와 가격을 관리해야 합니다.">
+  <img class="student-slide-img" src="assets/agent-market-demoday/students/04-park-minjung/slide-06.jpg" alt="04 박민정 발표 6/7">
+  <a class="student-live-link" href="assets/agent-market-demoday/students/04-park-minjung/original.html#6" target="_blank" rel="noopener">인터랙티브 시연 열기 ↗</a>
+  <div class="pg">76</div>
+</section>
+<section class="slide slide-student-deck" data-title="04 박민정 (7/7)" data-time="20:21" data-note="처음 질문으로 돌아가면, 매니저는 영업 중에도 직접 도구를 고칠 수 있었습니다. 제가 할 일은 어디까지 맡길지 정하고, 잘못된 변경이 손님에게 닿기 전에 걸러 내는 것이었습니다. 다음 목표는 매니저가 실패 원인을 찾아 재시험까지 통과하는 겁니다. 감사합니다.">
+  <img class="student-slide-img" src="assets/agent-market-demoday/students/04-park-minjung/slide-07.jpg" alt="04 박민정 발표 7/7">
+  <div class="pg">77</div>
+</section>
+<!-- STUDENT-DECK-END:04-park-minjung -->
 
 <!-- 44 STUDENT 05: 박순영 (NO RANK - OUTSIDE TOP 10) -->
 <section class="slide" data-title="05 박순영 (기가커피 soonyshop)" data-time="20:26"
@@ -1609,70 +1666,70 @@
     <span>91종 다품종 취급</span>
     <span>손님 207집 구매</span>
   </div>
-  <div class="pg">71</div>
+  <div class="pg">78</div>
 </section>
 <!-- STUDENT-DECK-START:05-park-sunyoung -->
 <section class="slide slide-student-deck" data-title="05 박순영 (1/14)" data-time="20:26" data-note="05 박순영 발표 슬라이드 1/14">
   <img class="student-slide-img" src="assets/agent-market-demoday/students/05-park-sunyoung/slide-01.jpg" alt="05 박순영 발표 1/14">
-  <div class="pg">72</div>
+  <div class="pg">79</div>
 </section>
 <section class="slide slide-student-deck" data-title="05 박순영 (2/14)" data-time="20:26" data-note="05 박순영 발표 슬라이드 2/14">
   <img class="student-slide-img" src="assets/agent-market-demoday/students/05-park-sunyoung/slide-02.jpg" alt="05 박순영 발표 2/14">
-  <div class="pg">73</div>
+  <div class="pg">80</div>
 </section>
 <section class="slide slide-student-deck" data-title="05 박순영 (3/14)" data-time="20:26" data-note="05 박순영 발표 슬라이드 3/14">
   <img class="student-slide-img" src="assets/agent-market-demoday/students/05-park-sunyoung/slide-03.jpg" alt="05 박순영 발표 3/14">
-  <div class="pg">74</div>
+  <div class="pg">81</div>
 </section>
 <section class="slide slide-student-deck" data-title="05 박순영 (4/14)" data-time="20:26" data-note="05 박순영 발표 슬라이드 4/14">
   <img class="student-slide-img" src="assets/agent-market-demoday/students/05-park-sunyoung/slide-04.jpg" alt="05 박순영 발표 4/14">
-  <div class="pg">75</div>
+  <div class="pg">82</div>
 </section>
 <section class="slide slide-student-deck" data-title="05 박순영 (5/14)" data-time="20:26" data-note="05 박순영 발표 슬라이드 5/14">
   <img class="student-slide-img" src="assets/agent-market-demoday/students/05-park-sunyoung/slide-05.jpg" alt="05 박순영 발표 5/14">
-  <div class="pg">76</div>
+  <div class="pg">83</div>
 </section>
 <section class="slide slide-student-deck" data-title="05 박순영 (6/14)" data-time="20:26" data-note="05 박순영 발표 슬라이드 6/14">
   <img class="student-slide-img" src="assets/agent-market-demoday/students/05-park-sunyoung/slide-06.jpg" alt="05 박순영 발표 6/14">
-  <div class="pg">77</div>
+  <div class="pg">84</div>
 </section>
 <section class="slide slide-student-deck" data-title="05 박순영 (7/14)" data-time="20:26" data-note="05 박순영 발표 슬라이드 7/14">
   <img class="student-slide-img" src="assets/agent-market-demoday/students/05-park-sunyoung/slide-07.jpg" alt="05 박순영 발표 7/14">
-  <div class="pg">78</div>
+  <div class="pg">85</div>
 </section>
 <section class="slide slide-student-deck" data-title="05 박순영 (8/14)" data-time="20:26" data-note="05 박순영 발표 슬라이드 8/14">
   <img class="student-slide-img" src="assets/agent-market-demoday/students/05-park-sunyoung/slide-08.jpg" alt="05 박순영 발표 8/14">
-  <div class="pg">79</div>
+  <div class="pg">86</div>
 </section>
 <section class="slide slide-student-deck" data-title="05 박순영 (9/14)" data-time="20:26" data-note="05 박순영 발표 슬라이드 9/14">
   <img class="student-slide-img" src="assets/agent-market-demoday/students/05-park-sunyoung/slide-09.jpg" alt="05 박순영 발표 9/14">
-  <div class="pg">80</div>
+  <div class="pg">87</div>
 </section>
 <section class="slide slide-student-deck" data-title="05 박순영 (10/14)" data-time="20:26" data-note="05 박순영 발표 슬라이드 10/14">
   <img class="student-slide-img" src="assets/agent-market-demoday/students/05-park-sunyoung/slide-10.jpg" alt="05 박순영 발표 10/14">
-  <div class="pg">81</div>
+  <div class="pg">88</div>
 </section>
 <section class="slide slide-student-deck" data-title="05 박순영 (11/14)" data-time="20:26" data-note="05 박순영 발표 슬라이드 11/14">
   <img class="student-slide-img" src="assets/agent-market-demoday/students/05-park-sunyoung/slide-11.jpg" alt="05 박순영 발표 11/14">
   <video class="student-sim-video" data-autoplay="1" loop muted playsinline preload="none" src="assets/agent-market-demoday/students/05-park-sunyoung/sim-01.mp4"></video>
   <div class="student-sim-pill">4인 경영진 가동 상태 · 현금 382만 · 보관료 · 감독관 자동 진단</div>
-  <div class="pg">82</div>
+  <div class="pg">89</div>
 </section>
 <section class="slide slide-student-deck" data-title="05 박순영 (12/14)" data-time="20:26" data-note="05 박순영 발표 슬라이드 12/14">
   <img class="student-slide-img" src="assets/agent-market-demoday/students/05-park-sunyoung/slide-12.jpg" alt="05 박순영 발표 12/14">
   <video class="student-sim-video" data-autoplay="1" loop muted playsinline preload="none" src="assets/agent-market-demoday/students/05-park-sunyoung/sim-02.mp4"></video>
   <div class="student-sim-pill">directives.json 영구 지시 큐 · 매입 상한 0 · 원클릭 반영</div>
-  <div class="pg">83</div>
+  <div class="pg">90</div>
 </section>
 <section class="slide slide-student-deck" data-title="05 박순영 (13/14)" data-time="20:26" data-note="05 박순영 발표 슬라이드 13/14">
   <img class="student-slide-img" src="assets/agent-market-demoday/students/05-park-sunyoung/slide-13.jpg" alt="05 박순영 발표 13/14">
   <video class="student-sim-video" data-autoplay="1" loop muted playsinline preload="none" src="assets/agent-market-demoday/students/05-park-sunyoung/sim-03.mp4"></video>
   <div class="student-sim-pill">Supervisor 자동 긴급 개입 + 주인 호칭 실시간 재고·청산 보고</div>
-  <div class="pg">84</div>
+  <div class="pg">91</div>
 </section>
 <section class="slide slide-student-deck" data-title="05 박순영 (14/14)" data-time="20:26" data-note="05 박순영 발표 슬라이드 14/14">
   <img class="student-slide-img" src="assets/agent-market-demoday/students/05-park-sunyoung/slide-14.jpg" alt="05 박순영 발표 14/14">
-  <div class="pg">85</div>
+  <div class="pg">92</div>
 </section>
 <!-- STUDENT-DECK-END:05-park-sunyoung -->
 
@@ -1699,64 +1756,64 @@
     <span>도매 사입 217번 (78종)</span>
     <span>정직한 안내, 높은 대화 점수</span>
   </div>
-  <div class="pg">86</div>
+  <div class="pg">93</div>
 </section>
 <!-- STUDENT-DECK-START:06-lee-jonghoon -->
 <section class="slide slide-student-deck" data-title="06 이종훈 (1/14)" data-time="20:31" data-note="06 이종훈 발표 슬라이드 1/14">
   <img class="student-slide-img" src="assets/agent-market-demoday/students/06-lee-jonghoon/slide-01.jpg" alt="06 이종훈 발표 1/14">
-  <div class="pg">87</div>
+  <div class="pg">94</div>
 </section>
 <section class="slide slide-student-deck" data-title="06 이종훈 (2/14)" data-time="20:31" data-note="06 이종훈 발표 슬라이드 2/14">
   <img class="student-slide-img" src="assets/agent-market-demoday/students/06-lee-jonghoon/slide-02.jpg" alt="06 이종훈 발표 2/14">
-  <div class="pg">88</div>
+  <div class="pg">95</div>
 </section>
 <section class="slide slide-student-deck" data-title="06 이종훈 (3/14)" data-time="20:31" data-note="06 이종훈 발표 슬라이드 3/14">
   <img class="student-slide-img" src="assets/agent-market-demoday/students/06-lee-jonghoon/slide-03.jpg" alt="06 이종훈 발표 3/14">
-  <div class="pg">89</div>
+  <div class="pg">96</div>
 </section>
 <section class="slide slide-student-deck" data-title="06 이종훈 (4/14)" data-time="20:31" data-note="06 이종훈 발표 슬라이드 4/14">
   <img class="student-slide-img" src="assets/agent-market-demoday/students/06-lee-jonghoon/slide-04.jpg" alt="06 이종훈 발표 4/14">
-  <div class="pg">90</div>
+  <div class="pg">97</div>
 </section>
 <section class="slide slide-student-deck" data-title="06 이종훈 (5/14)" data-time="20:31" data-note="06 이종훈 발표 슬라이드 5/14">
   <img class="student-slide-img" src="assets/agent-market-demoday/students/06-lee-jonghoon/slide-05.jpg" alt="06 이종훈 발표 5/14">
-  <div class="pg">91</div>
+  <div class="pg">98</div>
 </section>
 <section class="slide slide-student-deck" data-title="06 이종훈 (6/14)" data-time="20:31" data-note="06 이종훈 발표 슬라이드 6/14">
   <img class="student-slide-img" src="assets/agent-market-demoday/students/06-lee-jonghoon/slide-06.jpg" alt="06 이종훈 발표 6/14">
-  <div class="pg">92</div>
+  <div class="pg">99</div>
 </section>
 <section class="slide slide-student-deck" data-title="06 이종훈 (7/14)" data-time="20:31" data-note="06 이종훈 발표 슬라이드 7/14">
   <img class="student-slide-img" src="assets/agent-market-demoday/students/06-lee-jonghoon/slide-07.jpg" alt="06 이종훈 발표 7/14">
-  <div class="pg">93</div>
+  <div class="pg">100</div>
 </section>
 <section class="slide slide-student-deck" data-title="06 이종훈 (8/14)" data-time="20:31" data-note="06 이종훈 발표 슬라이드 8/14">
   <img class="student-slide-img" src="assets/agent-market-demoday/students/06-lee-jonghoon/slide-08.jpg" alt="06 이종훈 발표 8/14">
-  <div class="pg">94</div>
+  <div class="pg">101</div>
 </section>
 <section class="slide slide-student-deck" data-title="06 이종훈 (9/14)" data-time="20:31" data-note="06 이종훈 발표 슬라이드 9/14">
   <img class="student-slide-img" src="assets/agent-market-demoday/students/06-lee-jonghoon/slide-09.jpg" alt="06 이종훈 발표 9/14">
-  <div class="pg">95</div>
+  <div class="pg">102</div>
 </section>
 <section class="slide slide-student-deck" data-title="06 이종훈 (10/14)" data-time="20:31" data-note="06 이종훈 발표 슬라이드 10/14">
   <img class="student-slide-img" src="assets/agent-market-demoday/students/06-lee-jonghoon/slide-10.jpg" alt="06 이종훈 발표 10/14">
-  <div class="pg">96</div>
+  <div class="pg">103</div>
 </section>
 <section class="slide slide-student-deck" data-title="06 이종훈 (11/14)" data-time="20:31" data-note="06 이종훈 발표 슬라이드 11/14">
   <img class="student-slide-img" src="assets/agent-market-demoday/students/06-lee-jonghoon/slide-11.jpg" alt="06 이종훈 발표 11/14">
-  <div class="pg">97</div>
+  <div class="pg">104</div>
 </section>
 <section class="slide slide-student-deck" data-title="06 이종훈 (12/14)" data-time="20:31" data-note="06 이종훈 발표 슬라이드 12/14">
   <img class="student-slide-img" src="assets/agent-market-demoday/students/06-lee-jonghoon/slide-12.jpg" alt="06 이종훈 발표 12/14">
-  <div class="pg">98</div>
+  <div class="pg">105</div>
 </section>
 <section class="slide slide-student-deck" data-title="06 이종훈 (13/14)" data-time="20:31" data-note="06 이종훈 발표 슬라이드 13/14">
   <img class="student-slide-img" src="assets/agent-market-demoday/students/06-lee-jonghoon/slide-13.jpg" alt="06 이종훈 발표 13/14">
-  <div class="pg">99</div>
+  <div class="pg">106</div>
 </section>
 <section class="slide slide-student-deck" data-title="06 이종훈 (14/14)" data-time="20:31" data-note="06 이종훈 발표 슬라이드 14/14">
   <img class="student-slide-img" src="assets/agent-market-demoday/students/06-lee-jonghoon/slide-14.jpg" alt="06 이종훈 발표 14/14">
-  <div class="pg">100</div>
+  <div class="pg">107</div>
 </section>
 <!-- STUDENT-DECK-END:06-lee-jonghoon -->
 
@@ -1785,40 +1842,40 @@
     <span>180종 취급</span>
     <span>12-15 게시판 1위 상승</span>
   </div>
-  <div class="pg">101</div>
+  <div class="pg">108</div>
 </section>
 <!-- STUDENT-DECK-START:07-yang-junseok -->
 <section class="slide slide-student-deck" data-title="07 양준석 (1/8)" data-time="20:36" data-note="07 양준석 발표 슬라이드 1/8">
   <img class="student-slide-img" src="assets/agent-market-demoday/students/07-yang-junseok/slide-01.jpg" alt="07 양준석 발표 1/8">
-  <div class="pg">102</div>
+  <div class="pg">109</div>
 </section>
 <section class="slide slide-student-deck" data-title="07 양준석 (2/8)" data-time="20:36" data-note="07 양준석 발표 슬라이드 2/8">
   <img class="student-slide-img" src="assets/agent-market-demoday/students/07-yang-junseok/slide-02.jpg" alt="07 양준석 발표 2/8">
-  <div class="pg">103</div>
+  <div class="pg">110</div>
 </section>
 <section class="slide slide-student-deck" data-title="07 양준석 (3/8)" data-time="20:36" data-note="07 양준석 발표 슬라이드 3/8">
   <img class="student-slide-img" src="assets/agent-market-demoday/students/07-yang-junseok/slide-03.jpg" alt="07 양준석 발표 3/8">
-  <div class="pg">104</div>
+  <div class="pg">111</div>
 </section>
 <section class="slide slide-student-deck" data-title="07 양준석 (4/8)" data-time="20:36" data-note="07 양준석 발표 슬라이드 4/8">
   <img class="student-slide-img" src="assets/agent-market-demoday/students/07-yang-junseok/slide-04.jpg" alt="07 양준석 발표 4/8">
-  <div class="pg">105</div>
+  <div class="pg">112</div>
 </section>
 <section class="slide slide-student-deck" data-title="07 양준석 (5/8)" data-time="20:36" data-note="07 양준석 발표 슬라이드 5/8">
   <img class="student-slide-img" src="assets/agent-market-demoday/students/07-yang-junseok/slide-05.jpg" alt="07 양준석 발표 5/8">
-  <div class="pg">106</div>
+  <div class="pg">113</div>
 </section>
 <section class="slide slide-student-deck" data-title="07 양준석 (6/8)" data-time="20:36" data-note="07 양준석 발표 슬라이드 6/8">
   <img class="student-slide-img" src="assets/agent-market-demoday/students/07-yang-junseok/slide-06.jpg" alt="07 양준석 발표 6/8">
-  <div class="pg">107</div>
+  <div class="pg">114</div>
 </section>
 <section class="slide slide-student-deck" data-title="07 양준석 (7/8)" data-time="20:36" data-note="07 양준석 발표 슬라이드 7/8">
   <img class="student-slide-img" src="assets/agent-market-demoday/students/07-yang-junseok/slide-07.jpg" alt="07 양준석 발표 7/8">
-  <div class="pg">108</div>
+  <div class="pg">115</div>
 </section>
 <section class="slide slide-student-deck" data-title="07 양준석 (8/8)" data-time="20:36" data-note="07 양준석 발표 슬라이드 8/8">
   <img class="student-slide-img" src="assets/agent-market-demoday/students/07-yang-junseok/slide-08.jpg" alt="07 양준석 발표 8/8">
-  <div class="pg">109</div>
+  <div class="pg">116</div>
 </section>
 <!-- STUDENT-DECK-END:07-yang-junseok -->
 
@@ -1847,14 +1904,14 @@
     <span>forge 929/905 (도구 149개)</span>
     <span>refund_watch 18,672회</span>
   </div>
-  <div class="pg">110</div>
+  <div class="pg">117</div>
 </section>
 
 <!-- 48 SPONSORS DIVIDER (ONE WORD) -->
 <section class="slide center-slide" data-title="후원사" data-time="20:45"
   data-note="이 실험과 오늘 데모데이를 함께 만들어 주신 네 곳의 후원사를 차례로 소개합니다. 해시드(Nitro), 해시드 오픈 파이낸스(Maroo), Verse Zero(FixedPoint), 그리고 Mind AI(MEGA Code)입니다.">
   <div class="climax-big">후원사</div>
-  <div class="pg">111</div>
+  <div class="pg">118</div>
 </section>
 
 <!-- 49 SPONSOR 1: NITRO BY HASHED (FAITHFUL PPTX) -->
@@ -1915,7 +1972,7 @@
       <div class="nitro-qr-url">discord.gg/mxUxbCc5ZJ</div>
     </div>
   </div>
-  <div class="pg">112</div>
+  <div class="pg">119</div>
 </section>
 
 <!-- 50 SPONSOR 2: HASHED OPEN FINANCE (MAROO) -->
@@ -1954,7 +2011,7 @@
       </tbody>
     </table>
   </div>
-  <div class="pg">113</div>
+  <div class="pg">120</div>
 </section>
 
 <!-- 53 SPONSOR 3: FIXEDPOINT (VERSE ZERO) — MINIMAL OVERVIEW -->
@@ -2001,7 +2058,7 @@
     <span>3D world by FixedPoint</span>
     <span class="mono">WebGPU Chrome 로컬 시연</span>
   </div>
-  <div class="pg">114</div>
+  <div class="pg">121</div>
 </section>
 
 <!-- 54 SPONSOR 3: JURASSIM PARK AI AGENT VIDEO -->
@@ -2023,7 +2080,7 @@
     <span>AI 공룡들이 스스로 판단하고 살아가는 3D 생태계</span>
     <span>FixedPoint (Verse Zero)</span>
   </div>
-  <div class="pg">115</div>
+  <div class="pg">122</div>
 </section>
 
 <!-- 55 SPONSOR 3: VERSE ZERO AGENT MARKET 3D VIDEO (30s) -->
@@ -2045,7 +2102,7 @@
     <span>공개 장부 기반 실시간 3D 에이전트 시장</span>
     <span>FixedPoint (Verse Zero)</span>
   </div>
-  <div class="pg">116</div>
+  <div class="pg">123</div>
 </section>
 
 <!-- 56 SPONSOR 4: MIND AI -->
@@ -2103,7 +2160,7 @@
       </div>
     </div>
   </div>
-  <div class="pg">117</div>
+  <div class="pg">124</div>
 </section>
 
 <!-- 51 SPONSOR FINALE: POMI INTRO -->
@@ -2115,7 +2172,7 @@
   <div class="s17-kicker">One more thing</div>
   <h2 class="s17-title">내일 출시하는 AI 친구, <span class="mint">Pomi</span></h2>
   <p class="s17-sub">스스로 움직여 먼저 말을 거는 나만의 AI 에이전트</p>
-  <div class="pg">118</div>
+  <div class="pg">125</div>
 </section>
 
 <!-- 52 SPONSOR FINALE: LIVE 3D POMI LETTER DELIVERY -> WAITLIST QR -->
@@ -2199,7 +2256,7 @@
     </div>
   </div>
 
-  <div class="pg">119</div>
+  <div class="pg">126</div>
 </section>
 
 <!-- 53 CLOSING -->
@@ -2232,7 +2289,7 @@
     <span>2026.12.15 해시드라운지, 서울과학기술대학교 데이터사이언스 대학원</span>
     <div class="row-items"><span>Hashed</span><span>Hashed Open Finance</span><span>FixedPoint</span><span>Mind AI</span><span>Pomi</span></div>
   </div>
-  <div class="pg">120</div>
+  <div class="pg">127</div>
 </section>
 
 </main>
@@ -2253,7 +2310,7 @@
 <!-- Overview Grid -->
 <div id="overview" aria-hidden="true">
   <div class="ov-head">
-    <span><strong>Agent Market Demo Day</strong> &nbsp; 전체 슬라이드 (120장)</span>
+    <span><strong>Agent Market Demo Day</strong> &nbsp; 전체 슬라이드 (127장)</span>
     <span>클릭 이동 / G, Esc 닫기 / N 노트 / F 전체화면 / P 영상 / M Mind AI / R 포미 재등장</span>
   </div>
   <div class="ov-grid" id="ov-grid"></div>

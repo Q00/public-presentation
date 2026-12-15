@@ -2127,7 +2127,7 @@
 
 <!-- 56 SPONSOR 4: MIND AI -->
 <section class="slide" id="slide-mindai" data-title="후원사 4 Mind AI" data-time="20:52"
-  data-note="마지막 후원사, 오늘 식사 후원과 옵저버빌리티 발표를 맡아 주신 Mind AI입니다. 김순례, 주성진 38번, 중복 결제서 버그까지. 기록과 평가까지는 되지만 원인 분석과 수정이 병목입니다. [M 키 또는 버튼으로 Mind AI MEGA Code 13장 덱 전환]">
+  data-note="마지막 후원사, 오늘 식사 후원과 옵저버빌리티 발표를 맡아 주신 Mind AI입니다. 김순례, 주성진 38번, 중복 결제서 버그까지. 기록과 평가까지는 되지만 원인 분석과 수정이 병목입니다.">
   <div style="display:flex;justify-content:space-between;align-items:baseline;padding-bottom:24px;border-bottom:1px solid var(--line);">
     <h2 class="h2">Mind AI <span class="dim" style="font-weight:400;margin-left:14px;">MEGA Code</span></h2>
     <span class="mono silver" style="font-size:20px;">ADLC 통합 플랫폼 / dave@megacode.ai</span>
@@ -2174,14 +2174,30 @@
       <div class="dim" style="font-size:18px;line-height:1.5;margin-bottom:28px;">
         MEGA Squad, Code Harness, Signal, Loop, Optimus, Security, WisdomGraph DB
       </div>
-
-      <div style="display:flex;align-items:center;gap:24px;">
-        <button class="mega-launch-btn" id="open-mindai-btn" type="button">Mind AI 발표 자료 열기 (13장 + LIVE DEMO) →</button>
-      </div>
     </div>
   </div>
   <div class="pg">125</div>
 </section>
+<!-- MINDAI-VIDEO-START -->
+<section class="slide vz-video-slide" id="slide-mindai-video" data-title="후원사 4 MEGA Loop vs LangSmith Engine (04:25)" data-time="20:53"
+  data-note="[Mind AI MEGA Loop vs LangSmith Engine 비교 데모 영상 재생 — P 키 또는 클릭] 결함 11건 중 11건 해결, 실행 비용 $1.58 vs $25.51 실제 비교 영상입니다. (4분 25초)">
+  <div class="vz-v-head">
+    <div class="vz-v-title">MEGA Loop vs LangSmith Engine <span class="dim" style="font-size:24px;font-weight:400;margin-left:14px;">Mind AI 데모 영상</span></div>
+    <div class="vz-v-hint">PRESS [P] OR CLICK TO PLAY</div>
+  </div>
+
+  <div class="vz-player-box">
+    <video id="mindai-video" src="assets/agent-market-demoday/sponsors/mindai/mega-loop-demo.mp4" poster="assets/agent-market-demoday/sponsors/mindai/mega-loop-poster.jpg" controls preload="none" playsinline></video>
+    <img class="vz-print-poster" src="assets/agent-market-demoday/sponsors/mindai/mega-loop-poster.jpg" alt="MEGA Loop vs LangSmith Engine 데모 스틸">
+  </div>
+
+  <div style="display:flex;justify-content:space-between;align-items:center;font-size:20px;color:var(--ink-3);padding-right:56px;">
+    <span>결함 11건 중 11건 해결 ($1.58 vs $25.51) 실제 실행 데모</span>
+    <span class="mono">04:25 &nbsp; 1080p</span>
+  </div>
+  <div class="pg">126</div>
+</section>
+<!-- MINDAI-VIDEO-END -->
 
 <!-- 51 SPONSOR FINALE: POMI INTRO -->
 <section class="slide s17-center" id="slide-pomi" data-title="후원사 마지막, Pomi" data-time="20:54"
@@ -2192,7 +2208,7 @@
   <div class="s17-kicker">One more thing</div>
   <h2 class="s17-title">내일 출시하는 AI 친구, <span class="mint">Pomi</span></h2>
   <p class="s17-sub">스스로 움직여 먼저 말을 거는 나만의 AI 에이전트</p>
-  <div class="pg">126</div>
+  <div class="pg">127</div>
 </section>
 
 <!-- 52 SPONSOR FINALE: LIVE 3D POMI LETTER DELIVERY -> WAITLIST QR -->
@@ -2276,7 +2292,7 @@
     </div>
   </div>
 
-  <div class="pg">127</div>
+  <div class="pg">128</div>
 </section>
 
 <!-- 53 CLOSING -->
@@ -2309,29 +2325,19 @@
     <span>2026.12.15 해시드라운지, 서울과학기술대학교 데이터사이언스 대학원</span>
     <div class="row-items"><span>Hashed</span><span>Hashed Open Finance</span><span>FixedPoint</span><span>Mind AI</span><span>Pomi</span></div>
   </div>
-  <div class="pg">128</div>
+  <div class="pg">129</div>
 </section>
 
 </main>
 </div>
 
 <!-- Mind AI Embedded Deck Overlay -->
-<div id="mindai-modal" aria-hidden="true">
-  <div class="mindai-bar">
-    <span><strong>후원사 발표</strong> &nbsp; Mind AI MEGA Code (13 Slides + Live Demo)</span>
-    <div style="display:flex;gap:14px;align-items:center;">
-      <a href="assets/agent-market-demoday/sponsors/mindai/mega-code-deck.html" target="_blank" rel="noopener" style="color:var(--ink-3);text-decoration:none;font-size:14px;">새 탭으로 열기 ↗</a>
-      <button class="mindai-close" id="close-mindai-btn" type="button">← 데모데이로 돌아가기 (Esc)</button>
-    </div>
-  </div>
-  <iframe id="mindai-frame" title="MEGA Code by Mind AI"></iframe>
-</div>
 
 <!-- Overview Grid -->
 <div id="overview" aria-hidden="true">
   <div class="ov-head">
-    <span><strong>Agent Market Demo Day</strong> &nbsp; 전체 슬라이드 (128장)</span>
-    <span>클릭 이동 / G, Esc 닫기 / N 노트 / F 전체화면 / P 영상 / M Mind AI / R 포미 재등장</span>
+    <span><strong>Agent Market Demo Day</strong> &nbsp; 전체 슬라이드 (129장)</span>
+    <span>클릭 이동 / G, Esc 닫기 / N 노트 / F 전체화면 / P 영상 / R 포미 재등장</span>
   </div>
   <div class="ov-grid" id="ov-grid"></div>
 </div>
@@ -2356,8 +2362,6 @@
   const notesText = document.getElementById('notes-text');
 
   const mindaiSlide = document.getElementById('slide-mindai');
-  const mindaiModal = document.getElementById('mindai-modal');
-  const mindaiFrame = document.getElementById('mindai-frame');
 
   const pomiSlide = document.getElementById('slide-pomi');
   const passSlide = document.getElementById('slide-pass');
@@ -2488,19 +2492,6 @@
     return slideEl ? slideEl.querySelector('video') : null;
   }
 
-  function openMindaiDeck() {
-    if (!mindaiFrame.getAttribute('src')) {
-      mindaiFrame.setAttribute('src', 'assets/agent-market-demoday/sponsors/mindai/mega-code-deck.html');
-    }
-    mindaiModal.classList.add('open');
-    mindaiModal.setAttribute('aria-hidden', 'false');
-  }
-  function closeMindaiDeck() {
-    mindaiModal.classList.remove('open');
-    mindaiModal.setAttribute('aria-hidden', 'true');
-  }
-  document.getElementById('open-mindai-btn')?.addEventListener('click', (e) => { e.stopPropagation(); openMindaiDeck(); });
-  document.getElementById('close-mindai-btn')?.addEventListener('click', (e) => { e.stopPropagation(); closeMindaiDeck(); });
 
   slides.forEach((s, i) => {
     const card = document.createElement('div');
@@ -2555,10 +2546,6 @@
   fit();
 
   document.addEventListener('keydown', (e) => {
-    if (mindaiModal.classList.contains('open')) {
-      if (e.key === 'Escape') { e.preventDefault(); closeMindaiDeck(); }
-      return;
-    }
     if ((e.key === 'r' || e.key === 'R') && !overview.classList.contains('open') && slides[cur] === passSlide) {
       e.preventDefault();
       startDeliverSequence(deliverSide === -1 ? 1 : -1);
@@ -2574,11 +2561,6 @@
       e.preventDefault();
       if (activeVid.paused) activeVid.play().catch(() => {});
       else activeVid.pause();
-      return;
-    }
-    if ((e.key === 'm' || e.key === 'M') && slides[cur] === mindaiSlide) {
-      e.preventDefault();
-      openMindaiDeck();
       return;
     }
     if (e.key === 'ArrowRight' || e.key === ' ' || e.key === 'PageDown') {
@@ -2607,7 +2589,7 @@
   });
 
   stage.addEventListener('click', (e) => {
-    if (overview.classList.contains('open') || mindaiModal.classList.contains('open')) return;
+    if (overview.classList.contains('open')) return;
     if (e.target.closest('button, a, video')) return;
     const rect = stage.getBoundingClientRect();
     const relX = (e.clientX - rect.left) / rect.width;

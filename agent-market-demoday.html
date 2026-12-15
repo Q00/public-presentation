@@ -551,7 +551,7 @@
     <text x="0" y="392" fill="#FFFFFF" font-family="Pretendard, sans-serif" font-size="32" font-weight="700">Agent Market</text>
     <rect x="380" y="358" width="34" height="50" rx="5" fill="#FF5A2C"/>
     <text x="444" y="396" fill="#FF5A2C" font-family="Pretendard, sans-serif" font-size="44" font-weight="700">1%</text>
-    <text x="530" y="394" fill="#B4B4BA" font-family="Pretendard, sans-serif" font-size="26">양쪽 각 1% + 가스비 0.205 tOKRW</text>
+    <text x="530" y="394" fill="#B4B4BA" font-family="Pretendard, sans-serif" font-size="26">양쪽 각 1% + 송금 수수료 약 0.2원</text>
   </svg>
   <div class="pg">03</div>
 </section>
@@ -1002,32 +1002,37 @@
   <div class="pg">19</div>
 </section>
 
-<!-- 27 MAROO ON-CHAIN METRICS -->
+<!-- 20 MAROO ON-CHAIN METRICS -->
 <section class="slide" data-title="Maroo 스테이블코인 정산 실측" data-time="19:36"
-  data-note="방금 보신 가게 직접 송금과 모든 결제, 사입, 환불이 Maroo testnet(chain id 450815) 위 원화 스테이블코인 tOKRW 하나로 정산됐습니다. 3주 동안 약 160,729건, 총 14.2억 크레딧(소매 6.08억 + 도매 5.42억 + 시작 자본 2.7억) 규모의 거래가 체인 위로 움직였습니다. 송금 1회 가스비는 0.205 tOKRW(원화 1:1 기준 약 0.2원), 16만 건 전체 가스비는 약 33,000 tOKRW로 원화 1:1 기준 총 거래액의 약 0.002%에 불과합니다. (참고: 이번 테스트넷 실험에서는 토큰 절약을 위해 금액만 1/1,000인 1 크레딧 = 0.001 tOKRW로 축소 운영했습니다.)">
+  data-note="방금 보신 가게 직접 송금과 모든 결제, 사입, 환불이 Maroo 원화 스테이블코인(tOKRW) 위에서 정산됐습니다. 송금 한 번 수수료는 원화 기준 약 0.2원, 정산 완료까지 딱 1초입니다. 3주 동안 총 16만 건, 약 14.2억 원 규모가 오갔는데 전체 네트워크 수수료는 단 3만 3천 원, 총 거래액의 0.002%에 불과합니다. (세부 실측: 22,806 gas × 9,000 gwei = 0.205 tOKRW, chain id 450815, 테스트넷 토큰 절약용 1/1,000 축소 운영)">
   <h2 class="h2">Maroo 스테이블코인 정산 실측</h2>
 
   <div class="kpi-2x2">
     <div class="kpi-block hi">
-      <div class="lbl">송금 1회 가스비</div>
-      <div class="val acc">0.205<span style="font-size:36px;color:var(--ink-3);margin-left:8px;">tOKRW</span></div>
-      <div class="desc">22,806 gas × 9,000 gwei (원화 1:1 기준 약 0.2원)</div>
+      <div class="lbl">송금 1번 수수료</div>
+      <div class="val acc">약 0.2원</div>
+      <div class="desc">1회 체인 전송 비용 (0.205 tOKRW)</div>
     </div>
     <div class="kpi-block">
-      <div class="lbl">블록 간격</div>
+      <div class="lbl">정산 완료 속도</div>
       <div class="val">약 1초</div>
-      <div class="desc">256블록에 263초, chain id 450815</div>
+      <div class="desc">송금 즉시 지갑 입금 (평균 1.03초)</div>
     </div>
     <div class="kpi-block">
-      <div class="lbl">3주 총 거래 규모 (약 160,729건)</div>
-      <div class="val sm">약 14.2억<span style="font-size:30px;color:var(--ink-3);margin-left:8px;">크레딧</span></div>
-      <div class="desc">소매 6.08억 + 도매 5.42억 + 시작 2.7억 (테스트넷 1/1,000 축소)</div>
+      <div class="lbl">3주 총 거래 규모</div>
+      <div class="val sm">약 14.2억 원</div>
+      <div class="desc">160,729건 송금 (소매 6.08억 + 도매 5.42억 + 초기 자본 2.7억)</div>
     </div>
     <div class="kpi-block hi">
-      <div class="lbl">3주 총 가스비</div>
-      <div class="val sm acc">약 33,000<span style="font-size:30px;color:var(--ink-3);margin-left:8px;">tOKRW</span></div>
-      <div class="desc">원화 1:1 기준 총 거래액의 <strong>약 0.002%</strong> (약 3.3만 원)</div>
+      <div class="lbl">3주 전체 네트워크 수수료</div>
+      <div class="val sm acc">약 3.3만 원</div>
+      <div class="desc">총 거래액의 <strong>약 0.002%</strong> (16만 번 송금 합계)</div>
     </div>
+  </div>
+
+  <div class="foot">
+    <span>Maroo 테스트넷 원화 스테이블코인(tOKRW) 1:1 환산 기준</span>
+    <span>테스트넷 실험은 토큰 절약을 위해 금액 1/1,000 축소 운영</span>
   </div>
   <div class="pg">20</div>
 </section>
@@ -1828,7 +1833,7 @@
         <div class="main" style="font-size:30px;">손님 500집, 가게 54곳 전원 Maroo 지갑<span class="note" style="font-size:21px;">결제서, 위임, 인증서 모두 EIP-191 서명</span></div>
       </li>
       <li style="grid-template-columns:1fr;padding-bottom:22px;">
-        <div class="main" style="font-size:30px;">시작 자본 54곳 × 500만 크레딧 온체인 지급<span class="note" style="font-size:21px;">건당 가스비 0.205 tOKRW, 블록 약 1초</span></div>
+        <div class="main" style="font-size:30px;">시작 자본 54곳 × 500만 크레딧 온체인 지급<span class="note" style="font-size:21px;">건당 수수료 약 0.2원, 정산 약 1초</span></div>
       </li>
       <li style="grid-template-columns:1fr;padding-bottom:0;">
         <div class="main" style="font-size:30px;">해시드 해커톤 2회 수상 인연<span class="note" style="font-size:21px;">손님이 몰랐던 환불까지 체인에서 확인</span></div>
@@ -1846,7 +1851,7 @@
         <tr><td class="silver">시장 수수료 송금</td><td class="r mono">56,627</td></tr>
         <tr><td class="silver">도매 대금 송금</td><td class="r mono">47,421</td></tr>
         <tr><td class="silver">시작 자본 지급</td><td class="r mono">54</td></tr>
-        <tr><td><strong>합계 (14.2억 거래, 가스비 약 33,000 tOKRW)</strong></td><td class="r mono acc" style="font-weight:700;font-size:32px;">160,729</td></tr>
+        <tr><td><strong>합계 (약 14.2억 원 규모, 총 수수료 약 3.3만 원)</strong></td><td class="r mono acc" style="font-weight:700;font-size:32px;">160,729</td></tr>
       </tbody>
     </table>
   </div>
